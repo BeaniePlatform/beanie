@@ -98,7 +98,14 @@ jobs:
         run: |
           python -m venv target
           target/bin/pip install ./rust
-          target/bin/pip install ".${{ matrix.group.extras }}"
+          if [ "${{ matrix.group.name }}" = "vector-local" ]; then
+            target/bin/pip install \
+              --index-url https://download.pytorch.org/whl/cpu \
+              --extra-index-url https://pypi.org/simple \
+              ".${{ matrix.group.extras }}"
+          else
+            target/bin/pip install ".${{ matrix.group.extras }}"
+          fi
       - name: scan the licenses (${{ matrix.group.name }})
         run: >
           python scripts/scan_licenses.py --python target/bin/python
@@ -168,7 +175,14 @@ jobs:
         run: |
           python -m venv target
           target/bin/pip install ./rust
-          target/bin/pip install ".${{ matrix.group.extras }}"
+          if [ "${{ matrix.group.name }}" = "vector-local" ]; then
+            target/bin/pip install \
+              --index-url https://download.pytorch.org/whl/cpu \
+              --extra-index-url https://pypi.org/simple \
+              ".${{ matrix.group.extras }}"
+          else
+            target/bin/pip install ".${{ matrix.group.extras }}"
+          fi
       - name: scan the licenses (${{ matrix.group.name }})
         run: >
           python scripts/scan_licenses.py --python target/bin/python
