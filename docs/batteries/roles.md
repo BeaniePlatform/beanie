@@ -18,19 +18,19 @@ analysts = AccessRole(
     mode=Mode.READ_ONLY,
     collections=Collections.NON_SENSITIVE,
     exclude=(Name("Salary"), Prefix("audit")),
-    rights={Right.READ, Right.QUERY, Right.EXPORT},
+    rights=frozenset({Right.READ, Right.QUERY, Right.EXPORT}),
 )
 support = AccessRole(
     name="support",
     mode=Mode.NO_DELETE,
     collections=Collections.SELECTED,
     select=(Name("Customer"), Prefix("Order")),
-    rights={Right.READ, Right.CREATE, Right.EDIT},
+    rights=frozenset({Right.READ, Right.CREATE, Right.EDIT}),
 )
 
 eff = Principal(
     name="ann",
-    roles=[analysts, support],
+    roles=(analysts, support),
     non_sensitive=frozenset({"Order", "Invoice", "Salary"}),
 ).effective
 # eff.mode_on("Order") == Mode.NO_DELETE, eff.mode_on("Invoice") == Mode.READ_ONLY, eff.mode_on("Salary") is None
@@ -104,7 +104,7 @@ The same `AccessRole` model powers Python code, the CLI, and the admin panel rol
         mode=Mode.READ_ONLY,  # (1)!
         collections=Collections.NON_SENSITIVE,  # (2)!
         exclude=(Name("Salary"), Prefix("audit")),  # (3)!
-        rights={Right.READ, Right.QUERY, Right.EXPORT, Right.NOTEBOOK},
+        rights=frozenset({Right.READ, Right.QUERY, Right.EXPORT, Right.NOTEBOOK}),
         notebook_login="analysts",
     )
     ```
@@ -160,7 +160,7 @@ analysts = AccessRole(
     mode=Mode.READ_ONLY,
     collections=Collections.NON_SENSITIVE,
     exclude=(Name("Salary"), Prefix("audit")),
-    rights={Right.READ, Right.QUERY, Right.EXPORT, Right.NOTEBOOK},
+    rights=frozenset({Right.READ, Right.QUERY, Right.EXPORT, Right.NOTEBOOK}),
     notebook_login="analysts",
 )
 support = AccessRole(
@@ -168,15 +168,15 @@ support = AccessRole(
     mode=Mode.NO_DELETE,
     collections=Collections.SELECTED,
     select=(Name("Customer"), Prefix("Order")),
-    rights={Right.READ, Right.CREATE, Right.EDIT},
+    rights=frozenset({Right.READ, Right.CREATE, Right.EDIT}),
 )
 
 eff = Principal(
-    name="ann", roles=[analysts, support], non_sensitive=NS
+    name="ann", roles=(analysts, support), non_sensitive=NS
 ).effective
-print("Customer:", eff.mode_on("Customer").value)
-print("Invoice:", eff.mode_on("Invoice").value)
-print("Order:", eff.mode_on("Order").value)
+print("Customer:", eff.mode_on("Customer"))
+print("Invoice:", eff.mode_on("Invoice"))
+print("Order:", eff.mode_on("Order"))
 print("Salary:", eff.mode_on("Salary"))
 print("notebook:", eff.holds(Right.NOTEBOOK))
 print("export Customer:", eff.holds(Right.EXPORT, "Customer"))
@@ -215,7 +215,7 @@ analysts = AccessRole(
     mode=Mode.READ_ONLY,
     collections=Collections.NON_SENSITIVE,
     exclude=(Name("Salary"), Prefix("audit")),
-    rights={Right.READ, Right.QUERY, Right.EXPORT, Right.NOTEBOOK},
+    rights=frozenset({Right.READ, Right.QUERY, Right.EXPORT, Right.NOTEBOOK}),
     notebook_login="analysts",
 )
 support = AccessRole(
@@ -223,21 +223,21 @@ support = AccessRole(
     mode=Mode.NO_DELETE,
     collections=Collections.SELECTED,
     select=(Name("Customer"), Prefix("Order")),
-    rights={Right.READ, Right.CREATE, Right.EDIT},
+    rights=frozenset({Right.READ, Right.CREATE, Right.EDIT}),
 )
 billing = AccessRole(
     name="billing",
     mode=Mode.FULL,
     collections=Collections.SELECTED,
     select=(Name("Invoice"),),
-    rights={Right.READ, Right.EDIT, Right.DELETE},
+    rights=frozenset({Right.READ, Right.EDIT, Right.DELETE}),
 )
 
 eff = Principal(
-    name="ann", roles=[analysts, support, billing], non_sensitive=NS
+    name="ann", roles=(analysts, support, billing), non_sensitive=NS
 ).effective
-print("Invoice:", eff.mode_on("Invoice").value)
-print("Order:", eff.mode_on("Order").value)
+print("Invoice:", eff.mode_on("Invoice"))
+print("Order:", eff.mode_on("Order"))
 print("delete Invoice:", eff.holds(Right.DELETE, "Invoice"))
 print("delete Order:", eff.holds(Right.DELETE, "Order"))
 ```
@@ -269,7 +269,7 @@ everything = AccessRole(
     name="all-access",
     mode=Mode.FULL,
     collections=Collections.ALL,
-    rights={Right.READ, Right.DELETE},
+    rights=frozenset({Right.READ, Right.DELETE}),
 )
 no_salary = AccessRole(
     name="no-salary",
@@ -277,15 +277,15 @@ no_salary = AccessRole(
     collections=Collections.SELECTED,
     select=(Name("Customer"),),
     exclude=(Name("Salary"),),
-    rights={Right.READ},
+    rights=frozenset({Right.READ}),
 )
 
 eff = Principal(
-    name="ann", roles=[everything, no_salary], non_sensitive=NS
+    name="ann", roles=(everything, no_salary), non_sensitive=NS
 ).effective
 print("Salary:", eff.mode_on("Salary"))
 print("sees Salary:", eff.sees("Salary"))
-print("Order:", eff.mode_on("Order").value)
+print("Order:", eff.mode_on("Order"))
 ```
 
 ```text
@@ -314,21 +314,21 @@ non_sens = AccessRole(
     name="non-sens",
     mode=Mode.READ_ONLY,
     collections=Collections.NON_SENSITIVE,
-    rights={Right.READ},
+    rights=frozenset({Right.READ}),
 )
 crm = AccessRole(
     name="crm",
     mode=Mode.READ_ONLY,
     collections=Collections.SELECTED,
     select=(Name("Customer"),),
-    rights={Right.READ},
+    rights=frozenset({Right.READ}),
 )
 
 only_ns = Principal(
-    name="ann", roles=[non_sens], non_sensitive=NS
+    name="ann", roles=(non_sens,), non_sensitive=NS
 ).effective
 eff = Principal(
-    name="ann", roles=[non_sens, crm], non_sensitive=NS
+    name="ann", roles=(non_sens, crm), non_sensitive=NS
 ).effective
 print("non_sensitive alone sees Customer:", only_ns.sees("Customer"))
 print("merged sees Customer:", eff.sees("Customer"))
@@ -363,14 +363,14 @@ support = AccessRole(
     mode=Mode.NO_DELETE,
     collections=Collections.SELECTED,
     select=(Name("Customer"), Prefix("Order")),
-    rights={Right.READ, Right.CREATE, Right.EDIT},
+    rights=frozenset({Right.READ, Right.CREATE, Right.EDIT}),
 )
 order_reader = AccessRole(
     name="order-reader",
     mode=Mode.READ_ONLY,
     collections=Collections.SELECTED,
     select=(Prefix("Order"),),
-    rights={Right.READ, Right.EXPORT},
+    rights=frozenset({Right.READ, Right.EXPORT}),
 )
 no_orders = AccessRole(
     name="no-orders",
@@ -378,17 +378,17 @@ no_orders = AccessRole(
     collections=Collections.SELECTED,
     select=(Name("Product"),),
     exclude=(Name("Order"),),
-    rights={Right.READ},
+    rights=frozenset({Right.READ}),
 )
 
 without_exclusion = Principal(
-    name="ann", roles=[support, order_reader], non_sensitive=NS
+    name="ann", roles=(support, order_reader), non_sensitive=NS
 ).effective
 with_exclusion = Principal(
-    name="ann", roles=[support, no_orders], non_sensitive=NS
+    name="ann", roles=(support, no_orders), non_sensitive=NS
 ).effective
 
-print("with lower-mode role:", without_exclusion.mode_on("Order").value)
+print("with lower-mode role:", without_exclusion.mode_on("Order"))
 print("with exclusion role:", with_exclusion.mode_on("Order"))
 ```
 
@@ -428,7 +428,7 @@ analysts = AccessRole(
     mode=Mode.READ_ONLY,
     collections=Collections.NON_SENSITIVE,
     exclude=(Name("Salary"),),
-    rights={Right.READ, Right.QUERY, Right.NOTEBOOK},
+    rights=frozenset({Right.READ, Right.QUERY, Right.NOTEBOOK}),
     notebook_login="analysts",
 )
 support = AccessRole(
@@ -436,7 +436,7 @@ support = AccessRole(
     mode=Mode.NO_DELETE,
     collections=Collections.SELECTED,
     select=(Name("Customer"), Prefix("Order")),
-    rights={Right.READ, Right.CREATE, Right.EDIT},
+    rights=frozenset({Right.READ, Right.CREATE, Right.EDIT}),
 )
 
 provider = OIDC(
@@ -453,14 +453,14 @@ provider = OIDC(
 )
 
 claims = {"groups": ["idp-analysts", "idp-support", "coffee-club"]}
-matched = [
+matched = tuple(
     provider.group_roles[group]
     for group in claims["groups"]
-    if group in provider.group_roles
-]
+    if provider.group_roles and group in provider.group_roles
+)
 eff = Principal(name="ann", roles=matched, non_sensitive=NS).effective
 print("roles:", [role.name for role in matched])
-print("Customer:", eff.mode_on("Customer").value)
+print("Customer:", eff.mode_on("Customer"))
 print("Salary:", eff.mode_on("Salary"))
 print("notebook:", eff.holds(Right.NOTEBOOK))
 print("admin:", eff.administrator)

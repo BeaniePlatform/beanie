@@ -33,7 +33,8 @@ class House(Document):
 class Home(Document):
     address: str
     residents: list[BackLink["Person"]] = Field(
-        json_schema_extra={"original_field": "home"}
+        default_factory=list,
+        json_schema_extra={"original_field": "home"},
     )
 
 
@@ -308,6 +309,21 @@ A link points one way. A `BackLink` gives the other direction: it lists the docu
 
 `original_field` names the link field on the other model (a `Link` field of the target class, by its name or its alias). Another name is an `InitError` at `init_beanie`. A back link is not stored in the database. Beanie finds the documents through the link on the other side.
 
+Pass `default_factory=list` on a `list[BackLink[...]]` field (or `default=None` on an optional `BackLink[...] | None` field) so static type checkers (Pylance, Pyright, mypy) accept `Home(address="123 Main")` without requiring the back-link field; the list still stays `BackLinkList` with `status == LinkStatus.NOT_FETCHED` until fetched:
+
+```python
+class Home(Document):
+    address: str
+    residents: list[BackLink["Person"]] = Field(
+        default_factory=list,
+        json_schema_extra={"original_field": "home"},
+    )
+    spouse: BackLink["Person"] | None = Field(
+        default=None,
+        json_schema_extra={"original_field": "spouse"},
+    )
+```
+
 Until you load it, the field holds a placeholder `BackLink` object, not documents. Use `fetch_links=True` in the query, or `fetch_link()` on a document:
 
 ```python
@@ -321,7 +337,7 @@ A single back link (`BackLink["Person"]`, not a list) is one to one: if more tha
 
 When no document points back, a single back link that is optional (`BackLink["Person"] | None`) is `None` after a load with `fetch_links=True`. `fetch_link()` with no match leaves the field as it is, so a field that was never filled stays `None`. A single back link that is required keeps the placeholder `BackLink` (the same as in Beanie 2, and like a `Link` whose target is gone), and `save()` does not write it.
 
-Until it is loaded, a list of back links holds one placeholder `BackLink` (a single required back link holds a placeholder too). Loaded with `fetch_links=True` or `fetch_link()`, the list holds the documents, and `[]` when nobody points here. So a list that is `[]` is loaded and empty, and a list with one `BackLink` is not loaded. `save()` never writes the placeholder and never empties a loaded list.
+Without a default, a list of back links holds one placeholder `BackLink` until it is loaded (with `default_factory=list` it starts empty with `status == LinkStatus.NOT_FETCHED`; a single required back link holds a placeholder too). Loaded with `fetch_links=True` or `fetch_link()`, the list holds the documents, and `[]` with `status == LinkStatus.FETCHED` when nobody points here. `save()` never writes the placeholder and never empties a loaded list.
 
 A back link is found by the id of this document, so `fetch_link()` on a document that is not saved yet (no id) fetches nothing and leaves the field as it is: there is nothing stored on this side to query by. A name that is not a field of the class raises `QueryError`, with the class and the name in the message. A field that is not a link raises `QueryError` too, and the message lists the link fields of the class (Beanie 2 ignored such a call without a word).
 

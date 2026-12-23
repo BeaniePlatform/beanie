@@ -80,8 +80,8 @@ auth = Auth(
     right_types=[Post],
     rights=RightsSettings(
         roles=[
-            Role(name="viewer", rights={Post.READ}),
-            Role(name="editor", rights={Post.READ, Post.UPDATE}),
+            Role(name="viewer", rights=frozenset({Post.READ})),
+            Role(name="editor", rights=frozenset({Post.READ, Post.UPDATE})),
         ],
     ),
     mfa=MFARealm.disabled(),
@@ -106,6 +106,7 @@ assert isinstance(issued, Issued)  # the example expects success
 found = await auth.identify(
     RequestInfo(cookies={"beanie_session": issued.token})
 )
+assert found.principal is not None
 auth.can(found.principal, Post.UPDATE)  # True
 auth.can(found.principal, Post.DELETE)  # False
 ```
@@ -153,7 +154,7 @@ auth = Auth(
     tokens=TokenSettings(policies={"web": Session()}),  # (2)!
     right_types=[Post],
     rights=RightsSettings(
-        roles=[Role(name="editor", rights={Post.UPDATE})]
+        roles=[Role(name="editor", rights=frozenset({Post.UPDATE}))]
     ),  # (3)!
     hooks=Hooks(on_login=audit),
     links=LinkSettings(reset_ttl=timedelta(minutes=30)),
@@ -186,9 +187,12 @@ class Account(User):
 
 
 roles = [
-    Role(name="viewer", rights={Post.READ}),
-    Role(name="editor", rights={Post.READ, Post.UPDATE}),
-    Role(name="moderator", rights={Post.READ, Post.UPDATE, Post.DELETE}),
+    Role(name="viewer", rights=frozenset({Post.READ})),
+    Role(name="editor", rights=frozenset({Post.READ, Post.UPDATE})),
+    Role(
+        name="moderator",
+        rights=frozenset({Post.READ, Post.UPDATE, Post.DELETE}),
+    ),
 ]
 ```
 
@@ -271,8 +275,10 @@ auth = Auth(
 )
 # put StoredRole in init_beanie: it is in auth.models
 
-await auth.create_role(Role(name="support", rights={Post.READ}))
-await auth.save_role(Role(name="support", rights={Post.READ, Post.UPDATE}))
+await auth.create_role(Role(name="support", rights=frozenset({Post.READ})))
+await auth.save_role(
+    Role(name="support", rights=frozenset({Post.READ, Post.UPDATE}))
+)
 await auth.delete_role("support")
 ```
 

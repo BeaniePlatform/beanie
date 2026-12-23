@@ -267,9 +267,11 @@ Secrets start with a prefix that tells what they are, so that a leak is easy to 
 A token may carry a limit. A limit only narrows: what a request may do is what the person may do, cut down to what the limit names. A limit is a `TokenLimit`: a ceiling of the mode (`read-only`, `no-delete` or `full`), the rights it names, and, optionally, a list of collections it may reach (see [Roles & Access](../batteries/roles.md) for `Name` and `Prefix`). A token with no limit narrows no data rights, and a token is never an administrator (administrator rights are exercised only by a session). A limit that names no right holds nothing.
 
 ```python
+from beanie.platform.access import Mode
+
 secret = await auth.create_token(
     user,
-    mode="read-only",
+    mode=Mode.READ_ONLY,
     rights={Post.READ},
     collections=None,        # or [Prefix("Order")]: only these collections
     name="reports",

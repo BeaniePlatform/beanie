@@ -188,7 +188,7 @@ READER = AccessRole(
     name="reader",
     mode=Mode.READ_ONLY,  # the most this person may do
     collections=Collections.NON_SENSITIVE,
-    rights={Right.READ, Right.QUERY},
+    rights=frozenset({Right.READ, Right.QUERY}),
 )
 
 
@@ -201,7 +201,7 @@ def who(request):
         user_id=str(
             user["id"]
         ),  # required stable id, e.g. user_id="u-123"
-        roles=[READER],  # Role objects: what this person may do
+        roles=(READER,),  # Role objects: what this person may do
     )
 
 
