@@ -76,9 +76,11 @@ async def widgets():
             id="replace_one-projection-kwarg",
         ),
         pytest.param(
-            lambda: Widget.find_one(Widget.sku == "a")
-            .project(WidgetProjection)
-            .replace_one(Widget(sku="a")),
+            lambda: (
+                Widget.find_one(Widget.sku == "a")
+                .project(WidgetProjection)
+                .replace_one(Widget(sku="a"))
+            ),
             QueryError,
             "projection_model",
             "Leave projection_model out of find()",
@@ -130,46 +132,56 @@ async def widgets():
             id="replace_one-bulk_writer-sort-kwarg",
         ),
         pytest.param(
-            lambda: Widget.find_one(Widget.qty > 0)
-            .find_one(sort="-qty")
-            .replace_one(Widget(sku="x"), bulk_writer=BulkWriter()),
+            lambda: (
+                Widget.find_one(Widget.qty > 0)
+                .find_one(sort="-qty")
+                .replace_one(Widget(sku="x"), bulk_writer=BulkWriter())
+            ),
             QueryError,
             "bulk_writer",
             "bulk_writer",
             id="replace_one-bulk_writer-sort-chained",
         ),
         pytest.param(
-            lambda: Widget.find(Widget.qty > 0)
-            .sort("-qty")
-            .update(Set({Widget.qty: 2}))
-            .update(Set({Widget.sku: "x"}), bulk_writer=BulkWriter()),
+            lambda: (
+                Widget.find(Widget.qty > 0)
+                .sort("-qty")
+                .update(Set({Widget.qty: 2}))
+                .update(Set({Widget.sku: "x"}), bulk_writer=BulkWriter())
+            ),
             QueryError,
             "bulk_writer",
             "bulk_writer",
             id="update_many-chained-bulk_writer-with-selection",
         ),
         pytest.param(
-            lambda: Widget.find_one(Widget.qty > 0, sort="-qty")
-            .update(Set({Widget.qty: 2}))
-            .update(Set({Widget.sku: "x"}), bulk_writer=BulkWriter()),
+            lambda: (
+                Widget.find_one(Widget.qty > 0, sort="-qty")
+                .update(Set({Widget.qty: 2}))
+                .update(Set({Widget.sku: "x"}), bulk_writer=BulkWriter())
+            ),
             QueryError,
             "bulk_writer",
             "bulk_writer",
             id="update_one-chained-bulk_writer-with-selection",
         ),
         pytest.param(
-            lambda: Widget.find(Widget.qty > 0)
-            .update(Set({Widget.qty: 2}))
-            .update(Set({Widget.sku: "x"}), on_conflict="x"),
+            lambda: (
+                Widget.find(Widget.qty > 0)
+                .update(Set({Widget.qty: 2}))
+                .update(Set({Widget.sku: "x"}), on_conflict="x")
+            ),
             UsageError,
             "on_conflict",
             "Remove on_conflict from the call.",
             id="update-chained-on_conflict",
         ),
         pytest.param(
-            lambda: Widget.find(Widget.qty > 0)
-            .update(Set({Widget.qty: 2}))
-            .update(Set({Widget.sku: "x"}), ignore_cache=True),
+            lambda: (
+                Widget.find(Widget.qty > 0)
+                .update(Set({Widget.qty: 2}))
+                .update(Set({Widget.sku: "x"}), ignore_cache=True)
+            ),
             QueryError,
             "ignore_cache",
             "Leave ignore_cache out",

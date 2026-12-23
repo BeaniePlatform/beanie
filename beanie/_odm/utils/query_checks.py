@@ -29,9 +29,7 @@ def refuse_agg_expr(value: object) -> None:
             refuse_agg_expr(item)
 
 
-def require_bool(
-    name: str, value: object, *, hint: str | None = None
-) -> None:
+def require_bool(name: str, value: object, *, hint: str | None = None) -> None:
     """Refuse any value that is not a strict `bool` (True or False)."""
     if not isinstance(value, bool):
         raise UsageError(

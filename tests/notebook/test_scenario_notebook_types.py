@@ -530,7 +530,9 @@ async def test_objectid_and_decimal_cell_kinds_render_across_local_and_container
         ]
 
         # 1. Local kernel (passes through clean_table / clean_cell in _notebooks.py)
-        notebooks = LocalNotebooks(server_dsn(), notebook_db.name, [module_name])
+        notebooks = LocalNotebooks(
+            server_dsn(), notebook_db.name, [module_name]
+        )
         try:
             book = notebooks.create("owner", "ObjectId and Decimal")
             for code in queries:

@@ -116,7 +116,9 @@ async def test_direct_frame_max_time_ms_forwards_on_explain_and_enforces_server_
 
         await Frame(CatalogItem, maxTimeMS=5000).explain()
         await CatalogItem.find(max_time_ms=5000).frame().explain()
-        await CatalogItem.find(max_time_ms=2000).frame(maxTimeMS=5000).explain()
+        await (
+            CatalogItem.find(max_time_ms=2000).frame(maxTimeMS=5000).explain()
+        )
 
         assert len(log.explains) == 3
         for explain_cmd in log.explains:

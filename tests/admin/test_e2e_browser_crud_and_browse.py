@@ -155,9 +155,9 @@ def _attach_error_collectors(
     page_errors: list[str] = []
     page.on(
         "console",
-        lambda msg: console_errors.append(msg.text)
-        if msg.type == "error"
-        else None,
+        lambda msg: (
+            console_errors.append(msg.text) if msg.type == "error" else None
+        ),
     )
     page.on("pageerror", lambda err: page_errors.append(str(err)))
     return console_errors, page_errors
@@ -416,9 +416,7 @@ async def test_e2e_1_crud_duplicate_soft_delete_restore_and_history(
             assert soft_row.get("_deleted_at") is not None
 
             # 6. Toggle "Show deleted" switch -> verify greyed read-only card
-            await page.goto(
-                f"{base_url}/c/orders", wait_until="networkidle"
-            )
+            await page.goto(f"{base_url}/c/orders", wait_until="networkidle")
             deleted_card = page.locator(
                 f'article.doc-card.doc-deleted[data-id="{created_id}"]'
             )
@@ -429,11 +427,16 @@ async def test_e2e_1_crud_duplicate_soft_delete_restore_and_history(
             await page.wait_for_url(re.compile(r"deleted=1"))
             await page.wait_for_load_state("networkidle")
             await deleted_card.wait_for(state="visible")
-            assert "deleted" in (
-                await deleted_card.locator(".badge-danger").inner_text()
-            ).lower()
+            assert (
+                "deleted"
+                in (
+                    await deleted_card.locator(".badge-danger").inner_text()
+                ).lower()
+            )
             # Read-only: no inline edit pencils on deleted card
-            assert await deleted_card.locator("[data-inline-pencil]").count() == 0
+            assert (
+                await deleted_card.locator("[data-inline-pencil]").count() == 0
+            )
 
             # 7. Open deleted detail (?deleted=1) & click Restore
             await deleted_card.locator("a.doc-open").click()
@@ -451,7 +454,10 @@ async def test_e2e_1_crud_duplicate_soft_delete_restore_and_history(
                 restored = await scratch_db["orders"].find_one(
                     {"_id": created["_id"]}
                 )
-                if restored is not None and restored.get("_deleted_at") is None:
+                if (
+                    restored is not None
+                    and restored.get("_deleted_at") is None
+                ):
                     break
                 await asyncio.sleep(0.1)
             restored = await scratch_db["orders"].find_one(
@@ -602,7 +608,9 @@ async def test_e2e_2_views_filtering_sorting_and_relations(
             await inside_link.wait_for(state="visible")
             await inside_link.click()
 
-            back_btn = page.locator('.inside-head a:has-text("Back to document")')
+            back_btn = page.locator(
+                '.inside-head a:has-text("Back to document")'
+            )
             await back_btn.wait_for(state="visible")
             await back_btn.click()
             await page.locator(".doc").wait_for(state="visible")
@@ -622,7 +630,9 @@ async def test_e2e_3_inline_editing_scalar_nested_list_json_and_validation(
     scratch_db: AsyncDatabase[Any],
 ) -> None:
     _, _, orders = await _seed_rich_data(scratch_db)
-    target = orders[1]  # ORD-2025-100 (Rome, priority=2, tags=["urgent", "fragile"])
+    target = orders[
+        1
+    ]  # ORD-2025-100 (Rome, priority=2, tags=["urgent", "fragile"])
     assert target.id is not None
     doc_id = str(target.id)
     app = _make_admin_app(scratch_db.name)
@@ -719,7 +729,9 @@ async def test_e2e_3_inline_editing_scalar_nested_list_json_and_validation(
             )
             await page.reload(wait_until="networkidle")
 
-            after_json = await scratch_db["orders"].find_one({"_id": target.id})
+            after_json = await scratch_db["orders"].find_one(
+                {"_id": target.id}
+            )
             assert after_json is not None
             assert after_json["tags"] == ["alpha", "beta"]
         finally:
@@ -774,7 +786,7 @@ async def test_e2e_4_global_chrome_search_keys_assistant_theme_and_404(
             await page.locator("#add-key-open").click()
             key_dialog = page.locator("dialog#key-add-dialog[open]")
             await key_dialog.wait_for(state="visible")
-            await key_dialog.locator('button[data-dialog-close]').click()
+            await key_dialog.locator("button[data-dialog-close]").click()
             await key_dialog.wait_for(state="hidden")
 
             # 3. Assistant drawer opens on header click and closes on Escape

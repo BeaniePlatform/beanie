@@ -650,9 +650,11 @@ class MemoryJournal:
         self, collection: str, doc_id: Any, *, limit: int = 50
     ) -> list[JournalEntry]:
         return self._newest(
-            lambda row: not row.security
-            and row.collection == collection
-            and doc_id in row.doc_ids,
+            lambda row: (
+                not row.security
+                and row.collection == collection
+                and doc_id in row.doc_ids
+            ),
             limit,
         )
 

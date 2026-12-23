@@ -89,7 +89,9 @@ async def test_adm_41_a_mounted_panel_has_a_scoped_session_the_host_can_end_and_
     panel = create_admin_app(
         config,
         uri=uri,
-        auth=lambda request: Principal(name="ann", user_id="ann", roles=(ADMINISTRATOR,)),
+        auth=lambda request: Principal(
+            name="ann", user_id="ann", roles=(ADMINISTRATOR,)
+        ),
     )
     async with _site(panel) as browser:
         first = await browser.get("/admin/")
@@ -130,7 +132,10 @@ async def test_adm_41_a_mounted_panel_has_a_scoped_session_the_host_can_end_and_
         config,
         uri=uri,
         auth=lambda request: Principal(
-            name="ann", user_id="ann", roles=(ADMINISTRATOR,), session="site-session-1"
+            name="ann",
+            user_id="ann",
+            roles=(ADMINISTRATOR,),
+            session="site-session-1",
         ),
     )
     async with _site(shared) as browser:

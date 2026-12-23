@@ -122,7 +122,9 @@ class RealWorkerProcess:
             )
         )
         while True:
-            msg = protocol.decode(await asyncio.to_thread(self._reader.readline))
+            msg = protocol.decode(
+                await asyncio.to_thread(self._reader.readline)
+            )
             if msg.method == protocol.Method.SESSION_ERROR:
                 raise AssertionError(f"worker SESSION_ERROR: {msg.params}")
             if msg.method == protocol.Method.CELL_DONE:
@@ -205,7 +207,9 @@ async def test_sensitive_field_masking_reveal_export_and_container_kernel_tainti
         ).insert()
 
         # 1. Local notebook: doc, print(doc), repr(doc), [doc], and exported .ipynb mask email; .reveal() returns it
-        notebooks = LocalNotebooks(server_dsn(), notebook_db.name, [module_name])
+        notebooks = LocalNotebooks(
+            server_dsn(), notebook_db.name, [module_name]
+        )
         try:
             book = notebooks.create("owner", "Customers")
 
@@ -218,7 +222,11 @@ async def test_sensitive_field_masking_reveal_export_and_container_kernel_tainti
                 "[doc]\n",
             )
             ran_masked = await book.run(c_masked.id)
-            assert ran_masked.status == "ok", (ran_masked.error, ran_masked.note, ran_masked.outputs)
+            assert ran_masked.status == "ok", (
+                ran_masked.error,
+                ran_masked.note,
+                ran_masked.outputs,
+            )
             serialized_masked = json.dumps(ran_masked.outputs)
             assert "Ana" in serialized_masked
             assert secret_email not in serialized_masked
@@ -229,7 +237,11 @@ async def test_sensitive_field_masking_reveal_export_and_container_kernel_tainti
             c_reveal = book.add_cell()
             book.set_code(c_reveal.id, "doc.email.reveal()")
             ran_reveal = await book.run(c_reveal.id)
-            assert ran_reveal.status == "ok", (ran_reveal.error, ran_reveal.note, ran_reveal.outputs)
+            assert ran_reveal.status == "ok", (
+                ran_reveal.error,
+                ran_reveal.note,
+                ran_reveal.outputs,
+            )
             assert secret_email in json.dumps(ran_reveal.outputs)
         finally:
             await notebooks.close()
@@ -363,7 +375,10 @@ async def test_link_and_backlink_to_forbidden_collection_starts_cleanly_and_refu
             '("Pup" in globals(), "Owner" in globals(), "Master" in globals(), "Pet" in globals())',
         )
         assert done_globals.params["status"] == "ok", done_globals.params
-        assert "(True, False, True, False)" in done_globals.params["outputs"][0]["text"]
+        assert (
+            "(True, False, True, False)"
+            in done_globals.params["outputs"][0]["text"]
+        )
 
         # 2. Unfetched find() on allowed model succeeds without leaking forbidden data
         done_unfetched = await run_worker_cell(
@@ -386,7 +401,9 @@ async def test_link_and_backlink_to_forbidden_collection_starts_cleanly_and_refu
             "c3",
             "await Pup.find(fetch_links=True).to_list()",
         )
-        assert done_fetch_many.params["status"] == "error", done_fetch_many.params
+        assert done_fetch_many.params["status"] == "error", (
+            done_fetch_many.params
+        )
         err_many = done_fetch_many.params["error"]
         assert err_many["name"] == "NotebookError"
         assert "owners" in err_many["message"]
@@ -415,7 +432,9 @@ async def test_link_and_backlink_to_forbidden_collection_starts_cleanly_and_refu
             "        results.append((label, caught.beanie_code, str(caught), bool(caught.beanie_hint), caught.beanie_hint or ''))\n"
             "results\n",
         )
-        assert done_guarded_checks.params["status"] == "ok", done_guarded_checks.params
+        assert done_guarded_checks.params["status"] == "ok", (
+            done_guarded_checks.params
+        )
         output_text = json.dumps(done_guarded_checks.params["outputs"])
         assert "SecretOwner" not in output_text
         assert "SecretPet" not in output_text
@@ -429,7 +448,10 @@ async def test_link_and_backlink_to_forbidden_collection_starts_cleanly_and_refu
             assert label in output_text
             assert forbidden in output_text
             assert allowed in output_text
-        assert output_text.count("'guard'") == 4 or output_text.count('"guard"') == 4
+        assert (
+            output_text.count("'guard'") == 4
+            or output_text.count('"guard"') == 4
+        )
         assert "False" not in output_text
 
 
@@ -494,7 +516,10 @@ async def test_non_to_list_read_paths_succeed_under_read_only_and_taint_sensitiv
             # 1. All non-to_list() read paths (including filtered & sliced count) succeed under READ
             public_cases = [
                 ("await PublicItem.find().count()", "2"),
-                ('await PublicItem.find(PublicItem.kind == "book").count()', "1"),
+                (
+                    'await PublicItem.find(PublicItem.kind == "book").count()',
+                    "1",
+                ),
                 ("await PublicItem.find().skip(1).limit(1).count()", "1"),
                 ("await PublicItem.find().first_or_none()", "PublicItem"),
                 ('sorted(await PublicItem.distinct("kind"))', "book"),
@@ -505,7 +530,12 @@ async def test_non_to_list_read_paths_succeed_under_read_only_and_taint_sensitiv
                 book.set_code(cell.id, code)
                 ran = await book.run(cell.id)
                 await panel.save(book)
-                assert ran.status == "ok", (code, ran.error, ran.note, ran.outputs)
+                assert ran.status == "ok", (
+                    code,
+                    ran.error,
+                    ran.note,
+                    ran.outputs,
+                )
                 assert ran.reads == ("public_items",)
                 assert ran.unsaved is None
                 assert ran.in_store is True
@@ -529,7 +559,10 @@ async def test_non_to_list_read_paths_succeed_under_read_only_and_taint_sensitiv
             assert ran_agg.status == "ok", (ran_agg.error, ran_agg.note)
             agg_text = json.dumps(ran_agg.outputs)
             assert "allowed" not in agg_text
-            assert agg_text.count("'guard'") == 2 or agg_text.count('"guard"') == 2
+            assert (
+                agg_text.count("'guard'") == 2
+                or agg_text.count('"guard"') == 2
+            )
             assert "False" not in agg_text
 
             # 2. Each read path (including filtered count) on SecretNote records secret_notes and taints kernel
@@ -546,7 +579,11 @@ async def test_non_to_list_read_paths_succeed_under_read_only_and_taint_sensitiv
                 book.set_code(c_secret.id, code)
                 ran_secret = await book.run(c_secret.id)
                 await panel.save(book)
-                assert ran_secret.status == "ok", (code, ran_secret.error, ran_secret.note)
+                assert ran_secret.status == "ok", (
+                    code,
+                    ran_secret.error,
+                    ran_secret.note,
+                )
                 assert ran_secret.reads == ("secret_notes",)
                 assert ran_secret.unsaved is not None
                 assert ran_secret.in_store is False

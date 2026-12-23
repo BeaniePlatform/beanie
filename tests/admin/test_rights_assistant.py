@@ -45,7 +45,8 @@ async def test_administrator_has_the_assistant(
     make_client: Callable[..., Any],
 ) -> None:
     client = await client_for(
-        make_client, Principal(name="ada", user_id="ada", roles=(ADMINISTRATOR,))
+        make_client,
+        Principal(name="ada", user_id="ada", roles=(ADMINISTRATOR,)),
     )
     assert (await client.get("/assistant/panel")).status_code == 200
     assert "/assistant/" in (await client.get("/")).text

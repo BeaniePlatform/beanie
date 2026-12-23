@@ -50,7 +50,8 @@ def person(
     rights: frozenset[Right] = READ | {Right.EXPORT, Right.HISTORY},
 ) -> Principal:
     return Principal(
-        name="ada", user_id="ada",
+        name="ada",
+        user_id="ada",
         roles=(
             AccessRole(
                 name="reader",

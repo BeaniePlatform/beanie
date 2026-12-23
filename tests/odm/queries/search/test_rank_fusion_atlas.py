@@ -100,16 +100,20 @@ async def database():
 
 async def test_a_row_high_in_both_lists_rises_with_score_and_details(database):
     results = await eventually(
-        lambda: FusionDoc.rank_fusion(
-            limit=10,
-            weights={"semantic": 1, "keyword": 1},
-            semantic=FusionDoc.vector_search(
-                [1.0, 0.0, 0.0], path="embedding", limit=3
-            ),
-            keyword=FusionDoc.search(search.SearchText("cat", path="title")),
-        )
-        .project(FusionDetailedResult)
-        .to_list(),
+        lambda: (
+            FusionDoc.rank_fusion(
+                limit=10,
+                weights={"semantic": 1, "keyword": 1},
+                semantic=FusionDoc.vector_search(
+                    [1.0, 0.0, 0.0], path="embedding", limit=3
+                ),
+                keyword=FusionDoc.search(
+                    search.SearchText("cat", path="title")
+                ),
+            )
+            .project(FusionDetailedResult)
+            .to_list()
+        ),
         lambda rows: len(rows) >= 3,
         "the indexes did not see the documents",
     )

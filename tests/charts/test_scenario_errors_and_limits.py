@@ -46,7 +46,10 @@ def test_chart_limits_and_limit_plus_one_errors():
     """FC-55: Exact chart limits succeed and limit + 1 raises ChartError with hint."""
     # 1. 8 vs 9 y series
     row_8 = {"x": "a", **{f"s{i}": float(i + 1) for i in range(8)}}
-    assert "<svg" in charts.line([row_8], x="x", y=[f"s{i}" for i in range(8)]).svg()
+    assert (
+        "<svg"
+        in charts.line([row_8], x="x", y=[f"s{i}" for i in range(8)]).svg()
+    )
     row_9 = {**row_8, "s8": 9.0}
     with pytest.raises(ChartError) as caught:
         charts.line([row_9], x="x", y=[f"s{i}" for i in range(9)])
@@ -139,9 +142,13 @@ def test_extreme_numeric_bounds_small_decimals_negatives_and_single_point():
         {"k": "zero", "v": 0.0},
         {"k": "scale", "v": 1e-5},
     ]
-    assert ET.fromstring(charts.bar(bound_rows, x="k", y="v").svg()).tag.endswith("svg")
+    assert ET.fromstring(
+        charts.bar(bound_rows, x="k", y="v").svg()
+    ).tag.endswith("svg")
     huge_rows = [{"k": "huge", "v": 1e15}, {"k": "zero", "v": 0.0}]
-    assert ET.fromstring(charts.bar(huge_rows, x="k", y="v").svg()).tag.endswith("svg")
+    assert ET.fromstring(
+        charts.bar(huge_rows, x="k", y="v").svg()
+    ).tag.endswith("svg")
 
     # Small decimal 0.004 is never rounded to 0 in HTML table / tooltips
     small_rows = [{"k": "a", "v": 0.004}, {"k": "b", "v": 0.008}]
@@ -151,7 +158,11 @@ def test_extreme_numeric_bounds_small_decimals_negatives_and_single_point():
     assert "0.004" in funnel_html
 
     # All-negative bars and areas keep 0 on the value axis
-    neg_rows = [{"k": "a", "v": -10.0}, {"k": "b", "v": -25.0}, {"k": "c", "v": -5.0}]
+    neg_rows = [
+        {"k": "a", "v": -10.0},
+        {"k": "b", "v": -25.0},
+        {"k": "c", "v": -5.0},
+    ]
     neg_bar_svg = charts.bar(neg_rows, x="k", y="v").svg()
     assert ">0<" in neg_bar_svg
     neg_area_svg = charts.area(
@@ -189,7 +200,10 @@ def test_invalid_chart_structure_and_output_options_raise_chart_error(
             ),
             "1",
         ),
-        (lambda: charts.bar(valid_rows, x="k", y=["v", "v"]), "same column twice"),
+        (
+            lambda: charts.bar(valid_rows, x="k", y=["v", "v"]),
+            "same column twice",
+        ),
         (
             lambda: bar_any(
                 [{"k": "a", "v": 1.0, "w": 2.0}],

@@ -206,9 +206,9 @@ async def test_the_query_card_holds_the_text_and_starts_from_a_collection(
 ) -> None:
     html = await query_page_text(design_shop, **{"from": "customers"})
     assert json.loads(textarea(html)) == {}
-    assert re.search(
-        r'<option value="customers"[^>]*selected', html
-    ) is not None
+    assert (
+        re.search(r'<option value="customers"[^>]*selected', html) is not None
+    )
 
 
 async def test_the_pipeline_as_it_runs_panel_is_removed(

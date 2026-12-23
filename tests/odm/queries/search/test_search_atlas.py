@@ -84,11 +84,11 @@ def vector_query(limit: int):
 
 async def test_search_finds_the_documents_with_a_score(database):
     results = await eventually(
-        lambda: SearchPipelineDoc.find_all(
-            projection_model=SearchPipelineResult
-        )
-        .search(search.SearchText("cat", path=SearchPipelineDoc.title))
-        .to_list(),
+        lambda: (
+            SearchPipelineDoc.find_all(projection_model=SearchPipelineResult)
+            .search(search.SearchText("cat", path=SearchPipelineDoc.title))
+            .to_list()
+        ),
         lambda rows: len(rows) == 2,
         "the search index did not find the two cat documents",
     )

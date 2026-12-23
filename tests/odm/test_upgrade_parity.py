@@ -34,12 +34,26 @@ async def test_document_aggregate_refuses_agg_expr_with_hint() -> None:
 
         with pytest.raises(QueryError) as exc_info:
             await Crate.aggregate(
-                [{"$group": {"_id": None, "total": {"$sum": "$" + ref(Crate.qty)}}}]
+                [
+                    {
+                        "$group": {
+                            "_id": None,
+                            "total": {"$sum": "$" + ref(Crate.qty)},
+                        }
+                    }
+                ]
             ).to_list()
         _assert_agg_expr_hint(exc_info.value)
 
         rows = await Crate.aggregate(
-            [{"$group": {"_id": None, "total": {"$sum": f"${ref(Crate.qty)}"}}}]
+            [
+                {
+                    "$group": {
+                        "_id": None,
+                        "total": {"$sum": f"${ref(Crate.qty)}"},
+                    }
+                }
+            ]
         ).to_list()
         assert rows == [{"_id": None, "total": 7}]
 
@@ -51,14 +65,36 @@ async def test_find_aggregate_refuses_agg_expr_with_hint() -> None:
         await Crate(name="beta", qty=4).insert()
 
         with pytest.raises(QueryError) as exc_info:
-            await Crate.find(ref(Crate.qty) > 0).aggregate(
-                [{"$group": {"_id": None, "total": {"$sum": "$" + ref(Crate.qty)}}}]
-            ).to_list()
+            await (
+                Crate.find(ref(Crate.qty) > 0)
+                .aggregate(
+                    [
+                        {
+                            "$group": {
+                                "_id": None,
+                                "total": {"$sum": "$" + ref(Crate.qty)},
+                            }
+                        }
+                    ]
+                )
+                .to_list()
+            )
         _assert_agg_expr_hint(exc_info.value)
 
-        rows = await Crate.find(ref(Crate.qty) > 0).aggregate(
-            [{"$group": {"_id": None, "total": {"$sum": "$" + str(ref(Crate.qty))}}}]
-        ).to_list()
+        rows = (
+            await Crate.find(ref(Crate.qty) > 0)
+            .aggregate(
+                [
+                    {
+                        "$group": {
+                            "_id": None,
+                            "total": {"$sum": "$" + str(ref(Crate.qty))},
+                        }
+                    }
+                ]
+            )
+            .to_list()
+        )
         assert rows == [{"_id": None, "total": 7}]
 
 
@@ -90,8 +126,12 @@ async def test_expr_operator_refuses_agg_expr_with_hint() -> None:
         await Crate(name="beta", qty=5).insert()
 
         with pytest.raises(QueryError) as exc_info:
-            await Crate.find(Expr({"$gt": ["$" + ref(Crate.qty), 2]})).to_list()
+            await Crate.find(
+                Expr({"$gt": ["$" + ref(Crate.qty), 2]})
+            ).to_list()
         _assert_agg_expr_hint(exc_info.value)
 
-        found = await Crate.find(Expr({"$gt": [f"${ref(Crate.qty)}", 2]})).to_list()
+        found = await Crate.find(
+            Expr({"$gt": [f"${ref(Crate.qty)}", 2]})
+        ).to_list()
         assert [row.name for row in found] == ["beta"]

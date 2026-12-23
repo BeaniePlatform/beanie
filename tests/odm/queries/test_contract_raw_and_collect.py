@@ -143,16 +143,18 @@ async def test_paginate_refuses_raw_and_collect(database):
     [
         (lambda: Entry.find().raw().delete(), "raw", "raw()"),
         (
-            lambda: Entry.find()
-            .raw({"label": 1})
-            .update({"$set": {"value": 1}}),
+            lambda: (
+                Entry.find().raw({"label": 1}).update({"$set": {"value": 1}})
+            ),
             "raw",
             "raw()",
         ),
         (
-            lambda: Entry.find()
-            .raw()
-            .upsert({"$set": {"value": 1}}, on_insert=Entry(label="new")),
+            lambda: (
+                Entry.find()
+                .raw()
+                .upsert({"$set": {"value": 1}}, on_insert=Entry(label="new"))
+            ),
             "raw",
             "raw()",
         ),
@@ -168,9 +170,11 @@ async def test_paginate_refuses_raw_and_collect(database):
             "raw()",
         ),
         (
-            lambda: Entry.find_one()
-            .raw()
-            .upsert({"$set": {"value": 1}}, on_insert=Entry(label="new")),
+            lambda: (
+                Entry.find_one()
+                .raw()
+                .upsert({"$set": {"value": 1}}, on_insert=Entry(label="new"))
+            ),
             "raw",
             "raw()",
         ),

@@ -94,7 +94,10 @@ def pep701_fstring_issues(source: str) -> list[tuple[int, str]]:
         elif fstring_quotes and ttype != fstring_middle:
             if ttype == tokenize.COMMENT:
                 issues.append(
-                    (tok.start[0], "PEP 701 comment inside f-string expression")
+                    (
+                        tok.start[0],
+                        "PEP 701 comment inside f-string expression",
+                    )
                 )
             elif ttype == tokenize.STRING:
                 quote = _quote_delimiter(tok.string)
@@ -500,10 +503,7 @@ def test_annotation_scanner_catches_pep649_and_edge_cases() -> None:
         "    return doc\n"
     )
     bad_forward = (
-        "def make() -> Later:\n"
-        "    return Later()\n"
-        "class Later:\n"
-        "    pass\n"
+        "def make() -> Later:\n    return Later()\nclass Later:\n    pass\n"
     )
     bad_control_flow = (
         "from typing import TYPE_CHECKING\n"
@@ -606,10 +606,16 @@ def test_encryption_prepare_annotations_evaluate_without_pep649() -> None:
     annotations_by_name = {
         name: inspect.get_annotations(obj) for name, obj in members
     }
-    assert "Document" in str(annotations_by_name["_models_with_fields"]["models"])
-    assert "Document" in str(annotations_by_name["_models_with_fields"]["return"])
+    assert "Document" in str(
+        annotations_by_name["_models_with_fields"]["models"]
+    )
+    assert "Document" in str(
+        annotations_by_name["_models_with_fields"]["return"]
+    )
     assert "Document" in str(annotations_by_name["prepare"]["models"])
-    assert "AsyncDatabase" in str(annotations_by_name["is_enterprise"]["database"])
+    assert "AsyncDatabase" in str(
+        annotations_by_name["is_enterprise"]["database"]
+    )
 
 
 def test_odm_namespaces_imports_with_default_typevar() -> None:

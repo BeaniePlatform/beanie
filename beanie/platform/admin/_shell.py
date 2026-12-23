@@ -266,7 +266,10 @@ def add_jump_routes(app: FastAPI, state: AdminState, render: Render) -> None:
         if len(chosen) > 1:
             if check:
                 return JSONResponse(
-                    {"found": True, "url": link(request, "/jump", [("go", text)])}
+                    {
+                        "found": True,
+                        "url": link(request, "/jump", [("go", text)]),
+                    }
                 )
             return await render(
                 request,

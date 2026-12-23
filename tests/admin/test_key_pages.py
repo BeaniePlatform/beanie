@@ -81,7 +81,9 @@ async def test_keys_page_shows_only_configured_providers_and_header_add_control(
 ) -> None:
     client = await make_client()
     html = (await client.get("/keys")).text
-    title_row = html.split('class="title-row"')[1].split('<p class="muted">')[0]
+    title_row = html.split('class="title-row"')[1].split('<p class="muted">')[
+        0
+    ]
     assert "+ Add key" in title_row
     tbody = html.split("<tbody>")[1].split("</tbody>")[0]
     assert "anthropic" in tbody

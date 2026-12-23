@@ -111,7 +111,11 @@ UPDATE_OPERATOR_ITEMS: tuple[dict[str, str], ...] = (
     {"label": "$unset", "kind": "update", "detail": "remove fields"},
     {"label": "$inc", "kind": "update", "detail": "increment numeric field"},
     {"label": "$mul", "kind": "update", "detail": "multiply numeric field"},
-    {"label": "$min", "kind": "update", "detail": "update if less than current"},
+    {
+        "label": "$min",
+        "kind": "update",
+        "detail": "update if less than current",
+    },
     {
         "label": "$max",
         "kind": "update",
@@ -120,7 +124,11 @@ UPDATE_OPERATOR_ITEMS: tuple[dict[str, str], ...] = (
     {"label": "$rename", "kind": "update", "detail": "rename a field"},
     {"label": "$push", "kind": "update", "detail": "append value to array"},
     {"label": "$pull", "kind": "update", "detail": "remove matching items"},
-    {"label": "$addToSet", "kind": "update", "detail": "add unique array item"},
+    {
+        "label": "$addToSet",
+        "kind": "update",
+        "detail": "add unique array item",
+    },
     {"label": "$pop", "kind": "update", "detail": "remove first or last item"},
     {
         "label": "$currentDate",
@@ -134,7 +142,11 @@ AGGREGATE_STAGES: tuple[dict[str, str], ...] = (
     {"label": "$sort", "kind": "stage", "detail": "order documents"},
     {"label": "$limit", "kind": "stage", "detail": "cap document count"},
     {"label": "$skip", "kind": "stage", "detail": "skip leading documents"},
-    {"label": "$project", "kind": "stage", "detail": "reshape document fields"},
+    {
+        "label": "$project",
+        "kind": "stage",
+        "detail": "reshape document fields",
+    },
     {"label": "$addFields", "kind": "stage", "detail": "add computed fields"},
     {"label": "$set", "kind": "stage", "detail": "add or overwrite fields"},
     {"label": "$unset", "kind": "stage", "detail": "remove fields"},
@@ -267,9 +279,7 @@ def _parse_skip_int(skip_text: str) -> int:
     return value
 
 
-def _parse_limit_int(
-    limit_text: str, *, default: int | None
-) -> int | None:
+def _parse_limit_int(limit_text: str, *, default: int | None) -> int | None:
     """Parse an optional Limit string into a positive integer or `default`."""
     stripped = limit_text.strip()
     if not stripped:
@@ -972,9 +982,7 @@ class QueryPages:
             else []
         )
         mode_urls = {
-            choice: link(
-                request, base, [*mode_base_params, ("qmode", choice)]
-            )
+            choice: link(request, base, [*mode_base_params, ("qmode", choice)])
             for choice in QUERY_MODES
         }
         explain_stats = (

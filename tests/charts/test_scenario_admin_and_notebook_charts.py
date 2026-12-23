@@ -185,7 +185,9 @@ async def test_notebook_local_kernel_charts_redact_credentials_and_emit_plain_js
             kinds = FIGURE_RE.findall(html_page)
             assert kinds == ["bar", "line", "histogram"]
             # No secret password appears inside any rendered <figure>
-            for fig in re.findall(r"<figure\b.*?</figure>", html_page, flags=re.DOTALL):
+            for fig in re.findall(
+                r"<figure\b.*?</figure>", html_page, flags=re.DOTALL
+            ):
                 assert secret_pw not in fig
             assert "[login hidden]" in html_page
 
@@ -220,7 +222,9 @@ async def test_admin_saved_query_charts_static_assets_and_invalid_column_fallbac
         )
 
         # Check both local (key) and embedded modes
-        async with open_admin_client(db, models=[PublicMetric]) as local_client:
+        async with open_admin_client(
+            db, models=[PublicMetric]
+        ) as local_client:
             for asset in ("beanie-charts.css", "beanie-charts.js"):
                 resp = await local_client.get(f"/static/charts/{asset}")
                 assert resp.status_code == 200
@@ -228,7 +232,11 @@ async def test_admin_saved_query_charts_static_assets_and_invalid_column_fallbac
             bars = await local_client.get(
                 "/c/public_metrics/query",
                 params=_query_params(
-                    "public_metrics", "bars", "category", "total", ["category", "total"]
+                    "public_metrics",
+                    "bars",
+                    "category",
+                    "total",
+                    ["category", "total"],
                 ),
             )
             assert bars.status_code == 200
@@ -247,7 +255,11 @@ async def test_admin_saved_query_charts_static_assets_and_invalid_column_fallbac
             bad = await local_client.get(
                 "/c/public_metrics/query",
                 params=_query_params(
-                    "public_metrics", "bars", "category", "category", ["category", "total"]
+                    "public_metrics",
+                    "bars",
+                    "category",
+                    "category",
+                    ["category", "total"],
                 ),
             )
             assert bad.status_code == 200
@@ -261,7 +273,11 @@ async def test_admin_saved_query_charts_static_assets_and_invalid_column_fallbac
             bars_emb = await embedded_client.get(
                 "/c/public_metrics/query",
                 params=_query_params(
-                    "public_metrics", "bars", "category", "total", ["category", "total"]
+                    "public_metrics",
+                    "bars",
+                    "category",
+                    "total",
+                    ["category", "total"],
                 ),
             )
             assert bars_emb.status_code == 200
@@ -272,8 +288,12 @@ async def test_admin_rbac_denies_payroll_chart_to_viewer_and_unauthenticated_cli
     """FC-47: Viewer allowed on public_metrics, denied 403 on payroll; unauthenticated gets 401."""
     async with scratch_database("fc47_rbac") as db:
         await init_on(db, PublicMetric, PayrollRow)
-        await PublicMetric(category="open", seq=1, total=Decimal("5.0")).insert()
-        await PayrollRow(employee="ceo_secret_name", salary=Decimal("999999.0")).insert()
+        await PublicMetric(
+            category="open", seq=1, total=Decimal("5.0")
+        ).insert()
+        await PayrollRow(
+            employee="ceo_secret_name", salary=Decimal("999999.0")
+        ).insert()
 
         viewer = Principal(
             name="viewer_user",
@@ -294,7 +314,11 @@ async def test_admin_rbac_denies_payroll_chart_to_viewer_and_unauthenticated_cli
             allowed = await viewer_client.get(
                 "/c/public_metrics/query",
                 params=_query_params(
-                    "public_metrics", "bars", "category", "total", ["category", "total"]
+                    "public_metrics",
+                    "bars",
+                    "category",
+                    "total",
+                    ["category", "total"],
                 ),
             )
             assert allowed.status_code == 200
@@ -303,7 +327,11 @@ async def test_admin_rbac_denies_payroll_chart_to_viewer_and_unauthenticated_cli
             denied = await viewer_client.get(
                 "/c/payroll/query",
                 params=_query_params(
-                    "payroll", "bars", "employee", "salary", ["employee", "salary"]
+                    "payroll",
+                    "bars",
+                    "employee",
+                    "salary",
+                    ["employee", "salary"],
                 ),
             )
             assert denied.status_code in (403, 404)
@@ -317,7 +345,11 @@ async def test_admin_rbac_denies_payroll_chart_to_viewer_and_unauthenticated_cli
             unauth = await anon_client.get(
                 "/c/payroll/query",
                 params=_query_params(
-                    "payroll", "bars", "employee", "salary", ["employee", "salary"]
+                    "payroll",
+                    "bars",
+                    "employee",
+                    "salary",
+                    ["employee", "salary"],
                 ),
             )
             assert unauth.status_code in (401, 303)
@@ -348,9 +380,9 @@ async def test_notebook_and_direct_charts_parity_and_identical_limit_validation(
         {"region": "EU", "day": "2026-03-01", "total": Decimal128("10.5")},
         {"region": "US", "day": "2026-03-02", "total": Decimal128("20.25")},
     ]
-    direct_bar = charts.bar(direct_rows, x="region", y="total", title="Rev").html(
-        id="cmp"
-    )
+    direct_bar = charts.bar(
+        direct_rows, x="region", y="total", title="Rev"
+    ).html(id="cmp")
 
     async with scratch_database("fc50_parity") as db:
         await init_on(db, PublicMetric)
@@ -382,7 +414,10 @@ async def test_notebook_and_direct_charts_parity_and_identical_limit_validation(
                 client, bad_code, notebook_url=nb_url
             )
             assert "data-beanie-chart" not in bad_page
-            assert "scale the data first" in bad_page or "scale the data first" in json.dumps(bad_ipynb)
+            assert (
+                "scale the data first" in bad_page
+                or "scale the data first" in json.dumps(bad_ipynb)
+            )
 
 
 async def test_admin_saved_query_and_direct_charts_parity_valid_and_invalid():
@@ -411,7 +446,11 @@ async def test_admin_saved_query_and_direct_charts_parity_valid_and_invalid():
             admin_bar = await client.get(
                 "/c/public_metrics/query",
                 params=_query_params(
-                    "public_metrics", "bars", "category", "total", ["category", "total"]
+                    "public_metrics",
+                    "bars",
+                    "category",
+                    "total",
+                    ["category", "total"],
                 ),
             )
             assert admin_bar.status_code == 200
@@ -434,7 +473,11 @@ async def test_admin_saved_query_and_direct_charts_parity_valid_and_invalid():
             admin_bad = await client.get(
                 "/c/public_metrics/query",
                 params=_query_params(
-                    "public_metrics", "bars", "category", "category", ["category", "total"]
+                    "public_metrics",
+                    "bars",
+                    "category",
+                    "category",
+                    ["category", "total"],
                 ),
             )
             assert admin_bad.status_code == 200

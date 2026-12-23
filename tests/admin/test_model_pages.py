@@ -249,7 +249,8 @@ async def test_a_role_without_the_collection_hides_and_refuses_it(
     start, _ = world
     client = await start(
         person=Principal(
-            name="ann", user_id="ann",
+            name="ann",
+            user_id="ann",
             roles=(
                 AccessRole(
                     name="without-items",

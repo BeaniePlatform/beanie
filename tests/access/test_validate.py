@@ -487,9 +487,11 @@ def test_lookup_subpipeline_uses_target_collection_schema() -> None:
         pipeline,
         READ,
         known_fields={"_id", "name"},
-        known_for=lambda coll: {"_id", "customer_id", "status", "_deleted_at"}
-        if coll == "orders"
-        else None,
+        known_for=lambda coll: (
+            {"_id", "customer_id", "status", "_deleted_at"}
+            if coll == "orders"
+            else None
+        ),
     )
     assert warnings == ()
 
@@ -508,9 +510,11 @@ def test_lookup_subpipeline_uses_target_collection_schema() -> None:
         typo_pipeline,
         READ,
         known_fields={"_id", "name"},
-        known_for=lambda coll: {"_id", "customer_id", "status", "_deleted_at"}
-        if coll == "orders"
-        else None,
+        known_for=lambda coll: (
+            {"_id", "customer_id", "status", "_deleted_at"}
+            if coll == "orders"
+            else None
+        ),
     )
     assert any("status" in warning for warning in typo_warnings)
 

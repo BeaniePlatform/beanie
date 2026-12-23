@@ -134,9 +134,7 @@ def _assert_regex_policy_error(exc: PolicyError) -> None:
             [
                 {
                     "$facet": {
-                        "branch": [
-                            {"$group": {"_id": None, "out": JS_REDUCE}}
-                        ]
+                        "branch": [{"$group": {"_id": None, "out": JS_REDUCE}}]
                     }
                 }
             ],
@@ -280,11 +278,7 @@ async def test_non_prefix_internal_field_names_are_still_allowed(
 
 JSONSCHEMA_REGEX_FILTERS: list[dict[str, Any]] = [
     {"$jsonSchema": {"pattern": "^sku-A"}},
-    {
-        "$jsonSchema": {
-            "patternProperties": {"^sku": {"bsonType": "string"}}
-        }
-    },
+    {"$jsonSchema": {"patternProperties": {"^sku": {"bsonType": "string"}}}},
     {"$jsonSchema": {"properties": {"sku": {"pattern": "^sku-A"}}}},
     {
         "$jsonSchema": {
@@ -298,11 +292,7 @@ JSONSCHEMA_REGEX_FILTERS: list[dict[str, Any]] = [
             ]
         }
     },
-    {
-        "$jsonSchema": {
-            "properties": {"tags": {"items": {"pattern": "^v"}}}
-        }
-    },
+    {"$jsonSchema": {"properties": {"tags": {"items": {"pattern": "^v"}}}}},
     {"$jsonSchema": {"additionalProperties": {"pattern": "^x"}}},
     {
         "$and": [
@@ -319,11 +309,7 @@ JSONSCHEMA_REGEX_FILTERS: list[dict[str, Any]] = [
             }
         ]
     },
-    {
-        "$nor": [
-            {"$jsonSchema": {"properties": {"label": {"pattern": "^z"}}}}
-        ]
-    },
+    {"$nor": [{"$jsonSchema": {"properties": {"label": {"pattern": "^z"}}}}]},
 ]
 
 
@@ -426,9 +412,7 @@ async def test_allow_regex_true_permits_jsonschema_pattern_and_pattern_propertie
         "$jsonSchema": {"properties": {"sku": {"pattern": "^sku-A"}}}
     }
     pattern_props_query = {
-        "$jsonSchema": {
-            "patternProperties": {"^sku$": {"bsonType": "string"}}
-        }
+        "$jsonSchema": {"patternProperties": {"^sku$": {"bsonType": "string"}}}
     }
 
     page = await service.find(COLL, pattern_query)
@@ -449,5 +433,7 @@ async def test_allow_regex_false_still_allows_plain_pattern_field_and_non_regex_
     by_field = await service.find(COLL, {"pattern": "plain"})
     assert [doc["sku"] for doc in by_field.documents] == ["sku-A1"]
 
-    by_schema = await service.find(COLL, {"$jsonSchema": {"required": ["sku"]}})
+    by_schema = await service.find(
+        COLL, {"$jsonSchema": {"required": ["sku"]}}
+    )
     assert len(by_schema.documents) == 2
