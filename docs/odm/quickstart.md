@@ -102,6 +102,7 @@ After `insert()` the document has its `id`.
 ## Update
 
 ```python
+    assert product is not None
     await product.set({Product.price: 6.5})
 ```
 
@@ -117,7 +118,7 @@ See [Deleting](delete.md).
 
 ## The whole program
 
-```python title="quickstart.py" hl_lines="18 24 27 30 33"
+```python title="quickstart.py" hl_lines="18 24 27 30 34"
 from typing import Annotated
 import asyncio
 
@@ -150,6 +151,7 @@ async def main():
     ).insert()
 
     product = await Product.find_one(Product.name == "Tony's")  # (3)!
+    assert product is not None
     await product.set({Product.price: 6.5})  # (4)!
 
     cheap = await Product.find(Product.price < 10).sort("price").to_list()

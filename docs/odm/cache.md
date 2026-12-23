@@ -9,7 +9,7 @@ Set `use_cache = True` in `Settings`.
 ```python
 from datetime import timedelta
 
-from beanie import Document
+from beanie import Document, DocumentConfig
 
 
 class Country(Document):
@@ -17,10 +17,11 @@ class Country(Document):
     name: str
     population: int = 0
 
-    class Settings:
-        use_cache = True
-        cache_capacity = 100
-        cache_expiration_time = timedelta(hours=1)
+    beanie_config = DocumentConfig(
+        use_cache=True,
+        cache_capacity=100,
+        cache_expiration_time=timedelta(hours=1),
+    )
 ```
 
 | Setting | Default | Meaning |
@@ -191,9 +192,10 @@ class DictCache(CacheBackend):
 class Country(Document):
     code: str
 
-    class Settings:
-        use_cache = True
-        cache_backend = DictCache()
+    beanie_config = DocumentConfig(
+        use_cache=True,
+        cache_backend=DictCache(),
+    )
 ```
 
 `cache_capacity` and `cache_expiration_time` apply to the built-in cache only. A custom backend decides this itself.

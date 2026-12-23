@@ -3,7 +3,7 @@
 The panel shows your Beanie models, with the options you set on them. It needs `--models` (or `models=`): the collections that have no model are not shown. Part of the [admin panel](admin.md).
 
 ```python title="admin.py"
-from beanie import Document
+from beanie import Document, DocumentConfig
 from beanie.platform.admin import AdminConfig, ModelAdmin, create_admin_app
 
 
@@ -12,18 +12,17 @@ class Product(Document):
     price: float
     stock: int = 0
 
-    class Settings:
-        name = "products"
+    beanie_config = DocumentConfig(name="products")
 
 
 class ProductAdmin(ModelAdmin):
     model_label = "Products"
-    document_label = Product.name
+    document_label = "name"
     group = "Shop"
-    list_display = [Product.name, Product.price, Product.stock]
-    ordering = [-Product.price]
-    search_fields = [Product.name]
-    list_filter = [Product.stock]
+    list_display = ["name", "price", "stock"]
+    ordering = ["-price"]
+    search_fields = ["name"]
+    list_filter = ["stock"]
 
 
 app = create_admin_app(
@@ -88,7 +87,7 @@ The panel never makes models from a sample of the data. The models are a file in
 Give the panel your documents and it shows what they declare (fields and types), checks every change against them, and applies the options you set.
 
 ```python
-from beanie import Document
+from beanie import Document, DocumentConfig
 from beanie.platform.admin import AdminConfig, ModelAdmin, create_admin_app
 
 
@@ -97,18 +96,17 @@ class Product(Document):
     price: float
     stock: int = 0
 
-    class Settings:
-        name = "products"
+    beanie_config = DocumentConfig(name="products")
 
 
 class ProductAdmin(ModelAdmin):
     model_label = "Products"  # (1)!
-    document_label = Product.name  # (2)!
+    document_label = "name"  # (2)!
     group = "Shop"
-    list_display = [Product.name, Product.price, Product.stock]  # (3)!
-    ordering = [-Product.price]
-    search_fields = [Product.name]
-    list_filter = [Product.stock]  # (4)!
+    list_display = ["name", "price", "stock"]  # (3)!
+    ordering = ["-price"]
+    search_fields = ["name"]
+    list_filter = ["stock"]  # (4)!
     list_per_page = 50
 
 
@@ -170,7 +168,7 @@ What the panel checks, so a mistake in an option cannot open a door:
 The hooks of your model (`@before_event`, `@after_event`) are code of your application, so the panel does not run them unless you say so. One switch decides for every write the panel makes to a model, all or nothing: edit, edit in place, delete, restore and add.
 
 ```python
-from beanie import Document
+from beanie import Document, DocumentConfig
 from beanie.platform.admin import ModelAdmin
 
 
@@ -178,16 +176,16 @@ class Invoice(Document):
     number: str
     total: float = 0
 
-    class Settings:
-        name = "invoices"
-        use_state_management = True
+    beanie_config = DocumentConfig(
+        name="invoices",
+        use_state_management=True,
+    )
 
 
 class Note(Document):
     text: str
 
-    class Settings:
-        name = "notes"
+    beanie_config = DocumentConfig(name="notes")
 
 
 class InvoiceAdmin(ModelAdmin):

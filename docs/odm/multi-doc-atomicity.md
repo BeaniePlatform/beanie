@@ -7,16 +7,17 @@ The results shown here were measured on MongoDB 6.0, 7.0 and 8.0 and were the sa
 ```python
 from pymongo import AsyncMongoClient, IndexModel
 
-from beanie import Document, init_beanie
+from beanie import Document, DocumentConfig, init_beanie
 
 
 class Item(Document):
     code: str
     n: int = 0
 
-    class Settings:
-        indexes = [IndexModel([("code", 1)], unique=True)]
-        use_state_management = True
+    beanie_config = DocumentConfig(
+        indexes=[IndexModel([("code", 1)], unique=True)],
+        use_state_management=True,
+    )
 
 
 client = AsyncMongoClient("mongodb://localhost:27017")
@@ -152,7 +153,7 @@ await Order.find(Order.customer.city == "DE").update(
 )
 ```
 
-An id takes about 17 bytes in the command, and one MongoDB command (a document) may hold 16 MB. So the number of ids is limited by the setting `max_linked_ids` of the class (`class Settings: max_linked_ids = 100_000`), 500 000 by default. When more documents match, the call raises `QueryError` that names the real number of matching documents and the setting: "too many documents (600000) are selected for the write: more than max_linked_ids (500000) documents do not fit one write ...". Nothing is written. The same limit holds for a write with `sort()`, `skip()` or `limit()`.
+An id takes about 17 bytes in the command, and one MongoDB command (a document) may hold 16 MB. So the number of ids is limited by the setting `max_linked_ids` of the class (`beanie_config = DocumentConfig(max_linked_ids=100_000)`), 500 000 by default. When more documents match, the call raises `QueryError` that names the real number of matching documents and the setting: "too many documents (600000) are selected for the write: more than max_linked_ids (500000) documents do not fit one write ...". Nothing is written. The same limit holds for a write with `sort()`, `skip()` or `limit()`.
 
 What to do: narrow the criterion (for example add a date range), or read the ids yourself and write them in parts, 100 000 at a time:
 
@@ -195,8 +196,9 @@ from beanie.fields import DeleteRules, Link, WriteRules
 class Window(Document):
     x: int
 
-    class Settings:
-        indexes = [IndexModel([("x", 1)], unique=True)]
+    beanie_config = DocumentConfig(
+        indexes=[IndexModel([("x", 1)], unique=True)]
+    )
 
     @before_event(Delete)
     async def guard(self):
@@ -208,8 +210,9 @@ class House(Document):
     name: str
     windows: list[Link[Window]] = []
 
-    class Settings:
-        indexes = [IndexModel([("name", 1)], unique=True)]
+    beanie_config = DocumentConfig(
+        indexes=[IndexModel([("name", 1)], unique=True)]
+    )
 
 
 await init_beanie(
@@ -483,8 +486,9 @@ The writer sends the operations in the exact order of the queue (for a cascade: 
 class Other(Document):
     code: str
 
-    class Settings:
-        indexes = [IndexModel([("code", 1)], unique=True)]
+    beanie_config = DocumentConfig(
+        indexes=[IndexModel([("code", 1)], unique=True)]
+    )
 
 
 await init_beanie(

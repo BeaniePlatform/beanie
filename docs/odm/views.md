@@ -141,10 +141,11 @@ class ProductOwner(View):
     name: str
     owner: Link[Owner]
 
-    class Settings:
-        source = Product
-        name = "product_owner"
-        pipeline = [{"$project": {"name": 1, "owner": 1}}]
+    beanie_config = ViewConfig(
+        source=Product,
+        name="product_owner",
+        pipeline=[{"$project": {"name": 1, "owner": 1}}],
+    )
 
 
 item = (await ProductOwner.find(fetch_links=True).to_list())[0]

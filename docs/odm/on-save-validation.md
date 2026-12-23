@@ -15,7 +15,7 @@ Set `validate_on_save = True` in `Settings`.
 ```python
 from pydantic import ValidationError, field_validator
 
-from beanie import Document
+from beanie import Document, DocumentConfig
 
 
 class User(Document):
@@ -29,8 +29,7 @@ class User(Document):
             raise ValueError("name must not be empty")
         return value
 
-    class Settings:
-        validate_on_save = True
+    beanie_config = DocumentConfig(validate_on_save=True)
 ```
 
 ## What happens

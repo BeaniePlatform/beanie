@@ -311,7 +311,7 @@ An action on a parent class also runs for its children, and `self` has the class
 `before_field_change` runs a method only if one of the named fields changed since the document was loaded or saved. Use it for derived values.
 
 ```python
-from beanie import Document
+from beanie import Document, DocumentConfig
 from beanie.actions import before_field_change
 
 
@@ -323,8 +323,7 @@ class Page(Document):
     def refresh_slug(self):
         self.slug = self.title.lower()
 
-    class Settings:
-        use_state_management = True
+    beanie_config = DocumentConfig(use_state_management=True)
 ```
 
 ```python

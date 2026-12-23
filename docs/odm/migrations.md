@@ -26,22 +26,20 @@ Use an iterative migration when you change each document by itself, for example 
 Here the field `name` becomes `title`:
 
 ```python
-from beanie import Document
+from beanie import Document, DocumentConfig
 from beanie.migrations import iterative_migration
 
 
 class OldNote(Document):
     name: str
 
-    class Settings:
-        name = "notes"
+    beanie_config = DocumentConfig(name="notes")
 
 
 class Note(Document):
     title: str
 
-    class Settings:
-        name = "notes"
+    beanie_config = DocumentConfig(name="notes")
 
 
 class Forward:
@@ -92,7 +90,7 @@ A `Replace` hook that raises stops the migration. The documents of the batch are
 Use a free fall migration when you need full control, for example to fill a new field from other data. Your function gets a pymongo `session`. Use it in all calls, so the work is part of the migration.
 
 ```python
-from beanie import Document
+from beanie import Document, DocumentConfig
 from beanie.migrations import free_fall_migration
 
 
@@ -100,8 +98,7 @@ class Note(Document):
     title: str
     slug: str = ""
 
-    class Settings:
-        name = "notes"
+    beanie_config = DocumentConfig(name="notes")
 
 
 class Forward:
@@ -135,8 +132,7 @@ class Thing(Document):
     )
     title: str | None = None  # the new field
 
-    class Settings:
-        name = "things"
+    beanie_config = DocumentConfig(name="things")
 
 
 class Forward:
@@ -211,7 +207,7 @@ For example, the application made an index `app_idx` on a collection. A migratio
 ```python
 from typing import Annotated
 
-from beanie import Document
+from beanie import Document, DocumentConfig
 from beanie.fields import Indexed
 
 
@@ -219,8 +215,7 @@ class Order(Document):
     sku: Annotated[str, Indexed(unique=True)]
     status: Annotated[str, Indexed()]
 
-    class Settings:
-        name = "orders"
+    beanie_config = DocumentConfig(name="orders")
 ```
 
 2. **List existing indexes before running `--allow-index-dropping`.** Inspect the collection's current indexes ahead of time so you can compare them with the migration model and see exactly which indexes will be dropped and which will be created:

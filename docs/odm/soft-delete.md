@@ -7,14 +7,13 @@ A soft delete does not remove the document. It marks the document as deleted, an
 Soft delete is a setting of the class, like `use_revision`. Set `use_soft_delete = True` in `Settings`. Beanie adds a hidden field `beanie_deleted_at` to the class when it is initialized. It is `None` while the document is live, and it is not in `model_dump`, the repr or the schema. The names `deleted_at` and `revision_id` are never taken by Beanie, so they are free for fields of your own, with or without the setting, except that `init_beanie(v2_compatibility=True)` refuses a field named `deleted_at` on a class with `use_soft_delete = True`, and a field named `revision_id` on a class with `use_revision = True` (that mode stores the key under this name; rename the field or set `Settings.deleted_key` or `Settings.revision_key`); the prefix `beanie_` is reserved. The row stores the mark under `_deleted_at`; `init_beanie(v2_compatibility=True)` stores it under the 2.x name `deleted_at`, and `Settings.deleted_key = "gone"` names any key you want (a setting beats the flag). Read the mark of a document with `note.beanie_state.deleted_at` (or ask `note.is_deleted()`), the same in every case, and in a query through the class: `Note.beanie_state.deleted_at`.
 
 ```python
-from beanie import Document
+from beanie import Document, DocumentConfig
 
 
 class Note(Document):
     text: str
 
-    class Settings:
-        use_soft_delete = True
+    beanie_config = DocumentConfig(use_soft_delete=True)
 ```
 
 A subclass inherits `use_soft_delete` from its parent `Settings` even when it declares its own `Settings` (unless it explicitly sets `use_soft_delete = False`).

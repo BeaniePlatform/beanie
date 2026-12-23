@@ -9,7 +9,7 @@ This page covers full-text search. For search by meaning with embeddings, see [V
 The examples use this model:
 
 ```python
-from beanie import Document
+from beanie import Document, DocumentConfig
 from beanie.fields import SearchIndex
 
 
@@ -18,8 +18,8 @@ class Article(Document):
     body: str
     year: int = 2020
 
-    class Settings:
-        search_indexes = [
+    beanie_config = DocumentConfig(
+        search_indexes=[
             SearchIndex(
                 name="default",
                 fields={
@@ -29,6 +29,7 @@ class Article(Document):
                 },
             )
         ]
+    )
 ```
 
 ## Declare a search index
@@ -213,13 +214,14 @@ class Note(Document):
     title: str
     text: str
 
-    class Settings:
-        search_indexes = [
+    beanie_config = DocumentConfig(
+        search_indexes=[
             SearchIndex(name="everything", dynamic=True),
             SearchIndex(
                 name="titles", fields={"title": {"type": "string"}}
             ),
         ]
+    )
 
 
 await Note.search(

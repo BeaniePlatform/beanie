@@ -11,14 +11,13 @@ async def save(self, *, session=None, link_rule=..., ignore_revision=False, ...)
 The models and the examples of this page are run by a test.
 
 ```python models
-from beanie import Document, init_beanie
+from beanie import Document, DocumentConfig, init_beanie
 
 
 class Note(Document):
     text: str
 
-    class Settings:
-        name = "call_forms_page_notes"
+    beanie_config = DocumentConfig(name="call_forms_page_notes")
 ```
 
 ## Data by position, settings by name
