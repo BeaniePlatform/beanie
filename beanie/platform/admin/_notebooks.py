@@ -36,6 +36,7 @@ from pymongo import AsyncMongoClient
 
 from beanie import charts
 from beanie._cells import CELL_KINDS
+from beanie._env_names import EnvName
 from beanie._numbers import number_of
 from beanie._odm.utils.error_text import with_hint
 from beanie.charts import Chart
@@ -136,6 +137,8 @@ def child_env(
     database: str | None,
     modules: list[str],
     limits: NotebookLimits = LIMITS,
+    *,
+    encryption_key: str | None = None,
 ) -> dict[str, str]:
     """The only environment the notebook process gets."""
     env = {k: os.environ[k] for k in KEEP_ENV if k in os.environ}
@@ -146,6 +149,13 @@ def child_env(
     env["BEANIE_NOTEBOOK_DATABASE"] = database or ""
     env["BEANIE_NOTEBOOK_MODELS"] = ",".join(modules)
     env[ENV_NAME] = limits_to_env(limits)
+    resolved_key = (
+        encryption_key
+        if encryption_key is not None
+        else (os.environ.get(EnvName.KEYS, "").strip() or None)
+    )
+    if resolved_key:
+        env[EnvName.KEYS] = resolved_key
     return env
 
 
@@ -436,15 +446,25 @@ class NotebookProcess:
         runner: str = RUNNER,
         max_line: int = MAX_LINE,
         start_seconds: float = START_SECONDS,
+        encryption_key: str | None = None,
     ) -> None:
         self._limits = limits
-        self._env = child_env(dsn, database, modules, limits)
+        resolved_key = (
+            encryption_key
+            if encryption_key is not None
+            else (os.environ.get(EnvName.KEYS, "").strip() or None)
+        )
+        self._env = child_env(
+            dsn, database, modules, limits, encryption_key=resolved_key
+        )
         self._dsn = dsn  # a secret: only for the check and the scrub
         self._login_check = login_check or check_login
         self._runner = runner
         self._max_line = max_line
         self._start_seconds = start_seconds
-        self._scrub = scrubber_for(dsn)
+        self._scrub = scrubber_for(
+            dsn, extra=(resolved_key,) if resolved_key else ()
+        )
         self._proc: asyncio.subprocess.Process | None = None
         self._inbox: asyncio.Queue[dict[str, Any] | None] = asyncio.Queue()
         self._pump: asyncio.Task[None] | None = None
@@ -1560,6 +1580,7 @@ class Notebooks(NotebookShelf):
         retention_days: int | None = None,
         clock: Callable[[], float] = time.time,
         login_check: Callable[[str], Awaitable[str | None]] | None = None,
+        keys_provider: Callable[[], str | None] | None = None,
     ) -> None:
         super().__init__(
             self._make_process,
@@ -1575,12 +1596,17 @@ class Notebooks(NotebookShelf):
         self._database = database
         self._modules = modules
         self._login_check = login_check
+        self._keys_provider = keys_provider
 
     def _make_process(self, owner: str | None) -> ProcessLike:
+        encryption_key = (
+            self._keys_provider() if self._keys_provider is not None else None
+        )
         return NotebookProcess(
             self._dsn,
             self._database,
             self._modules,
             limits=self._limits,
             login_check=self._login_check,
+            encryption_key=encryption_key,
         )

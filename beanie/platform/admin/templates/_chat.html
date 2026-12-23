@@ -70,7 +70,7 @@
       {% endif %}
     </div>
     {% endfor %}
-    <div class="chat-bubble"><div class="chat-text">{{ turn.text }}</div></div>
+    <div class="chat-bubble"><div class="chat-text chat-md">{{ turn.text | markdown }}</div></div>
     {% if turn.actions %}<div class="chat-actions">{% for action in turn.actions %}<a class="btn btn-secondary btn-small" href="{{ action.url }}">{{ action.label }}</a>{% endfor %}</div>{% endif %}
     {% if turn.usage %}<span class="muted small">{{ turn.usage }}</span>{% endif %}
   </div>

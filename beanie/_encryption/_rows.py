@@ -103,6 +103,13 @@ class _Registered:
         return found
 
 
+def registered_keys(model: type) -> Keys | None:
+    """The `Keys` registered for `model` by `init_beanie`, or None."""
+    with _lock:
+        found = _keys.get(model)
+    return found.keys if found is not None else None
+
+
 def _owner_of(model: type) -> str:
     root = model
     while (parent := binding.family_of(root).parent) is not None:

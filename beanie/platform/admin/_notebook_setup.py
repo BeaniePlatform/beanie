@@ -11,12 +11,16 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import os
 from collections.abc import Callable
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
 from pymongo.errors import PyMongoError
 
+from beanie._encryption._keys import encode_root_key
+from beanie._encryption._rows import registered_keys
+from beanie._env_names import EnvName
 from beanie._modes import NotebookMode, RunMode
 from beanie._optional import install_command, missing
 from beanie._rights import Right
@@ -325,6 +329,15 @@ def _notebook_store(state: AdminState, config: AdminConfig) -> NotebookStore:
     return CollectionStore(cards, config.notebook_limits)
 
 
+def _encryption_key_for(state: AdminState) -> str | None:
+    """Resolve the base64 encryption root key from initialized models or `BEANIE_KEYS`."""
+    for model in notebook_models(state):
+        found = registered_keys(model)
+        if found is not None:
+            return encode_root_key(found)
+    return os.environ.get(EnvName.KEYS, "").strip() or None
+
+
 async def _skip_local_login_check(_uri: str) -> str | None:
     """Local mode without an explicit notebook_uri uses the panel's own local
     MongoDB connection directly, without requiring a separate read-only login."""
@@ -374,6 +387,7 @@ def _set_up_extras(
                 login_check=(
                     None if config.notebook_uri else _skip_local_login_check
                 ),
+                keys_provider=lambda: _encryption_key_for(state),
             )
         else:
             state.notebook_off = (
