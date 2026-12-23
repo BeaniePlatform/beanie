@@ -1,12 +1,12 @@
 from abc import abstractmethod
-from collections.abc import Mapping
+from collections.abc import Iterator, Mapping
 from copy import copy
-from typing import Any
+from typing import Any, Self
 
 from beanie.exceptions import UsageError
 
 
-class BaseOperator(Mapping):
+class BaseOperator(Mapping[str, Any]):
     """
     Base operator.
     """
@@ -29,20 +29,20 @@ class BaseOperator(Mapping):
             hint="Build a new operator with the value you want.",
         )
 
-    def __getitem__(self, item: str):
+    def __getitem__(self, item: str) -> Any:
         return self.query[item]
 
-    def __iter__(self):
+    def __iter__(self) -> Iterator[str]:
         return iter(self.query)
 
-    def __len__(self):
+    def __len__(self) -> int:
         return len(self.query)
 
-    def __repr__(self):
+    def __repr__(self) -> str:
         return repr(self.query)
 
-    def __str__(self):
+    def __str__(self) -> str:
         return str(self.query)
 
-    def copy(self):
+    def copy(self) -> Self:
         return copy(self)

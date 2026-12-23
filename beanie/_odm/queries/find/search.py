@@ -66,7 +66,7 @@ class SearchMixin(FindQuery[FindQueryResultType]):
         self,
         query_vector: Sequence[float] | str,
         *,
-        path: str,
+        path: str | Any,
         limit: int,
         num_candidates: int | None = None,
         session: AsyncClientSession | None = None,

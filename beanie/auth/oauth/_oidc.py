@@ -15,7 +15,7 @@ import re
 import time
 from base64 import b64encode
 from collections.abc import Callable, Mapping, Sequence
-from typing import Any, ClassVar, cast
+from typing import Any, cast
 from urllib.parse import quote_plus, urlencode
 
 import httpx2
@@ -133,8 +133,8 @@ class OIDC:
     never rename it after launch.
     """
 
-    redirect: ClassVar[bool] = True
-    logout: ClassVar[bool] = True
+    redirect: bool = True
+    logout: bool = True
 
     def __init__(
         self,
