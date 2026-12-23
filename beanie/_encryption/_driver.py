@@ -274,13 +274,18 @@ class DriverBackend:
                 "was written with.",
                 field=field,
             ) from None
-        if not isinstance(opened, dict) or opened.get("c") != context:
-            raise StoredDataError(
-                f"{where} holds the value of another field",
-                hint="A stored value was copied from one field to another.",
-                field=field,
-            )
-        return opened["v"]
+        return unwrap_context(where, field, context, opened)
+
+
+def unwrap_context(where: str, field: str, context: str, opened: Any) -> Any:
+    """Verify the field context inside a decrypted driver payload and return its value."""
+    if not isinstance(opened, dict) or opened.get("c") != context:
+        raise StoredDataError(
+            f"{where} holds the value of another field",
+            hint="A stored value was copied from one field to another.",
+            field=field,
+        )
+    return opened["v"]
 
 
 async def start(

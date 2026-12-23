@@ -91,6 +91,28 @@ class Collections(StrEnum):
     SELECTED = "selected"
 
 
+COLLECTIONS_CHOICES: tuple[str, ...] = tuple(
+    dict.fromkeys(
+        word
+        for member in Collections
+        for word in (member.value, member.value.replace("_", "-"))
+    )
+)
+
+
+def parse_collections(text: str) -> Collections:
+    """Parse a `Collections` selector, accepting both hyphen and underscore spellings."""
+    normalized = text.replace("-", "_")
+    try:
+        return Collections(normalized)
+    except ValueError as error:
+        known = ", ".join(COLLECTIONS_CHOICES)
+        raise AccessError(
+            f"unknown collections selector {text!r}",
+            hint=f"Use one of: {known}.",
+        ) from error
+
+
 class AccessRole(Role):
     """A role with its collections: `mode` is the ceiling of the role on the
     collections it allows, `rights` are what it holds (data rights count

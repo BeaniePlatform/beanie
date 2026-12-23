@@ -39,11 +39,16 @@ from beanie.platform.access._accounts import (
 from beanie.platform.access._journal import Journal
 from beanie.platform.access._presets import PRESETS, presets_of
 from beanie.platform.access._presets import preset as find_preset
-from beanie.platform.access._role import AccessRole, Collections
+from beanie.platform.access._role import (
+    COLLECTIONS_CHOICES,
+    AccessRole,
+    Collections,
+    parse_collections,
+)
 from beanie.platform.access._sensitive_warning import role_grant_warnings
 
 _MODES = click.Choice(MODE_WORDS)
-_COLLECTIONS = click.Choice([m.value.replace("_", "-") for m in Collections])
+_COLLECTIONS = click.Choice(COLLECTIONS_CHOICES)
 _MODE_BY_VALUE = {m.value: m for m in Mode}
 _RIGHT_BY_VALUE = {r.value: r for r in Right}
 _DATA_BY_VALUE = {r.value: r for r in DATA_RIGHTS}
@@ -238,7 +243,7 @@ def role_create(
     except AccessError as error:
         raise click.UsageError(with_hint(error)) from error
     if collections:
-        chosen = Collections(collections[0].replace("-", "_"))
+        chosen = parse_collections(collections[0])
     elif preset_item is not None and preset_item.needs_collections:
         chosen = Collections.SELECTED
     else:

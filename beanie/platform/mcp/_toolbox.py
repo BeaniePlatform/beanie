@@ -796,14 +796,22 @@ class Toolbox:
     def _saved_tool(self) -> Tool:
         return Tool(
             "saved",
-            "Keep, list, show and delete named queries. Run a saved query "
-            "with the query tool and 'saved'. Actions: list, show (name), "
-            "save (name with collection and pipeline, or recipe and args), "
-            "delete (name).",
+            "Manage saved query definitions only (does not modify or delete "
+            "documents in any collection). Keep, list, show and delete named "
+            "query templates; run one with the query tool and 'saved'. "
+            "Actions: list, show (name), save (name with collection and "
+            "pipeline, or recipe and args), delete (name — removes only the "
+            "saved query definition, never collection documents).",
             {
                 "type": "object",
                 "properties": {
-                    "action": {"type": "string", "enum": list(SAVED_ACTIONS)},
+                    "action": {
+                        "type": "string",
+                        "enum": list(SAVED_ACTIONS),
+                        "description": "list, show, save, or delete a saved "
+                        "query definition (delete removes only the saved "
+                        "query template, never documents in a collection)",
+                    },
                     "name": {"type": "string"},
                     **copy.deepcopy(QUERY_PROPERTIES),
                     "recipe": {"type": "string"},

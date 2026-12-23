@@ -46,9 +46,10 @@ from beanie.executors._config import (
 from beanie.executors._history import history_group
 from beanie.platform.access._accounts import SERVICE_COLLECTION
 from beanie.platform.access._role import (
+    COLLECTIONS_CHOICES,
     LOCAL_ROLE,
     AccessRole,
-    Collections,
+    parse_collections,
     refuse_blind_writes,
 )
 
@@ -83,7 +84,7 @@ CONFIG_SPEC = ConfigSpec(
         "run_mode": RUN_WORDS,
         "transport": ("stdio", "http"),
         "local_mode": MODE_WORDS,
-        "local_collections": tuple(c.value for c in Collections),
+        "local_collections": COLLECTIONS_CHOICES,
     },
     ignored=admin_config_spec,
 )
@@ -112,7 +113,7 @@ def local_role_from_config(ctx: click.Context) -> AccessRole:
         return LOCAL_ROLE
     mode = Mode(mode_text) if mode_text is not None else LOCAL_ROLE.mode
     collections = (
-        Collections(collections_text)
+        parse_collections(collections_text)
         if collections_text is not None
         else LOCAL_ROLE.collections
     )

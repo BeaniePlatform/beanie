@@ -439,3 +439,48 @@ async def test_every_call_is_audited(shop: AsyncDatabase[Any]) -> None:
     )
     operations = [event.operation for event in audit.events]
     assert "aggregate" in operations
+
+
+async def test_query_warns_on_unknown_fields_in_group_and_sort(
+    shop: AsyncDatabase[Any],
+) -> None:
+    box, _ = make_toolbox(shop)
+    grouped = await box.call(
+        "query",
+        {
+            "collection": "orders",
+            "pipeline": [
+                {"$group": {"_id": "$plan", "rev": {"$sum": "$revenue"}}}
+            ],
+        },
+    )
+    assert grouped["ok"] is True
+    assert any("revenue" in w for w in grouped["warnings"])
+
+    sorted_res = await box.call(
+        "query",
+        {
+            "collection": "orders",
+            "pipeline": [{"$sort": {"amnt": -1}}],
+        },
+    )
+    assert sorted_res["ok"] is True
+    assert any(
+        "amnt" in w and "did you mean 'amount'?" in w
+        for w in sorted_res["warnings"]
+    )
+
+
+def test_saved_tool_description_clarifies_delete_only_removes_saved_queries(
+    shop: AsyncDatabase[Any],
+) -> None:
+    box, _ = make_toolbox(shop)
+    saved_tool = next(t for t in box.tools() if t.name == "saved")
+    desc = saved_tool.description.lower()
+    assert "saved query definitions only" in desc
+    assert "does not modify or delete documents" in desc
+    action_desc = saved_tool.schema["properties"]["action"][
+        "description"
+    ].lower()
+    assert "saved query" in action_desc
+    assert "never documents" in action_desc

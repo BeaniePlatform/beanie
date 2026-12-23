@@ -402,7 +402,11 @@ async def prepare(
         backends = await _driver_backends(found, keys)
         for model in found:
             driver = backends.get(_database_of(model))
-            _rows.register(model, keys, driver)
+            auto_decrypt = (
+                model.get_pymongo_database().client.options.auto_encryption_opts
+                is not None
+            )
+            _rows.register(model, keys, driver, auto_decrypt=auto_decrypt)
 
         for model in found:
             prove(model)
