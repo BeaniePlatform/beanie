@@ -1,10 +1,9 @@
 import importlib
 import inspect
+from collections.abc import Sequence
 from importlib.metadata import version
 from types import UnionType
-from typing import (  # ruff: ignore[deprecated-import]
-    List,
-    Sequence,
+from typing import (
     Union,
     get_args,
     get_origin,
@@ -249,7 +248,7 @@ class Initializer:
 
             # Check if annotation is List[custom class] or list[custom class]
             elif (
-                origin in (List, list)  # ruff: ignore[non-pep585-annotation]
+                origin in (list, list)
                 and len(args) == 1
                 and get_origin(args[0]) is cls
             ):
@@ -310,7 +309,7 @@ class Initializer:
                         )
 
                 elif (
-                    optional_origin in (List, list)  # ruff: ignore[non-pep585-annotation]
+                    optional_origin in (list, list)
                     and len(optional_args) == 1
                     and get_origin(optional_args[0]) is cls
                 ):

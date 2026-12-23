@@ -2,6 +2,20 @@
 
 Beanie project
 
+## [2.2.1] - 2026-12-23
+### Bug fixes
+- Inherit custom `class_id` in `UnionDoc` members and child document classes (#1381).
+- Avoid reading or writing cursor query cache when `to_list(length=...)` is called with an explicit `length` (#1379).
+- Resolve target model fields before `str` methods on `ExpressionField` queries (for example `title`, `count`, `split`) (#1261).
+- Preserve aliased `_id` fields and `exclude=True` fields (including `revision_id`) during `Document.validate_self()` / `validate_on_save` (#1246, #833).
+- Resolve cross-module string forward references for `Link["OtherDoc"]` during `init_beanie` and expression field resolution (#1035).
+- Raise `NotSupported` on `Document.save()` for time-series collections instead of failing with a MongoDB lock error (#1005).
+- Raise `CollectionWasNotInitialized` on uninitialized child document subclasses instead of silently inheriting parent settings (#969).
+- Parse lazy-loaded fields before `Document.model_dump()` and `Document.model_dump_json()` (#967).
+- Support `Field(alias=...)` on `Link` and `BackLink` fields during encoding and `fetch_links=True` queries (#945).
+- Accept non-`ObjectId` IDs (such as `UUID`) in `InspectionError.document_id` during `inspect_collection()` (#838).
+- Encode `bson.DBRef.id` recursively (fixing `UUID` IDs in `Link` and `BackLink` fetches) (#825).
+
 ## [2.2.0] - 2026-08-07
 ### Add `distinct()` to chained find queries
 - Author - [smahn9123](https://github.com/smahn9123)

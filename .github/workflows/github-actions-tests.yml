@@ -1,8 +1,28 @@
 name: Tests
 on:
   pull_request:
+    branches:
+      - v2
+  push:
+    branches:
+      - v2
+
+permissions:
+  contents: read
 
 jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: install ruff
+        run: python -m pip install ruff
+      - name: ruff check
+        run: ruff check beanie
+
   verify-package:
     runs-on: ubuntu-latest
     steps:
@@ -44,7 +64,7 @@ jobs:
       - name: install dependencies
         run: pip install .[test]
       - name: install pydantic
-        run: pip install pydantic==${{ matrix.pydantic-version }}
+        run: pip install "pydantic==${{ matrix.pydantic-version }}.*"
       - name: run tests
         env:
           PYTHON_JIT: 1

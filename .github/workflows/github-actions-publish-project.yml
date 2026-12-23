@@ -3,13 +3,15 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: "Existing annotated release tag (for example, 2.2.0)"
+        description: "Existing annotated release tag (for example, 2.2.1)"
         required: true
         type: string
+permissions:
+  contents: read
 jobs:
   publish_project:
-    # Releases are intentionally created only by the project owner.
-    if: github.actor == 'roman-right'
+    # Releases are intentionally created only by the project owner from v2.
+    if: github.triggering_actor == 'roman-right' && github.ref == 'refs/heads/v2'
     runs-on: ubuntu-latest
     environment: pypi
     permissions:
@@ -29,7 +31,7 @@ jobs:
         run: |
           git cat-file -e "${RELEASE_TAG}^{tag}"
           test "$(git rev-parse "${RELEASE_TAG}^{commit}")" = "$(git rev-parse HEAD)"
-          git fetch origin main --quiet
+          git fetch origin v2 --quiet
           git merge-base --is-ancestor HEAD FETCH_HEAD
       - name: install flit
         run: python -m pip install flit

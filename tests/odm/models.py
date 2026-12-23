@@ -14,8 +14,6 @@ from typing import (  # ruff: ignore[deprecated-import]
     Annotated,
     Any,
     ClassVar,
-    List,
-    Optional,
 )
 from uuid import UUID, uuid4
 
@@ -1018,8 +1016,8 @@ class DocumentWithUnionTypeExpressionOptionalLink(Document):
 
 
 class DocumentWithOptionalTypingOptionalLink(Document):
-    link: Optional[Link[DocumentToBeLinked]] = None  # ruff: ignore[non-pep604-annotation-optional]
-    link_list: Optional[List[Link[DocumentToBeLinked]]] = None  # ruff: ignore[non-pep585-annotation, non-pep604-annotation-optional]
+    link: Link[DocumentToBeLinked] | None = None  # ruff: ignore[non-pep604-annotation-optional]
+    link_list: list[Link[DocumentToBeLinked]] | None = None  # ruff: ignore[non-pep585-annotation, non-pep604-annotation-optional]
 
 
 class DocumentWithBackLink(Document):
@@ -1062,10 +1060,10 @@ class DocumentWithUnionTypeExpressionOptionalBackLink(Document):
 
 
 class DocumentWithOptionalTypingOptionalBackLink(Document):
-    back_link_list: Optional[List[BackLink[DocumentWithListLink]]] = Field(  # ruff: ignore[non-pep585-annotation, non-pep604-annotation-optional]
+    back_link_list: list[BackLink[DocumentWithListLink]] | None = Field(  # ruff: ignore[non-pep585-annotation, non-pep604-annotation-optional]
         json_schema_extra={"original_field": "link"}
     )
-    back_link: Optional[BackLink[DocumentWithLink]] = Field(  # ruff: ignore[non-pep604-annotation-optional]
+    back_link: BackLink[DocumentWithLink] | None = Field(  # ruff: ignore[non-pep604-annotation-optional]
         json_schema_extra={"original_field": "link"}
     )
     i: int = 1
