@@ -75,7 +75,26 @@ async def main() -> None:
 asyncio.run(main())
 ```
 
-Point the Admin Panel or MCP server at the same models:
+Build the Admin Panel directly from those models (run standalone with Uvicorn or mount inside your FastAPI app):
+
+```python
+from beanie.platform.admin import AdminConfig, ModelAdmin, create_admin_app
+
+
+class CustomerAdmin(ModelAdmin):
+    list_display = ["email", "plan"]
+    search_fields = ["plan"]
+
+
+admin_app = create_admin_app(
+    AdminConfig(),
+    uri="mongodb://localhost:27017/app",
+    models=[Customer],
+    registry={Customer: CustomerAdmin},
+)
+```
+
+Or launch the Admin Panel and MCP server zero-config from the CLI:
 
 ```shell
 beanie admin --models app.models --connection-string mongodb://localhost:27017/app

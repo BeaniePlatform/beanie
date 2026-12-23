@@ -44,10 +44,10 @@ Define a `ModelAdmin` class for each Beanie `Document` you want to customize and
 
     class ProductAdmin(ModelAdmin):
         group = "Shop"
-        list_display = [Product.name, Product.price, Product.stock]
-        ordering = [-Product.price]
-        search_fields = [Product.name]
-        list_filter = [Product.stock]
+        list_display = ["name", "price", "stock"]
+        ordering = ["-price"]
+        search_fields = ["name"]
+        list_filter = ["stock"]
 
 
     app = create_admin_app(
