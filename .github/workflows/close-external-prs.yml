@@ -1,0 +1,20 @@
+name: Close external pull requests
+
+on:
+  pull_request_target:
+    types: [opened, reopened]
+
+permissions:
+  pull-requests: write
+
+jobs:
+  close-external:
+    if: github.event.pull_request.user.login != 'roman-right'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Comment and close external pull request
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_URL: ${{ github.event.pull_request.html_url }}
+        run: |
+          gh pr close "$PR_URL" --comment "Thank you for your interest in Beanie. Per CONTRIBUTING.md, this repository does not accept external pull requests, so this PR has been closed automatically. Please open an issue with a minimal reproduction if you are reporting a bug."
