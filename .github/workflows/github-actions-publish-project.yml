@@ -28,7 +28,7 @@ jobs:
     runs-on: ubuntu-latest
     environment: pypi
     permissions:
-      contents: read
+      contents: write
       id-token: write
       # for the signed build provenance (GitHub artifact attestations)
       attestations: write
@@ -90,3 +90,19 @@ jobs:
         with:
           # PEP 740 attestations of the upload (Trusted Publisher)
           attestations: true
+      - name: create GitHub release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RELEASE_TAG: ${{ inputs.tag }}
+        run: |
+          if ! gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
+            PRERELEASE_FLAG=""
+            if [[ "$RELEASE_TAG" =~ (a|b|rc|dev)[0-9]*$ ]]; then
+              PRERELEASE_FLAG="--prerelease"
+            fi
+            gh release create "$RELEASE_TAG" dist/* sboms/*.cdx.json \
+              --verify-tag \
+              --title "$RELEASE_TAG" \
+              --generate-notes \
+              $PRERELEASE_FLAG
+          fi
