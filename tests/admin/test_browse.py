@@ -490,9 +490,7 @@ def test_flatten_fields_walks_nested_arrays_of_objects() -> None:
                     items=(
                         ArrayType(
                             items=(
-                                ObjectType(
-                                    fields=(_field("sku", "string"),)
-                                ),
+                                ObjectType(fields=(_field("sku", "string"),)),
                             )
                         ),
                     )

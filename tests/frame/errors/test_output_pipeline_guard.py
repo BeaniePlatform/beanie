@@ -94,9 +94,11 @@ _JS_FUNC_MIXED = {
             "$function",
         ),
         (
-            lambda: Frame(LedgerEntry)
-            .group_by("account")
-            .agg(total=agg.Sum(agg.AggExpr(_JS_FUNC))),
+            lambda: (
+                Frame(LedgerEntry)
+                .group_by("account")
+                .agg(total=agg.Sum(agg.AggExpr(_JS_FUNC)))
+            ),
             "$function",
         ),
         (

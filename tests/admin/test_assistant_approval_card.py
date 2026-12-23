@@ -110,9 +110,24 @@ async def accounts_db(scratch_db: AsyncDatabase[Any]) -> AsyncDatabase[Any]:
     await init_on(scratch_db, ApprovalAccount)
     await scratch_db["approval_accounts"].insert_many(
         [
-            {"owner": "ann", "summary": "helo", "role": "member", "balance": 0},
-            {"owner": "bob", "summary": "before", "role": "member", "balance": 0},
-            {"owner": "bob", "summary": "before", "role": "member", "balance": 0},
+            {
+                "owner": "ann",
+                "summary": "helo",
+                "role": "member",
+                "balance": 0,
+            },
+            {
+                "owner": "bob",
+                "summary": "before",
+                "role": "member",
+                "balance": 0,
+            },
+            {
+                "owner": "bob",
+                "summary": "before",
+                "role": "member",
+                "balance": 0,
+            },
             {
                 "owner": "dora",
                 "balance": 0,
@@ -129,7 +144,9 @@ def _csrf_headers() -> dict[str, str]:
     return {"X-CSRF-Token": csrf_token(START_KEY)}
 
 
-async def _post(client: AdminClient, path: str, **form: str) -> httpx2.Response:
+async def _post(
+    client: AdminClient, path: str, **form: str
+) -> httpx2.Response:
     return await client.post(path, data=form, headers=_csrf_headers())
 
 
@@ -139,7 +156,9 @@ def _full_arguments_block(html_text: str) -> str:
         html_text,
         flags=re.DOTALL,
     )
-    assert match is not None, f"full arguments block missing: {html_text[:800]}"
+    assert match is not None, (
+        f"full arguments block missing: {html_text[:800]}"
+    )
     return unescape(match.group(1))
 
 
@@ -555,7 +574,9 @@ async def test_toolbox_change_refuses_unused_and_unknown_arguments_per_step(
     assert row["role"] == "member"
     assert row["summary"] == "helo"
     assert (
-        await accounts_db["approval_accounts"].count_documents({"owner": "bob"})
+        await accounts_db["approval_accounts"].count_documents(
+            {"owner": "bob"}
+        )
         == 2
     )
 
@@ -582,7 +603,9 @@ async def test_diff_truncation_shows_remaining_count_for_update_insert_and_delet
     )
     client = await make_client(models=[ApprovalAccount])
     await _post(client, "/assistant/mode", mode="write")
-    update_card = await _post(client, "/assistant/ask", text="update 14 fields")
+    update_card = await _post(
+        client, "/assistant/ask", text="update 14 fields"
+    )
     assert update_card.status_code == 200
     assert "and 2 more" in unescape(update_card.text)
     await _post(client, "/assistant/decide", verdict="refuse")
@@ -600,7 +623,9 @@ async def test_diff_truncation_shows_remaining_count_for_update_insert_and_delet
         ),
         say("Done."),
     )
-    insert_card = await _post(client, "/assistant/ask", text="insert 15 fields")
+    insert_card = await _post(
+        client, "/assistant/ask", text="insert 15 fields"
+    )
     assert insert_card.status_code == 200
     assert "and 3 more" in unescape(insert_card.text)
     await _post(client, "/assistant/decide", verdict="refuse")
@@ -645,7 +670,9 @@ async def test_card_title_uses_dry_run_count_and_ignores_decoy_or_mismatched_cou
         ),
         say("Done."),
     )
-    decoy_delete_card = await _post(client, "/assistant/ask", text="delete bob")
+    decoy_delete_card = await _post(
+        client, "/assistant/ask", text="delete bob"
+    )
     assert decoy_delete_card.status_code == 200
     decoy_text = unescape(decoy_delete_card.text)
     assert "I need your approval to change 1 document" not in decoy_text
@@ -728,7 +755,8 @@ async def test_waiting_approval_cannot_be_approved_after_write_right_is_revoked(
     script: Callable[..., ProviderScript],
 ) -> None:
     writer = Principal(
-        name="pat", user_id="pat",
+        name="pat",
+        user_id="pat",
         roles=(
             AccessRole(
                 name="editor",
@@ -748,7 +776,8 @@ async def test_waiting_approval_cannot_be_approved_after_write_right_is_revoked(
         ),
     )
     reader = Principal(
-        name="pat", user_id="pat",
+        name="pat",
+        user_id="pat",
         roles=(
             AccessRole(
                 name="viewer",
@@ -913,14 +942,18 @@ async def test_approval_enforces_dry_run_count_when_matching_documents_grow_or_s
     )
 
     # Delete 11 of bob's 12 documents so only 1 remains.
-    bobs = await accounts_db["approval_accounts"].find({"owner": "bob"}).to_list(
-        length=12
+    bobs = (
+        await accounts_db["approval_accounts"]
+        .find({"owner": "bob"})
+        .to_list(length=12)
     )
     await accounts_db["approval_accounts"].delete_many(
         {"_id": {"$in": [doc["_id"] for doc in bobs[1:]]}}
     )
 
-    decided_shrink = await _post(client, "/assistant/decide", verdict="approve")
+    decided_shrink = await _post(
+        client, "/assistant/decide", verdict="approve"
+    )
     assert decided_shrink.status_code == 200
     assert (
         await accounts_db["approval_accounts"].count_documents(
@@ -1293,9 +1326,9 @@ async def test_unknown_step_arguments_and_run_timeout_and_pre_mutation_cancel(
             visible={},
             key=None,
         )
-        assert any(
-            "too long" in turn.text for turn in chat_timeout.turns
-        ), chat_timeout.turns
+        assert any("too long" in turn.text for turn in chat_timeout.turns), (
+            chat_timeout.turns
+        )
 
         # 2. Cancelled before any mutation: BaseException re-raises without reset notice.
         started.clear()
@@ -1372,7 +1405,9 @@ async def test_unknown_step_arguments_and_run_timeout_and_pre_mutation_cancel(
             inc_then_hang, LOCALHOST, FREE_PORT
         )
         inc_port = inc_server.sockets[0].getsockname()[1]
-        monkeypatch.setenv("OLLAMA_BASE_URL", f"http://{LOCALHOST}:{inc_port}/v1")
+        monkeypatch.setenv(
+            "OLLAMA_BASE_URL", f"http://{LOCALHOST}:{inc_port}/v1"
+        )
         try:
             assistant_after = Assistant(run_timeout=0.15)
             chat_after = Chat(
@@ -1395,9 +1430,9 @@ async def test_unknown_step_arguments_and_run_timeout_and_pre_mutation_cancel(
             )
             assert post_inc.is_set()
             assert chat_after.approvals == []
-            assert any(
-                "too long" in turn.text for turn in chat_after.turns
-            ), chat_after.turns
+            assert any("too long" in turn.text for turn in chat_after.turns), (
+                chat_after.turns
+            )
             assert any(
                 "The change was made and is in the edit log" in turn.text
                 for turn in chat_after.turns
@@ -1533,9 +1568,7 @@ class AutoWolf(AutoSpecies):
     pack: str = "north"
 
 
-def _assert_class_key_refusal_answer(
-    result: dict[str, Any], key: str
-) -> None:
+def _assert_class_key_refusal_answer(result: dict[str, Any], key: str) -> None:
     assert result["ok"] is False, result
     message = str(result.get("error", ""))
     lowered = message.lower()
@@ -1587,7 +1620,9 @@ async def test_auto_mode_requires_approval_for_updates_touching_soft_delete_key(
         ("auto_soft_ledger", "_deleted_at"),
         ("auto_archived_ledger", "archived_at"),
     ):
-        label = "keep-me" if collection == "auto_soft_ledger" else "custom-keep"
+        label = (
+            "keep-me" if collection == "auto_soft_ledger" else "custom-keep"
+        )
         for update in (
             {"$set": {key: {"$date": "2026-12-20T00:00:00Z"}}},
             {"$unset": {key: ""}},
@@ -1651,7 +1686,9 @@ async def test_auto_mode_requires_approval_for_updates_touching_soft_delete_key(
                 },
             )
             is False
-        ), f"expected is_critical=False for normal object change on {collection}"
+        ), (
+            f"expected is_critical=False for normal object change on {collection}"
+        )
 
     # Missing collection falls through to the dry run (which refuses it as critical).
     assert (
@@ -1676,7 +1713,9 @@ async def test_auto_mode_requires_approval_for_updates_touching_soft_delete_key(
             step="update",
             collection="auto_soft_ledger",
             filter={"label": "keep-me"},
-            update={"$set": {"_deleted_at": {"$date": "2026-12-20T00:00:00Z"}}},
+            update={
+                "$set": {"_deleted_at": {"$date": "2026-12-20T00:00:00Z"}}
+            },
         ),
         say("Waiting for approval."),
     )
@@ -1708,7 +1747,9 @@ async def test_auto_mode_requires_approval_for_updates_touching_soft_delete_key(
             step="update",
             collection="auto_archived_ledger",
             filter={"label": "custom-keep"},
-            update={"$set": {"archived_at": {"$date": "2026-12-20T00:00:00Z"}}},
+            update={
+                "$set": {"archived_at": {"$date": "2026-12-20T00:00:00Z"}}
+            },
         ),
         say("Waiting for approval."),
     )
@@ -1828,9 +1869,7 @@ async def test_auto_mode_executes_ordinary_updates_on_soft_delete_and_inheritanc
     await SoftLedgerEntry(label="normal-entry", status="open").insert()
     await AutoWolf(name="luna", pack="north").insert()
 
-    client = await make_client(
-        models=[SoftLedgerEntry, AutoSpecies, AutoWolf]
-    )
+    client = await make_client(models=[SoftLedgerEntry, AutoSpecies, AutoWolf])
     await _post(client, "/assistant/mode", mode="auto")
 
     script(

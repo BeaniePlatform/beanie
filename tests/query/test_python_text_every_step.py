@@ -23,21 +23,25 @@ SAMPLES = {
     "filter": lambda: NamedBuilder("orders").filter({"plan": "pro"}),
     "select": lambda: NamedBuilder("orders").select("rating", "stock.brand"),
     "with_columns": lambda: NamedBuilder("orders").with_columns(score=1),
-    "group_by": lambda: NamedBuilder("orders")
-    .group_by("plan")
-    .agg(tally=agg.Count()),
+    "group_by": lambda: (
+        NamedBuilder("orders").group_by("plan").agg(tally=agg.Count())
+    ),
     "sort": lambda: NamedBuilder("orders").sort("-amount"),
     "limit": lambda: NamedBuilder("orders").limit(5),
     "skip": lambda: NamedBuilder("orders").skip(3),
     "count": lambda: NamedBuilder("orders").count("tally"),
     "sample": lambda: NamedBuilder("orders").sample(3),
     "top": lambda: NamedBuilder("orders").top("amount", n=3, as_="tally"),
-    "time_bucket": lambda: NamedBuilder("orders")
-    .time_bucket("created", "day")
-    .agg(tally=agg.Count()),
-    "bucket": lambda: NamedBuilder("orders")
-    .bucket("amount", boundaries=[0, 10, 100])
-    .agg(tally=agg.Count()),
+    "time_bucket": lambda: (
+        NamedBuilder("orders")
+        .time_bucket("created", "day")
+        .agg(tally=agg.Count())
+    ),
+    "bucket": lambda: (
+        NamedBuilder("orders")
+        .bucket("amount", boundaries=[0, 10, 100])
+        .agg(tally=agg.Count())
+    ),
     "pivot": lambda: NamedBuilder("orders").pivot(
         index="rating", on="stock", value=agg.Sum("brand")
     ),

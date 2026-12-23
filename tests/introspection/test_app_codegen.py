@@ -150,7 +150,9 @@ def _run_python_in_dir(folder: Path, code: str) -> dict[str, Any]:
         timeout=60.0,
         check=False,
     )
-    assert done.returncode == 0, f"stdout:\n{done.stdout}\nstderr:\n{done.stderr}"
+    assert done.returncode == 0, (
+        f"stdout:\n{done.stdout}\nstderr:\n{done.stderr}"
+    )
     return json.loads(done.stdout)
 
 
@@ -204,7 +206,10 @@ def test_merge_into_module_preserves_existing_document_models_and_appends_new():
     assert merged.added == ("Orders",)
     assert merged.skipped == ("Customers",)
     # Existing class and DOCUMENT_MODELS block are preserved untouched
-    assert "DOCUMENT_MODELS: list[type[Document]] = [\n    Customers,\n]" in merged.source
+    assert (
+        "DOCUMENT_MODELS: list[type[Document]] = [\n    Customers,\n]"
+        in merged.source
+    )
     assert "class Customers(Document):" in merged.source
     assert "class Orders(Document):" in merged.source
     ns = _exec_module(merged.source, "gen_merged_models")
@@ -361,7 +366,12 @@ def test_generated_app_default_mcp_and_auth_flags_wire_real_calls():
     plain = app_codegen.generate_app(schema)
     plain_app = {f.relative_path: f.content for f in plain.files}["app.py"]
     plain_calls = _call_names(plain_app)
-    assert {"init_beanie", "create_admin_app", "admin_lifespan", "mount"} <= plain_calls
+    assert {
+        "init_beanie",
+        "create_admin_app",
+        "admin_lifespan",
+        "mount",
+    } <= plain_calls
     assert 'if __name__ == "__main__":' in plain_app
     assert "open_session" not in plain_calls
     assert "FastAPIAuth" not in plain_calls

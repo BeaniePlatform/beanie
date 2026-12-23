@@ -104,10 +104,24 @@ async def test_python_frame_and_mcp_code_mode_parity_and_soft_delete_difference(
             }
             for r in mcp_reply["documents"]
         ]
-        assert mcp_normalized == py_normalized == [
-            {"country": "DE", "day": "2026-03-02", "revenue": 75.0, "n": 1},
-            {"country": "NL", "day": "2026-03-01", "revenue": 150.0, "n": 2},
-        ]
+        assert (
+            mcp_normalized
+            == py_normalized
+            == [
+                {
+                    "country": "DE",
+                    "day": "2026-03-02",
+                    "revenue": 75.0,
+                    "n": 1,
+                },
+                {
+                    "country": "NL",
+                    "day": "2026-03-01",
+                    "revenue": 150.0,
+                    "n": 2,
+                },
+            ]
+        )
 
         # 2. Soft-delete Note: Python Frame excludes soft-deleted rows; MCP with model
         # also excludes soft-deleted rows by default and exposes them with with_deleted=True.

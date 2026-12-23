@@ -9,14 +9,14 @@ import pytest
 from pymongo import AsyncMongoClient
 
 from beanie._modes import Mode
-from beanie._rights import Right
-from beanie.exceptions import AccessError
-from beanie.platform.access._policy import Policy
 from beanie._odm.privileges import (
     Privileges,
     parse_privileges,
     probe,
 )
+from beanie._rights import Right
+from beanie.exceptions import AccessError
+from beanie.platform.access._policy import Policy
 from tests.support.database import (
     scratch_database,
     server_dsn,

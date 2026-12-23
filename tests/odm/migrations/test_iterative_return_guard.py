@@ -65,9 +65,7 @@ async def test_iterative_migration_returning_document_raises_before_write() -> (
     None
 ):
     async with scratch_database() as db:
-        await db["articles"].insert_many(
-            [{"name": "alpha"}, {"name": "beta"}]
-        )
+        await db["articles"].insert_many([{"name": "alpha"}, {"name": "beta"}])
 
         @iterative_migration(batch_size=1)
         async def _bad_return_doc(
@@ -97,15 +95,21 @@ async def test_iterative_migration_returning_document_raises_before_write() -> (
         {},
         [],
     ],
-    ids=["dict", "true", "false", "zero", "empty_str", "empty_dict", "empty_list"],
+    ids=[
+        "dict",
+        "true",
+        "false",
+        "zero",
+        "empty_str",
+        "empty_dict",
+        "empty_list",
+    ],
 )
 async def test_iterative_migration_returning_non_none_raises_before_write(
     returned_value: Any,
 ) -> None:
     async with scratch_database() as db:
-        await db["articles"].insert_many(
-            [{"name": "alpha"}, {"name": "beta"}]
-        )
+        await db["articles"].insert_many([{"name": "alpha"}, {"name": "beta"}])
 
         @iterative_migration(batch_size=1)
         async def _bad_return_value(
@@ -128,9 +132,7 @@ async def test_iterative_migration_mutating_output_and_returning_none_succeeds()
     None
 ):
     async with scratch_database() as db:
-        await db["articles"].insert_many(
-            [{"name": "alpha"}, {"name": "beta"}]
-        )
+        await db["articles"].insert_many([{"name": "alpha"}, {"name": "beta"}])
 
         @iterative_migration(batch_size=1)
         async def _good_migration(

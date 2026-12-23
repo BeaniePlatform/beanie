@@ -330,7 +330,9 @@ async def test_passkey_registration_begin_requires_password_for_password_user() 
 
         # A fresh principal MUST NOT bypass the password requirement for a password user.
         with pytest.raises(ReauthenticationRequiredError) as bypass:
-            await mfa.passkey_registration_begin(ann, principal=fresh_principal)
+            await mfa.passkey_registration_begin(
+                ann, principal=fresh_principal
+            )
         _assert_reauth_password(bypass)
 
         # Wrong password counts toward throttling and triggers TooManyAttemptsError.
@@ -494,7 +496,9 @@ async def test_passkey_remove_requires_password_for_password_user() -> None:
         _assert_reauth_password(wrong)
         # 4th attempt hits throttle (3 failed attempts reserved).
         with pytest.raises(TooManyAttemptsError) as throttled:
-            await mfa.passkey_remove(ann, cred.credential_id, password=PASSWORD)
+            await mfa.passkey_remove(
+                ann, cred.credential_id, password=PASSWORD
+            )
         _assert_too_many_attempts(throttled)
         assert len(await mfa.passkey_list(ann)) == 1
         assert await mfa.is_enrolled(ann) is True
@@ -502,13 +506,17 @@ async def test_passkey_remove_requires_password_for_password_user() -> None:
         # After throttle clears, valid password removes the passkey and clears enrollment.
         clock.advance(3600)
         assert (
-            await mfa.passkey_remove(ann, cred.credential_id, password=PASSWORD)
+            await mfa.passkey_remove(
+                ann, cred.credential_id, password=PASSWORD
+            )
             is True
         )
         assert await mfa.passkey_list(ann) == []
         assert await mfa.is_enrolled(ann) is False
         assert (
-            await mfa.passkey_remove(ann, cred.credential_id, password=PASSWORD)
+            await mfa.passkey_remove(
+                ann, cred.credential_id, password=PASSWORD
+            )
             is False
         )
 
@@ -543,7 +551,9 @@ async def test_passkey_remove_checks_asking_session_and_guards_last_sign_in_meth
         # Register two passkeys using the fresh asking session.
         creds: list[PasskeyCredential] = []
         for label in ("Key 1", "Key 2"):
-            b = await mfa.passkey_registration_begin(ann, principal=principal_a)
+            b = await mfa.passkey_registration_begin(
+                ann, principal=principal_a
+            )
             dev = SoftwareAuthenticator()
             creds.append(
                 await mfa.passkey_registration_complete(
@@ -623,7 +633,9 @@ async def test_passkey_remove_checks_asking_session_and_guards_last_sign_in_meth
         # Enrolling TOTP does NOT provide a standalone first-factor sign-in method:
         # removing the last passkey MUST still raise LastSignInMethodError.
         totp_enr = await mfa.begin_totp(ann_refreshed, principal=principal_b)
-        await mfa.confirm_totp(ann_refreshed, _totp_code(totp_enr.secret, clock))
+        await mfa.confirm_totp(
+            ann_refreshed, _totp_code(totp_enr.secret, clock)
+        )
         with pytest.raises(LastSignInMethodError) as last_method:
             await mfa.passkey_remove(
                 ann_refreshed, creds[1].credential_id, principal=principal_b
@@ -667,8 +679,12 @@ async def test_begin_totp_rejects_old_session_other_user_and_password_bypass() -
     ):
         clock = Clock()
         auth, mfa = _make_auth(clock)
-        ann = await auth.register(identifiers={"email": "ann-totp@example.com"})
-        bob = await auth.register(identifiers={"email": "bob-totp@example.com"})
+        ann = await auth.register(
+            identifiers={"email": "ann-totp@example.com"}
+        )
+        bob = await auth.register(
+            identifiers={"email": "bob-totp@example.com"}
+        )
         pw_user = await auth.register(
             identifiers={"email": "pw-totp@example.com"}, password=PASSWORD
         )

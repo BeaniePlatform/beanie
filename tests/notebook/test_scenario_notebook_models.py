@@ -82,7 +82,9 @@ async def test_state_management_and_revision_in_local_vs_container_guard(
         await mod.PlainNote(title="Plain").insert()
         await mod.TrackedNote(title="Draft").insert()
 
-        notebooks = LocalNotebooks(server_dsn(), notebook_db.name, [module_name])
+        notebooks = LocalNotebooks(
+            server_dsn(), notebook_db.name, [module_name]
+        )
         try:
             book = notebooks.create("owner", "State Check")
             c_read = book.add_cell()
@@ -113,7 +115,11 @@ async def test_state_management_and_revision_in_local_vs_container_guard(
                 "(rev_before != rev_after, raised)\n",
             )
             ran_rev = await book.run(c_rev.id)
-            assert ran_rev.status == "ok", (ran_rev.error, ran_rev.note, ran_rev.outputs)
+            assert ran_rev.status == "ok", (
+                ran_rev.error,
+                ran_rev.note,
+                ran_rev.outputs,
+            )
             assert "(True, True)" in ran_rev.outputs[0]["text"]
         finally:
             await notebooks.close()
@@ -137,12 +143,17 @@ async def test_state_management_and_revision_in_local_vs_container_guard(
             "read-both",
             "(len(await PlainNote.find().to_list()), len(await TrackedNote.find().to_list()))",
         )
-        assert done_read.params["status"] == protocol.CellStatus.OK, done_read.params
+        assert done_read.params["status"] == protocol.CellStatus.OK, (
+            done_read.params
+        )
         assert "(1, 1)" in done_read.params["outputs"][0]["text"]
 
         for req_id, code in (
             (2, 'await PlainNote(title="New").insert()'),
-            (3, 'doc = await TrackedNote.find_one(); doc.title = "Nope"; await doc.save()'),
+            (
+                3,
+                'doc = await TrackedNote.find_one(); doc.title = "Nope"; await doc.save()',
+            ),
         ):
             done_write = await run_worker_cell(
                 parent, reader, req_id, f"write-{req_id}", code
@@ -150,7 +161,9 @@ async def test_state_management_and_revision_in_local_vs_container_guard(
             assert done_write.params["status"] == protocol.CellStatus.ERROR
             err = done_write.params["error"]
             assert err["name"] == "NotebookError"
-            assert "is not offered: this notebook is read only" in err["message"]
+            assert (
+                "is not offered: this notebook is read only" in err["message"]
+            )
 
         done_hint = await run_worker_cell(
             parent,
@@ -165,7 +178,9 @@ async def test_state_management_and_revision_in_local_vs_container_guard(
             "    info = (caught.beanie_code, caught.beanie_hint)\n"
             "info\n",
         )
-        assert done_hint.params["status"] == protocol.CellStatus.OK, done_hint.params
+        assert done_hint.params["status"] == protocol.CellStatus.OK, (
+            done_hint.params
+        )
         hint_text = done_hint.params["outputs"][0]["text"]
         assert "'guard'" in hint_text
         assert "change data with your application" in hint_text
@@ -194,7 +209,9 @@ async def test_soft_delete_default_with_deleted_and_raw_in_local_and_container(
         gone = await mod.SoftDoc(title="Gone").insert()
         await gone.delete()
 
-        notebooks = LocalNotebooks(server_dsn(), notebook_db.name, [module_name])
+        notebooks = LocalNotebooks(
+            server_dsn(), notebook_db.name, [module_name]
+        )
         try:
             book = notebooks.create("owner", "Soft Delete")
             cell = book.add_cell()
@@ -209,7 +226,10 @@ async def test_soft_delete_default_with_deleted_and_raw_in_local_and_container(
             )
             ran = await book.run(cell.id)
             assert ran.status == "ok", (ran.error, ran.note, ran.outputs)
-            assert "(['Live'], ['Gone', 'Live'], ['Live'], ['Gone', 'Live'])" in ran.outputs[0]["text"]
+            assert (
+                "(['Live'], ['Gone', 'Live'], ['Live'], ['Gone', 'Live'])"
+                in ran.outputs[0]["text"]
+            )
         finally:
             await notebooks.close()
 
@@ -234,7 +254,10 @@ async def test_soft_delete_default_with_deleted_and_raw_in_local_and_container(
             ")\n",
         )
         assert done.params["status"] == protocol.CellStatus.OK, done.params
-        assert "(['Live'], ['Gone', 'Live'], ['Live'], ['Gone', 'Live'])" in done.params["outputs"][0]["text"]
+        assert (
+            "(['Live'], ['Gone', 'Live'], ['Live'], ['Gone', 'Live'])"
+            in done.params["outputs"][0]["text"]
+        )
 
 
 async def test_three_level_polymorphic_hierarchy_in_local_and_container(
@@ -264,19 +287,30 @@ async def test_three_level_polymorphic_hierarchy_in_local_and_container(
         await mod.Car(make="SedanCo", doors=4).insert()
         await mod.ElectricCar(make="VoltCo", doors=4, battery_kwh=82).insert()
 
-        notebooks = LocalNotebooks(server_dsn(), notebook_db.name, [module_name])
+        notebooks = LocalNotebooks(
+            server_dsn(), notebook_db.name, [module_name]
+        )
         try:
             book = notebooks.create("owner", "Poly Vehicles")
 
             c_all = book.add_cell()
-            book.set_code(c_all.id, "await Vehicle.find(with_children=True).to_list()")
+            book.set_code(
+                c_all.id, "await Vehicle.find(with_children=True).to_list()"
+            )
             ran_all = await book.run(c_all.id)
-            assert ran_all.status == "ok", (ran_all.error, ran_all.note, ran_all.outputs)
+            assert ran_all.status == "ok", (
+                ran_all.error,
+                ran_all.note,
+                ran_all.outputs,
+            )
             table = find_table(ran_all.outputs)
             assert len(table["rows"]) == 3
             assert "battery_kwh" in table["columns"]
             # Non-electric rows have null in battery_kwh
-            kinds = [cell_by_column(table, i, "battery_kwh")["kind"] for i in range(3)]
+            kinds = [
+                cell_by_column(table, i, "battery_kwh")["kind"]
+                for i in range(3)
+            ]
             assert kinds.count("null") == 2
             assert kinds.count("int") == 1
 
@@ -288,7 +322,11 @@ async def test_three_level_polymorphic_hierarchy_in_local_and_container(
                 'len(await Vehicle.find(with_children=True).aggregate([{"$group": {"_id": "$_class_id", "n": {"$sum": 1}}}]).to_list()))',
             )
             ran_ev = await book.run(c_ev.id)
-            assert ran_ev.status == "ok", (ran_ev.error, ran_ev.note, ran_ev.outputs)
+            assert ran_ev.status == "ok", (
+                ran_ev.error,
+                ran_ev.note,
+                ran_ev.outputs,
+            )
             assert "(['ElectricCar'], 3, 3)" in ran_ev.outputs[0]["text"]
         finally:
             await notebooks.close()
@@ -302,9 +340,15 @@ async def test_three_level_polymorphic_hierarchy_in_local_and_container(
         tmp_path, module_name, source, notebook_db, rights
     ) as (parent, reader):
         done_all = await run_worker_cell(
-            parent, reader, 1, "poly-all", "await Vehicle.find(with_children=True).to_list()"
+            parent,
+            reader,
+            1,
+            "poly-all",
+            "await Vehicle.find(with_children=True).to_list()",
         )
-        assert done_all.params["status"] == protocol.CellStatus.OK, done_all.params
+        assert done_all.params["status"] == protocol.CellStatus.OK, (
+            done_all.params
+        )
         table = find_table(done_all.params["outputs"])
         assert len(table["rows"]) == 3
         assert "battery_kwh" in table["columns"]
@@ -318,8 +362,12 @@ async def test_three_level_polymorphic_hierarchy_in_local_and_container(
             "len(await Vehicle.find(with_children=True).raw().to_list()), "
             'len(await Vehicle.find(with_children=True).aggregate([{"$group": {"_id": "$_class_id", "n": {"$sum": 1}}}]).to_list()))',
         )
-        assert done_ev.params["status"] == protocol.CellStatus.OK, done_ev.params
-        assert "(['ElectricCar'], 3, 3)" in done_ev.params["outputs"][0]["text"]
+        assert done_ev.params["status"] == protocol.CellStatus.OK, (
+            done_ev.params
+        )
+        assert (
+            "(['ElectricCar'], 3, 3)" in done_ev.params["outputs"][0]["text"]
+        )
 
 
 async def test_links_and_backlinks_for_objectid_uuid_and_int_targets(
@@ -401,7 +449,9 @@ async def test_links_and_backlinks_for_objectid_uuid_and_int_targets(
         i_owner = await mod.IntOwner(id=77, name="Ivan").insert()
         await mod.IntPup(name="Iggy", owner=i_owner).insert()
 
-        notebooks = LocalNotebooks(server_dsn(), notebook_db.name, [module_name])
+        notebooks = LocalNotebooks(
+            server_dsn(), notebook_db.name, [module_name]
+        )
         try:
             book = notebooks.create("owner", "Links Check")
 
@@ -409,7 +459,11 @@ async def test_links_and_backlinks_for_objectid_uuid_and_int_targets(
             c_unfetched = book.add_cell()
             book.set_code(c_unfetched.id, "await Pup.find().to_list()")
             ran_unfetched = await book.run(c_unfetched.id)
-            assert ran_unfetched.status == "ok", (ran_unfetched.error, ran_unfetched.note, ran_unfetched.outputs)
+            assert ran_unfetched.status == "ok", (
+                ran_unfetched.error,
+                ran_unfetched.note,
+                ran_unfetched.outputs,
+            )
             find_table(ran_unfetched.outputs)
 
             # fetch_links=True resolves ObjectId, BackLink, UUID, and int targets
@@ -424,15 +478,28 @@ async def test_links_and_backlinks_for_objectid_uuid_and_int_targets(
                 "[c.name for c in masters[0].companions], u_pups[0].owner.name, i_pups[0].owner.name)\n",
             )
             ran_fetched = await book.run(c_fetched.id)
-            assert ran_fetched.status == "ok", (ran_fetched.error, ran_fetched.note, ran_fetched.outputs)
-            assert "('Alice', ['Bob'], ['Fido'], 'Ulla', 'Ivan')" in ran_fetched.outputs[0]["text"]
+            assert ran_fetched.status == "ok", (
+                ran_fetched.error,
+                ran_fetched.note,
+                ran_fetched.outputs,
+            )
+            assert (
+                "('Alice', ['Bob'], ['Fido'], 'Ulla', 'Ivan')"
+                in ran_fetched.outputs[0]["text"]
+            )
 
             # Pipeline count via AggregateCommand (find(fetch_links=True).count())
             assert await mod.Pup.find(fetch_links=True).count() == 1
             c_count = book.add_cell()
-            book.set_code(c_count.id, "await Pup.find(fetch_links=True).count()")
+            book.set_code(
+                c_count.id, "await Pup.find(fetch_links=True).count()"
+            )
             ran_count = await book.run(c_count.id)
-            assert ran_count.status == "ok", (ran_count.error, ran_count.note, ran_count.outputs)
+            assert ran_count.status == "ok", (
+                ran_count.error,
+                ran_count.note,
+                ran_count.outputs,
+            )
             assert ran_count.outputs[0]["text"] == "1"
         finally:
             await notebooks.close()
@@ -503,7 +570,9 @@ async def test_view_and_timeseries_models_in_container_worker_missing_vs_created
             task = asyncio.create_task(worker.serve(child))
             reader = parent.makefile("rb")
             try:
-                ready = protocol.decode(await asyncio.to_thread(reader.readline))
+                ready = protocol.decode(
+                    await asyncio.to_thread(reader.readline)
+                )
                 assert ready.method == protocol.Method.READY
 
                 async with failpoint(
@@ -545,7 +614,10 @@ async def test_view_and_timeseries_models_in_container_worker_missing_vs_created
                             protocol.request(
                                 1,
                                 protocol.Method.CELL_RUN,
-                                {"id": "c0", "code": '"SensorSummaryView" in globals()'},
+                                {
+                                    "id": "c0",
+                                    "code": '"SensorSummaryView" in globals()',
+                                },
                             )
                         )
                     )
