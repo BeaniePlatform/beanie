@@ -63,6 +63,8 @@ A Frame by collection name, as the MCP `code` mode has it (`frame("notes")`), ha
 A Frame of a class in a [family](../odm/inheritance.md) reads the documents of that class and of its children, not of the whole family. With `Animal` as the root, `Dog(Animal)` and `Cat(Animal)`, `Frame(Animal)` reads all of them, `Frame(Dog)` reads the dogs only, and the cats are not in it. `Dog.find().frame()` keeps the rule of the `find()`: the dogs only, or the dogs and their children with `with_children=True`. `concat(Dog)`, `join(Dog, ...)` and `lookup(Dog, ...)` add the same rows: the dogs and their children, not the whole family.
 
 ```python
+from beanie.queries import Frame
+
 await Frame(Dog).to_list()  # dogs and their puppies
 await Animal.find(with_children=True).frame().to_list()  # the whole family
 ```
@@ -74,6 +76,9 @@ Every step returns a new Frame and never changes the one it was called on, as a 
 Because a Frame stays as it is, a base can be built once and used again:
 
 ```python
+from beanie import agg
+from beanie.queries import Frame
+
 base = Frame(Order).group_by("customer").agg(pieces=agg.Sum("pieces"))
 
 top = await base.sort("-pieces").limit(10).to_list()   # the ten best

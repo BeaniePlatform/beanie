@@ -12,7 +12,10 @@ By default the access token is opaque: a secret that is looked up in the databas
 from beanie.auth import (
     AccessRefresh,
     Auth,
+    Backend,
+    BearerTransport,
     JWTConfig,
+    JWTStrategy,
     MFARealm,
     TokenSettings,
 )
@@ -26,10 +29,13 @@ auth = Auth(
             audience="api",
         ),
         policies={"mobile": AccessRefresh(access_format="jwt")},
+        backends=[Backend(BearerTransport(), JWTStrategy())],
     ),
     mfa=MFARealm.disabled(),
 )
 ```
+
+The default `backends` only verify session cookies and opaque tokens, so add `Backend(BearerTransport(), JWTStrategy())` to `backends` when accepting JWTs (keep `SessionStrategy()` or `TokenStrategy()` in the list if you also accept cookies or opaque tokens; see [Who sends a request](#who-sends-a-request)).
 
 `JWTConfig` requires nonempty strings for both `issuer` and `audience`.
 
@@ -69,7 +75,10 @@ beanie auth keys new --kid 2026-12 --out jwt.pem
 from beanie.auth import (
     AccessRefresh,
     Auth,
+    Backend,
+    BearerTransport,
     JWTConfig,
+    JWTStrategy,
     MFARealm,
     TokenSettings,
 )
@@ -86,6 +95,7 @@ auth = Auth(
             audience="api",
         ),
         policies={"mobile": AccessRefresh(access_format="jwt")},
+        backends=[Backend(BearerTransport(), JWTStrategy())],
     ),
     mfa=MFARealm.disabled(),
 )

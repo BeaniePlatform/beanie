@@ -90,6 +90,7 @@ class Chart:
 
     def _root(self, standalone: bool, figure_id: str) -> str:
         attributes: dict[str, object] = {
+            "id": figure_id if standalone else None,
             "class_": "bc-svg",
             "xmlns": "http://www.w3.org/2000/svg",
             "viewBox": f"0 0 {self.width} {self.height}",
@@ -132,7 +133,6 @@ class Chart:
         if isinstance(theme, str) and theme == "auto":
             # the style is written for this picture by its id: inline in a
             # page, a bare `svg{...}` would change every chart of the page
-            root = root.replace("<svg ", f'<svg id="{figure_id}" ', 1)
             return root.replace("</svg>", _auto_style(figure_id) + "</svg>")
         raise ChartError(
             f"theme must be 'light', 'dark' or 'auto', not {mk.clean(theme, 20)!r}",
