@@ -51,6 +51,7 @@ classifiers = [
     "Programming Language :: Python :: 3.15",
 ]
 dependencies = [
+    "beanie-core==0.9.9",
     "pydantic>=2.7,<3.0",
     "click>=7",
     "pymongo>=4.18.3,<5.0.0",
