@@ -25,15 +25,43 @@ jobs:
     with:
       ref: refs/tags/${{ inputs.tag }}
 
-  licenses:
+  rust_licenses:
     if: github.triggering_actor == 'roman-right' && github.ref == 'refs/heads/main'
-    uses: ./.github/workflows/licenses.yml
-    with:
-      ref: refs/tags/${{ inputs.tag }}
-      release: true
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: refs/tags/${{ inputs.tag }}
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.12"
+      - name: verify Rust license and Cargo.lock notices
+        run: |
+          python -c "
+          import pathlib, re, tomllib
+          root_lic = pathlib.Path('LICENSE').read_text(encoding='utf-8')
+          rust_lic = pathlib.Path('rust/LICENSE').read_text(encoding='utf-8')
+          assert root_lic == rust_lic, 'rust/LICENSE differs from LICENSE'
+          assert re.search(r'Change Date:\s*\d{4}-\d{2}-\d{2}', rust_lic), 'missing Change Date'
+          lock = tomllib.loads(pathlib.Path('rust/Cargo.lock').read_text(encoding='utf-8'))
+          notices = pathlib.Path('rust/THIRD-PARTY-NOTICES.txt').read_text(encoding='utf-8')
+          nums = set()
+          for pkg in lock.get('package', []):
+              if pkg['name'] == 'beanie-core':
+                  continue
+              pat = re.compile(rf'^{re.escape(pkg[\"name\"])}\s+{re.escape(pkg[\"version\"])}\s+\|\s+[^|]+\|\s+([0-9,\s]+)$', re.MULTILINE)
+              m = pat.search(notices)
+              assert m, f'Missing {pkg[\"name\"]} {pkg[\"version\"]} in rust/THIRD-PARTY-NOTICES.txt'
+              nums.update(re.findall(r'\d+', m.group(1)))
+          for n in sorted(nums, key=int):
+              assert re.search(rf'^Text {n}$', notices, re.MULTILINE), f'Missing Text {n} in rust/THIRD-PARTY-NOTICES.txt'
+          rp = tomllib.loads(pathlib.Path('rust/pyproject.toml').read_text(encoding='utf-8'))
+          assert {'LICENSE', 'THIRD-PARTY-NOTICES.txt'} <= set(rp['project'].get('license-files', []))
+          print(f'Rust license gate OK: {len(lock.get(\"package\", []))-1} crates, {len(nums)} license texts verified')
+          "
 
   build:
-    needs: [sbom, licenses]
+    needs: [sbom, rust_licenses]
     if: github.triggering_actor == 'roman-right' && github.ref == 'refs/heads/main'
     environment: release
     strategy:

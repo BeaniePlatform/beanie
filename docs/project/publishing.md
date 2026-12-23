@@ -89,6 +89,6 @@ python scripts/make_sbom.py --rust-wheel rust/dist/beanie_core-*.whl -o sbom-cor
 
 `beanie-core` has its own manual release workflow, **beanie-core release** (`.github/workflows/beanie-core-release.yml`), started by hand by `roman-right` from `main` for an annotated tag (for example, `beanie-core-0.9.9`).
 
-1. It runs mandatory **`sbom`** and **`licenses` (`release: true`)** gates on the exact tag.
+1. It runs mandatory **`sbom`** and **`rust_licenses`** gates on the exact tag (reconciling `rust/Cargo.lock` against `rust/THIRD-PARTY-NOTICES.txt`, verifying `rust/LICENSE` sync, and checking `rust/pyproject.toml` `license-files`).
 2. The `build` job (`environment: release`) builds platform wheels (`ubuntu-latest`, `windows-latest`, `macos-latest`) and the Rust sdist (`ubuntu-latest`), verifies `Cargo.lock` reconciliation with `rust/THIRD-PARTY-NOTICES.txt`, checks required license files in both wheels and sdist, runs `scripts/check_publish_leaks.py`, and signs build provenance and SBOM attestations.
 3. The `publish` job (`environment: pypi`) downloads the signed artifacts and uploads them to PyPI via Trusted Publishing (`attestations: true`).

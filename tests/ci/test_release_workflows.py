@@ -97,16 +97,14 @@ def test_the_publish_signs_the_package_and_the_sboms(publish):
 
 
 def test_the_core_release_signs_before_it_publishes(core):
-    assert (
-        core["jobs"]["licenses"]["uses"] == "./.github/workflows/licenses.yml"
-    )
-    assert core["jobs"]["licenses"]["with"]["release"] is True
-    assert (
-        core["jobs"]["licenses"]["with"]["ref"]
-        == "refs/tags/${{ inputs.tag }}"
+    rust_lic = core["jobs"]["rust_licenses"]
+    assert any(
+        "Cargo.lock" in str(step.get("run", ""))
+        and "THIRD-PARTY-NOTICES.txt" in str(step.get("run", ""))
+        for step in rust_lic["steps"]
     )
     build = core["jobs"]["build"]
-    assert build["needs"] == ["sbom", "licenses"]
+    assert build["needs"] == ["sbom", "rust_licenses"]
     assert build["permissions"]["attestations"] == "write"
     assert not any(
         name.startswith("pypa/gh-action-pypi-publish") for name in uses(build)
