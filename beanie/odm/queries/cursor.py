@@ -65,11 +65,15 @@ class BaseCursorQuery(Generic[CursorResultType]):
         :return: Union[List[BaseModel], List[Dict[str, Any]]]
         """
         cursor = await self.get_cursor()
-        pymongo_list: list[dict[str, Any]] = self._get_cache()
+        use_cache = length is None
+        pymongo_list: list[dict[str, Any]] | None = (
+            self._get_cache() if use_cache else None
+        )
 
         if pymongo_list is None:
             pymongo_list = await cursor.to_list(length)
-            self._set_cache(pymongo_list)
+            if use_cache:
+                self._set_cache(pymongo_list)
         projection = self.get_projection_model()
         if projection is not None:
             return cast(

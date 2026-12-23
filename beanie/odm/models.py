@@ -1,7 +1,8 @@
+from typing import Any
+
 from pydantic import BaseModel
 
 from beanie.odm.enums import InspectionStatuses
-from beanie.odm.fields import PydanticObjectId
 
 
 class InspectionError(BaseModel):
@@ -9,7 +10,7 @@ class InspectionError(BaseModel):
     Inspection error details
     """
 
-    document_id: PydanticObjectId
+    document_id: Any
     error: str
 
 

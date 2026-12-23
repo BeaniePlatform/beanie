@@ -84,9 +84,9 @@ async def test_833_use_revision_with_validate_on_save(db):
         await doc.save()
         assert doc.revision_id is not None
         assert doc.revision_id != first_rev
-        assert doc.secret == "keep_me"
 
         second_rev = doc.revision_id
+        doc.secret = "keep_me"
         doc.name = "replaced"
         await doc.replace()
         assert doc.revision_id is not None

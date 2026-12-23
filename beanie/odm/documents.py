@@ -187,6 +187,16 @@ class Document(
         super().__init__(*args, **kwargs)
         self.get_pymongo_collection()
 
+    def model_dump(self, *args: Any, **kwargs: Any) -> dict[str, Any]:
+        if self._store:
+            self.parse_store()
+        return super().model_dump(*args, **kwargs)
+
+    def model_dump_json(self, *args: Any, **kwargs: Any) -> str:
+        if self._store:
+            self.parse_store()
+        return super().model_dump_json(*args, **kwargs)
+
     @classmethod
     def _fill_back_refs(cls, values):
         if cls._link_fields:
@@ -536,6 +546,11 @@ class Document(
         :param ignore_revision: bool - do force save.
         :return: self
         """
+        if self.get_settings().timeseries is not None:
+            raise NotSupported(
+                "save() is not supported on time-series documents. Use insert()."
+            )
+
         if link_rule is WriteRules.WRITE:
             link_fields = self.get_link_fields()
             if link_fields is not None:
@@ -1158,9 +1173,10 @@ class Document(
 
         :return: DocumentSettings class
         """
-        if cls._document_settings is None:
+        settings = cls.__dict__.get("_document_settings")
+        if settings is None:
             raise CollectionWasNotInitialized
-        return cls._document_settings
+        return settings
 
     @classmethod
     async def inspect_collection(
@@ -1213,7 +1229,12 @@ class Document(
     async def validate_self(self, *args: Any, **kwargs: Any):
         # TODO: it can be sync, but needs some actions controller improvements
         if self.get_settings().validate_on_save:
-            new_model = parse_model(self.__class__, get_model_dump(self))
+            dumped = get_model_dump(self, by_alias=True)
+            for field_name, field_info in get_model_fields(self).items():
+                if field_info.exclude:
+                    key = field_info.alias or field_name
+                    dumped[key] = getattr(self, field_name)
+            new_model = parse_model(self.__class__, dumped)
             merge_models(self, new_model)
 
     def to_ref(self):
