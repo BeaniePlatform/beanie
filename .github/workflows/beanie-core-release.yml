@@ -95,11 +95,10 @@ jobs:
           manylinux: auto
       - name: source package
         if: matrix.os == 'ubuntu-latest'
-        uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b # v1
-        with:
-          working-directory: rust
-          command: sdist
-          args: --out dist
+        shell: bash
+        run: |
+          python -m pip install "maturin>=1.9,<2"
+          (cd rust && maturin sdist --out dist)
       - name: smoke test the wheel
         shell: bash
         run: |
