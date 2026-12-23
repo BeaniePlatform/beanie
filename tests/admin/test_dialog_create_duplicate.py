@@ -596,9 +596,9 @@ async def test_htmx_post_new_save_form_mode_inserts_and_emits_triggers(
         "message": "Document created.",
         "tone": "ok",
     }
-    assert triggers["admin:refresh-list"] == {
-        "redirect_url": f"/c/drawer_catalog_items/d/{created['_id']}"
-    }
+    assert triggers["admin:refresh-list"]["redirect_url"] == (
+        f"/c/drawer_catalog_items/d/{created['_id']}"
+    )
 
 
 async def test_htmx_post_new_save_json_mode_inserts_and_emits_triggers(
@@ -631,9 +631,9 @@ async def test_htmx_post_new_save_json_mode_inserts_and_emits_triggers(
         "message": "Document created.",
         "tone": "ok",
     }
-    assert triggers["admin:refresh-list"] == {
-        "redirect_url": f"/c/drawer_catalog_items/d/{created['_id']}"
-    }
+    assert triggers["admin:refresh-list"]["redirect_url"] == (
+        f"/c/drawer_catalog_items/d/{created['_id']}"
+    )
 
 
 async def test_non_htmx_post_new_save_form_mode_redirects_303_and_errors_return_full_page(

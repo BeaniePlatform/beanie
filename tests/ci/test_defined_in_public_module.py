@@ -133,9 +133,9 @@ def test_a_public_name_is_written_in_its_module_its_package_or_its_home():
     for module, imported, name, value in _public_values():
         if value.__module__ != module:
             continue
-        where = [Path(imported.__file__)]
-        if (Path(imported.__file__).name) == "__init__.py":
-            where = [Path(imported.__file__).parent]
+        assert imported.__file__ is not None
+        path = Path(imported.__file__)
+        where = [path.parent if path.name == "__init__.py" else path]
         where += [ROOT / home for home in PRIVATE_HOMES.get(module, [])]
         if not _written_in(where, value.__name__):
             wrong.append(f"{module}:{name} is not written in {where}")

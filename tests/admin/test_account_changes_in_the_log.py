@@ -299,7 +299,8 @@ async def test_a_role_changed_only_in_its_admin_rights_is_an_entry(
     assert (await root.post("/admin/roles/add", data=plain)).status_code == 303
     before = await _log(scratch_db)
     done = await root.post(
-        "/admin/roles/add", data={**plain, "extra": ["MANAGE_USERS"]}
+        "/admin/roles/add",
+        data={**plain, "replace": "1", "extra": ["MANAGE_USERS"]},
     )
     assert done.status_code == 303
     assert Right.MANAGE_USERS in (await accounts.get_role("keepers")).rights
@@ -309,7 +310,8 @@ async def test_a_role_changed_only_in_its_admin_rights_is_an_entry(
     assert "keepers" in repr(entry["detail"])
     assert Right.MANAGE_USERS.value in repr(entry["detail"])
     again = await root.post(
-        "/admin/roles/add", data={**plain, "extra": ["MANAGE_USERS"]}
+        "/admin/roles/add",
+        data={**plain, "replace": "1", "extra": ["MANAGE_USERS"]},
     )
     assert again.status_code == 303
     assert len(await _new_entries(scratch_db, before)) == 1, (
@@ -333,7 +335,7 @@ async def test_a_role_changed_only_in_for_tokens_is_an_entry(
     assert (await root.post("/admin/roles/add", data=plain)).status_code == 303
     before = await _log(scratch_db)
     done = await root.post(
-        "/admin/roles/add", data={**plain, "for_tokens": "on"}
+        "/admin/roles/add", data={**plain, "replace": "1", "for_tokens": "on"}
     )
     assert done.status_code == 303
     assert (await accounts.get_role("keepers")).for_tokens is True
@@ -342,7 +344,7 @@ async def test_a_role_changed_only_in_for_tokens_is_an_entry(
     assert entry["status"] == "done"
     assert "keepers" in repr(entry["detail"])
     again = await root.post(
-        "/admin/roles/add", data={**plain, "for_tokens": "on"}
+        "/admin/roles/add", data={**plain, "replace": "1", "for_tokens": "on"}
     )
     assert again.status_code == 303
     assert len(await _new_entries(scratch_db, before)) == 1, (
@@ -367,6 +369,7 @@ async def test_one_save_of_a_role_is_one_entry_for_each_changed_verb(
     before = await _log(scratch_db)
     changed = {
         **plain,
+        "replace": "1",
         "mode": "full",
         "all": ["READ", "QUERY"],
         "for_tokens": "on",
@@ -412,7 +415,7 @@ async def test_a_second_entry_that_cannot_be_written_leaves_no_entry_pending(
     )
     refused = await root.post(
         "/admin/roles/add",
-        data={**plain, "mode": "full", "for_tokens": "on"},
+        data={**plain, "replace": "1", "mode": "full", "for_tokens": "on"},
     )
     assert refused.status_code == 400
     assert REFUSED in unescape(refused.text)
@@ -518,13 +521,13 @@ async def test_each_change_is_one_new_entry_naming_its_target(
         ),
         (
             "/admin/roles/add",
-            {"name": "keepers", **plain, "extra": ["MANAGE_USERS"]},
+            {"name": "keepers", **plain, "replace": "1", "extra": ["MANAGE_USERS"]},
             "role_extras",
             "keepers",
         ),
         (
             "/admin/roles/add",
-            {"name": "tokenful", **plain, "for_tokens": "on"},
+            {"name": "tokenful", **plain, "replace": "1", "for_tokens": "on"},
             "role_for_tokens",
             "tokenful",
         ),

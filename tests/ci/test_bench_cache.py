@@ -7,6 +7,7 @@ import asyncio
 import json
 import os
 from collections.abc import AsyncIterator
+from typing import Any
 from urllib.parse import urlsplit
 
 import pymongo
@@ -55,7 +56,9 @@ async def database() -> AsyncIterator[str]:
     """The name of a database for the benchmark of one test, dropped after."""
     name = unique_database_name("bench")
     yield name
-    async with pymongo.AsyncMongoClient(server_dsn()) as client:
+    async with pymongo.AsyncMongoClient[dict[str, Any]](
+        server_dsn()
+    ) as client:
         await client.drop_database(name)
 
 

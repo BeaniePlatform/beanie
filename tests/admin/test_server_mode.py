@@ -280,7 +280,7 @@ async def test_mongo_throttle_shares_lock_across_instances(
 
     other = MongoThrottle(scratch_db, per_user=3)
     row = await scratch_db["_beanie_login_throttle"].find_one(
-        {"_id": {"$regex": "^user:"}}
+        {"_id": {"$regex": "(^|:)user:"}}
     )
     assert row is not None
     assert await other.wait(row["user"], "127.0.0.1") > 0
@@ -419,7 +419,7 @@ async def test_roles_limit_mode_collections_writes_and_apply_demotions_at_once(
     )
     assert denied_edit.status_code == 403
     assert (
-        "does not allow you to change documents" in denied_edit.json()["error"]
+        "Change is not among the rights you hold" in denied_edit.json()["error"]
     )
     reloaded = await scratch_db["orders"].find_one({})
     assert reloaded is not None
@@ -819,7 +819,7 @@ async def test_admin_manages_users_roles_and_navigation(
     )
     assert no_role.status_code == 400
     assert "a person needs at least one role" in no_role.text
-    assert "Role objects" in no_role.text
+    assert "role names" in no_role.text
 
     # Last administrator protection (after demoting ed back)
     await root.post("/admin/users/role", data={"name": "ed", "role": "editor"})

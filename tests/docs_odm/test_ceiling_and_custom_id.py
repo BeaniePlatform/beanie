@@ -5,7 +5,6 @@ the nesting depth is strict: a query can only lower it."""
 import re
 
 import pytest
-from mypy import api as mypy_api
 
 from beanie import Document
 from beanie.fields import Link
@@ -41,6 +40,7 @@ def test_the_page_says_why_the_note_is_there():
 
 
 def test_the_checker_really_needs_the_note(tmp_path):
+    mypy_api = pytest.importorskip("mypy.api")
     example = _uuid_example().replace("  # type: ignore[assignment]", "")
     source = "from beanie import Document\n" + example
     file = tmp_path / "custom_id.py"
@@ -51,6 +51,7 @@ def test_the_checker_really_needs_the_note(tmp_path):
 
 
 def test_the_note_silences_the_checker(tmp_path):
+    mypy_api = pytest.importorskip("mypy.api")
     source = "from beanie import Document\n" + _uuid_example()
     file = tmp_path / "custom_id_noted.py"
     file.write_text(source, encoding="utf-8")

@@ -44,7 +44,10 @@ def person(name: str = "ann", session: str = "site-session-1") -> Principal:
 
 def config(secret: str | Secrets = OLD) -> AdminConfig:
     return AdminConfig(
-        run=RunMode.EMBEDDED, secret=secret, secure_cookies=False
+        run=RunMode.EMBEDDED,
+        secret=secret,
+        secure_cookies=False,
+        assistant=True,
     )
 
 

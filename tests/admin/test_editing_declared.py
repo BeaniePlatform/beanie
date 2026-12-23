@@ -196,7 +196,7 @@ def test_a_null_field_takes_the_declared_type() -> None:
     declared = {"when": Declared("date", True), "on": Declared("bool", True)}
     document = {"_id": 1, "when": None, "on": None}
     rows = {r.name: r for r in fields_for_edit(document, declared=declared)}
-    assert (rows["when"].widget, rows["on"].widget) == ("text", "bool")
+    assert (rows["when"].widget, rows["on"].widget) == ("datetime", "bool")
     bad = parse_changes(
         document, _form({}, when="yesterday"), declared=declared
     )

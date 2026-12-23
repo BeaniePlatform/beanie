@@ -59,7 +59,7 @@ def _pattern_checks() -> dict[Any, str]:
         (re.Pattern[str], "p"),
         (re.Pattern[bytes], "b"),
     ):
-        schema = TypeAdapter(annotation).core_schema
+        schema: Any = TypeAdapter(annotation).core_schema
         checks[schema["function"]["function"]] = kind
     return checks
 

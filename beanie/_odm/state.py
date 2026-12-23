@@ -23,6 +23,7 @@ from beanie._odm.utils.parsing import (
 )
 from beanie._odm.utils.typing import field_names, get_path, stored_path
 from beanie.exceptions import (
+    BeanieError,
     DocumentGoneError,
     SnapshotAssignmentError,
     SnapshotChangeError,
@@ -39,6 +40,7 @@ logger = logging.getLogger(__name__)
 
 P = ParamSpec("P")
 R = TypeVar("R")
+_B = TypeVar("_B", bound=BeanieError)
 
 
 def _same(first: Any, second: Any) -> bool:
@@ -433,7 +435,7 @@ class DocumentState:
             self._base.previous = self._base.saved
         self._base.saved = loaded._base.saved
 
-    def _refusal(self, error: type[E], message: str, hint: str) -> E:
+    def _refusal(self, error: type[_B], message: str, hint: str) -> _B:
         document = self._document
         return with_place(
             error(message, hint=hint),

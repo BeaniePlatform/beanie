@@ -67,7 +67,7 @@ jobs:
       - name: audit ${{ matrix.group.name }}
         run: |
           pip install pip-audit
-          pip freeze --exclude-editable | grep -v -i -E "^(beanie|beanie-core)==" > audit-requirements.txt
+          pip freeze --exclude-editable | grep -v -i -E "^(beanie|beanie-core)(==| @ )" > audit-requirements.txt
           cat audit-requirements.txt
           pip-audit --strict --no-deps --disable-pip -r audit-requirements.txt
 

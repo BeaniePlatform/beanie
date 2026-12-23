@@ -738,11 +738,11 @@ class Document(
                     # is not an assignment by the caller (`__setattr__` would
                     # validate again and mark the field as set)
                     if info.link_type.is_back:
-                        self.__dict__[name] = BackLinkList(
+                        vars(self)[name] = BackLinkList(
                             value, loaded=name in self.model_fields_set
                         )
                     else:
-                        self.__dict__[name] = LinkList(value)
+                        vars(self)[name] = LinkList(value)
         return self
 
     def __setattr__(self, name: str, value: Any) -> None:

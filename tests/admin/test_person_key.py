@@ -40,7 +40,10 @@ pytestmark = pytest.mark.feature
 
 PASSWORD = "a long password"
 SERVER = AdminConfig(
-    run=RunMode.SERVER, secret=SERVER_SECRET, secure_cookies=False
+    run=RunMode.SERVER,
+    secret=SERVER_SECRET,
+    secure_cookies=False,
+    assistant=True,
 )
 SECRET_KEY = "sk-ant-api-0123456789abcdef"
 COUNT = {"collection": "parcels", "pipeline": [{"$count": "n"}]}

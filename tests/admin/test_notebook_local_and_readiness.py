@@ -14,7 +14,6 @@ from typing import Any
 
 import pytest
 import uvicorn
-from playwright.async_api import async_playwright
 from pymongo.asynchronous.database import AsyncDatabase
 
 from beanie import Document
@@ -162,16 +161,21 @@ async def test_server_notebook_shows_setup_banner_and_disables_create_when_role_
     page = await client.get("/notebook")
     assert page.status_code == 200
     assert "nb-setup-callout" in page.text
-    assert f"beanie notebook login-plan --role {ADMINISTRATOR.name}" in page.text
+    assert (
+        f"beanie notebook login-plan --role {ADMINISTRATOR.name}" in page.text
+    )
     assert "disabled" in page.text
     assert 'aria-disabled="true"' in page.text
 
     refused = await client.post("/notebook", headers=headers)
     assert refused.status_code == 303
     assert "flash=" in refused.headers["location"]
-    assert client.app.state.admin.notebooks.of(
-        (await accounts.get_user("boss")).id
-    ) == []
+    assert (
+        client.app.state.admin.notebooks.of(
+            (await accounts.get_user("boss")).id
+        )
+        == []
+    )
 
 
 async def test_server_notebook_shows_setup_banner_and_disables_run_when_runner_lacks_role_login(
@@ -299,9 +303,14 @@ async def test_browser_local_notebook_runs_and_editor_overlay_aligns_in_dark_mod
     console_errors: list[str] = []
     page_errors: list[str] = []
     try:
+        async_playwright = pytest.importorskip(
+            "playwright.async_api"
+        ).async_playwright
         async with async_playwright() as p:
             browser = await p.chromium.launch()
-            page = await browser.new_page(viewport={"width": 1280, "height": 900})
+            page = await browser.new_page(
+                viewport={"width": 1280, "height": 900}
+            )
             page.on(
                 "console",
                 lambda msg: console_errors.append(msg.text)

@@ -280,7 +280,7 @@ async def test_adm_59_a_viewer_is_refused_every_write_and_two_roles_merge_by_the
     assert await scratch_db["sa_customers"].count_documents({}) == 2
     # a right that is not about data is the union of the roles
     assert (await ann.get("/admin/tokens")).status_code == 200
-    assert "Your mode" in notice_of(erased.text)
+    assert "Delete is not among the rights you hold" in notice_of(erased.text)
 
 
 async def _age_sessions(

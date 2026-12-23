@@ -173,7 +173,10 @@ async def test_the_server_screens_pass_the_scan(
     await accounts.create_user("root", [ADMINISTRATOR.name], password=PASSWORD)
     app_client: AdminClient = await make_client(
         AdminConfig(
-            run=RunMode.SERVER, secret=SERVER_SECRET, secure_cookies=True
+            run=RunMode.SERVER,
+            secret=SERVER_SECRET,
+            secure_cookies=True,
+            assistant=True,
         ),
         signed_in=False,
     )

@@ -7,12 +7,13 @@ in its child, a model that holds itself, a document inside an embedded model,
 and the replacement of an index that stands in the way when dropping is on."""
 
 import dataclasses
-from typing import Annotated, ClassVar, TypedDict
+from typing import Annotated, ClassVar
 
 import pytest
 from pydantic import BaseModel
 from pydantic.dataclasses import dataclass
 from pymongo import IndexModel
+from typing_extensions import TypedDict
 
 from beanie import Document
 from beanie.fields import Indexed, Link

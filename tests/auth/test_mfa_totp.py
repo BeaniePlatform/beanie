@@ -420,6 +420,7 @@ async def test_concurrent_verify_with_same_totp_or_recovery_code_allows_one() ->
         )
         assert totp_results.count(True) == 1
 
+        clock.advance(1000)
         rec_results = await asyncio.gather(
             *(mfa.verify(ann, codes[0]) for _ in range(5))
         )

@@ -454,9 +454,10 @@ def _pairs(node: ast.AST) -> list[tuple[ast.expr, ast.expr]]:
                 pairs.extend(zip(target.elts, node.value.elts, strict=False))
             else:
                 pairs.append((target, node.value))
-    elif (
-        isinstance(node, ast.AnnAssign) and node.value is not None
-    ) or isinstance(node, ast.NamedExpr):
+    elif isinstance(node, ast.AnnAssign):
+        if node.value is not None:
+            pairs.append((node.target, node.value))
+    elif isinstance(node, ast.NamedExpr):
         pairs.append((node.target, node.value))
     elif isinstance(node, ast.For | ast.comprehension) and isinstance(
         node.iter, ast.Tuple | ast.List | ast.Set
@@ -693,10 +694,10 @@ def _fixed_name_or_port(node: ast.AST) -> str | None:
             return port
     elif isinstance(node, ast.List | ast.Tuple):
         for left, right in zip(node.elts, node.elts[1:], strict=False):
-            value = _fixed_str(right)
+            text = _fixed_str(right)
             if _fixed_str(left) in PORT_FLAGS and (
                 _fixed_int(right)
-                or (value is not None and value.isdigit() and value != "0")
+                or (text is not None and text.isdigit() and text != "0")
             ):
                 return port
     return None

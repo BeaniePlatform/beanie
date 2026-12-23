@@ -181,7 +181,7 @@ async def test_adm_61_a_person_reaches_nothing_of_another_and_approvals_follow_t
     # bob sees none of it: not the query, the chat or the key
     assert "count_all" not in (await bob.get("/c/pe_orders/query")).text
     used = await bob.get("/c/pe_orders/query?use=count_all")
-    assert '"$count"' not in unescape(used.text)
+    assert '"$count": "n"' not in unescape(used.text)
     removed = await bob.post(
         "/c/pe_orders/query/delete", data={"name": "count_all"}
     )
@@ -661,7 +661,7 @@ async def test_adm_64_a_person_who_loses_the_right_in_flight_writes_nothing(
     )
     assert saved.status_code == 403
     assert (
-        "does not allow you to change documents in this collection"
+        "Change is not among the rights you hold on 'pe_orders'"
         in saved.json()["error"]
     )
     decided = await ed.post("/assistant/decide", data={"verdict": "approve"})

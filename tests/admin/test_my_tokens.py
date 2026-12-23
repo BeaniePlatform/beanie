@@ -511,6 +511,7 @@ async def test_the_role_form_marks_a_role_for_tokens(
         "/admin/roles/add",
         data={
             "name": "reader-for-tokens",
+            "replace": "1",
             "mode": "read-only",
             "collections": "all",
             "all": ["READ", "QUERY"],

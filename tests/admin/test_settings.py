@@ -44,7 +44,7 @@ def test_admin_settings_defaults_are_in_one_place(monkeypatch: Any) -> None:
     assert settings.allowed_hosts == ()
     assert settings.notebook_uri is None
     assert settings.proxy_headers is False
-    assert settings.trusted == LOCALHOST
+    assert settings.forwarded_allow_ips is None
 
 
 def test_admin_settings_reads_values_from_context() -> None:
@@ -59,7 +59,7 @@ def test_admin_settings_reads_values_from_context() -> None:
     assert settings.analysis_max_rows == 5
     assert settings.secret_env == "MY_SECRET"
     assert settings.proxy_headers is True
-    assert settings.trusted == "10.0.0.5,10.0.0.6"
+    assert settings.forwarded_allow_ips == "10.0.0.5,10.0.0.6"
 
 
 @pytest.mark.parametrize(
@@ -68,9 +68,7 @@ def test_admin_settings_reads_values_from_context() -> None:
         ({"analysis_max_rows": 0}, "analysis_max_rows must be 1 or more"),
         ({"assistant_auto_limit": 0}, "assistant_auto_limit must be 1"),
         ({"approval_days": 0}, "approval_days must be 1 or more"),
-        ({"tls_cert": "c"}, "cert and key go together"),
         ({"mcp_url": "nope"}, "mcp_url must be an address"),
-        ({"forwarded_allow_ips": "1.2.3.4"}, "only works together"),
     ],
 )
 def test_invalid_admin_settings_are_refused(
@@ -80,6 +78,22 @@ def test_invalid_admin_settings_are_refused(
     settings = admin.AdminSettings.from_context(ctx)
     with pytest.raises(click.ClickException, match=text):
         settings.check(ctx, server=False, host=LOCALHOST)
+
+
+@pytest.mark.parametrize(
+    "given, text",
+    [
+        ({"tls_cert": "c"}, "cert and key go together"),
+        ({"forwarded_allow_ips": "1.2.3.4"}, "only works together"),
+    ],
+)
+def test_invalid_network_settings_are_refused(
+    given: dict[str, Any], text: str
+) -> None:
+    ctx = _context(**given)
+    settings = admin.AdminSettings.from_context(ctx)
+    with pytest.raises(click.ClickException, match=text):
+        settings.secret_for(server=False, host=LOCALHOST, connection=None)
 
 
 def test_local_mode_check_requires_loopback() -> None:
@@ -93,14 +107,14 @@ def test_wildcard_trusted_proxies_warns_and_named_list_is_quiet(
     capsys: pytest.CaptureFixture[str],
 ) -> None:
     ctx = _context(proxy_headers=True, forwarded_allow_ips="*")
-    admin.AdminSettings.from_context(ctx).check(
-        ctx, server=False, host=LOCALHOST
+    admin.AdminSettings.from_context(ctx).secret_for(
+        server=False, host=LOCALHOST, connection=None
     )
     assert "warning: '*' believes the X-Forwarded-*" in capsys.readouterr().err
 
     named_ctx = _context(proxy_headers=True, forwarded_allow_ips="10.0.0.1")
-    admin.AdminSettings.from_context(named_ctx).check(
-        named_ctx, server=False, host=LOCALHOST
+    admin.AdminSettings.from_context(named_ctx).secret_for(
+        server=False, host=LOCALHOST, connection=None
     )
     assert capsys.readouterr().err == ""
 
@@ -113,7 +127,7 @@ def test_local_mode_secret_for_returns_empty_and_secure_cookies(
     settings = admin.AdminSettings.from_context(_context())
     assert settings.secret_for(
         server=False, host=LOCALHOST, connection=None
-    ) == ("", True)
+    ) == ("", True, None)
 
 
 def test_server_mode_secret_for_validates_length_env_and_tls(
@@ -128,7 +142,7 @@ def test_server_mode_secret_for_validates_length_env_and_tls(
     monkeypatch.setenv("BEANIE_ADMIN_SECRET", SERVER_SECRET)
     assert settings.secret_for(
         server=False, host=LOCALHOST, connection=None
-    ) == ("", True)
+    ) == ("", True, None)
     with pytest.raises(click.ClickException, match="BEANIE_SECRET"):
         settings.secret_for(server=True, host=LOCALHOST, connection=None)
 

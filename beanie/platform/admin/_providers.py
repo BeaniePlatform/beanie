@@ -148,6 +148,9 @@ NOT_OFFERED: dict[str, str] = {
     "stav": "no default model that is stable",
     "system-one": "no default model that is stable",
     "elevenlabs": "makes speech, not chat",
+    "deepgram": "makes speech, not chat",
+    "fishaudio": "makes speech, not chat",
+    "claude-agent": "runs a local CLI agent, not a key-based chat API",
     "voyageai": "makes embeddings, not chat",
     "sentence-transformers": "makes embeddings, not chat",
 }

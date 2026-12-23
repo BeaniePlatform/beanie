@@ -31,6 +31,7 @@ EXEMPT = {
     "/query": "the query page, the role is checked on every read",
     "/query/save": "saves the text of a query",
     "/query/delete": "deletes a saved query",
+    "/query/update": "updates documents of the collection named in the form, checked by the role",
     "/notebook": "notebooks run code the person writes",
     "/notebook/{notebook_id}": "a notebook",
     "/notebook/{notebook_id}/delete": "a notebook",

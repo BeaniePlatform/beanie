@@ -64,11 +64,11 @@ async def test_init_binds_the_models_to_a_new_database_and_drops_it():
     async with AsyncMongoClient(server_dsn()) as client:
         async with init(Note) as first:
             await Note(title="a").insert()
-            assert await Note.find_one(Note.title == "a") is not None
+            assert await Note.find_one({"title": "a"}) is not None
             assert first.name in await client.list_database_names()
         assert first.name not in await client.list_database_names()
         async with init(Note) as second:
-            assert await Note.find_one(Note.title == "a") is None
+            assert await Note.find_one({"title": "a"}) is None
         assert second.name != first.name
 
 
@@ -126,7 +126,7 @@ async def test_init_with_client_options_makes_the_client_with_those_options():
     ) as thrown:
         assert thrown.client.options.codec_options.tz_aware is True
         await Note(title="x").insert()
-        assert await Note.find_one(Note.title == "x") is not None
+        assert await Note.find_one({"title": "x"}) is not None
 
 
 async def test_init_without_client_options_keeps_the_default_client():

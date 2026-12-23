@@ -32,8 +32,8 @@ async def accounts(scratch_db: AsyncDatabase[Any]) -> Accounts:
     editor = preset("editor").role("editor")
     await found.create_role(viewer)
     await found.create_role(editor)
-    await found.create_user("boss", [ADMINISTRATOR], password=PASSWORD)
-    await found.create_user("two", [viewer, editor], password=PASSWORD)
+    await found.create_user("boss", [ADMINISTRATOR.name], password=PASSWORD)
+    await found.create_user("two", ["viewer", "editor"], password=PASSWORD)
     return found
 
 
@@ -93,10 +93,10 @@ async def test_no_role_at_all_is_refused_with_a_hint(
     response = await boss.post("/admin/users/add", data={"name": "ann"})
     assert response.status_code == 400
     assert "a person needs at least one role" in response.text
-    assert "Role objects" in response.text
+    assert "role names" in response.text
     assert "ann" not in {u.name for u in await accounts.users()}
     again = await boss.post("/admin/users/role", data={"name": "two"})
     assert again.status_code == 400
     assert "a person needs at least one role" in again.text
-    assert "Role objects" in again.text
+    assert "role names" in again.text
     assert (await accounts.get_user("two")).roles == ("viewer", "editor")

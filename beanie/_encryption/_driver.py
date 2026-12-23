@@ -82,7 +82,9 @@ def _names_of(filter_doc: dict[str, Any]) -> tuple[set[Any], set[str]]:
 
 
 def _callback_class() -> Any:
-    from pymongocrypt.synchronous.state_machine import MongoCryptCallback
+    MongoCryptCallback: Any = require(
+        "pymongocrypt.synchronous.state_machine", extra="encryption"
+    ).MongoCryptCallback
 
     class _Memory(MongoCryptCallback):
         """What libmongocrypt asks the client for, answered from memory:
@@ -141,6 +143,9 @@ class DriverBackend:
         ExplicitEncrypter = require(
             "pymongocrypt.synchronous.explicit_encrypter", extra="encryption"
         ).ExplicitEncrypter
+        self._crypt_error: type[Exception] = require(
+            "pymongocrypt.errors", extra="encryption"
+        ).MongoCryptError
         self._memory = _callback_class()()
         self._lock = threading.Lock()
         self._encrypter = ExplicitEncrypter(
@@ -184,14 +189,12 @@ class DriverBackend:
 
     def seal(self, key_name: str, context: str, value: Any) -> Binary:
         """The ciphertext of one value of the field `context`."""
-        from pymongocrypt.errors import MongoCryptError
-
         plain = bson.encode({"v": {"c": context, "v": value}})
         try:
             sealed = bson.decode(
                 self._encrypter.encrypt(plain, _RANDOM, key_alt_name=key_name)
             )["v"]
-        except MongoCryptError:
+        except self._crypt_error:
             raise StateError(
                 f"{context} cannot be encrypted: the data key {key_name} "
                 "cannot be opened with these keys",
@@ -227,8 +230,6 @@ class DriverBackend:
         field: the stored payload (algorithm Indexed or Range), a query
         payload (`query_type` in `options`) or an encrypted expression
         (`is_expression`). `document` is `{"v": value}`."""
-        from pymongocrypt.errors import MongoCryptError
-
         try:
             sealed = self._encrypter.encrypt(
                 bson.encode(document),
@@ -237,7 +238,7 @@ class DriverBackend:
                 contention_factor=CONTENTION,
                 **options,
             )
-        except MongoCryptError:
+        except self._crypt_error:
             raise StateError(
                 f"libmongocrypt refused a value of {key_name}",
                 hint="The value is outside the bounds of the field or not "
@@ -254,8 +255,6 @@ class DriverBackend:
     def unseal(self, where: str, field: str, context: str, stored: Any) -> Any:
         """The value of a ciphertext, or a StoredDataError that does not
         hold the value."""
-        from pymongocrypt.errors import MongoCryptError
-
         if not (isinstance(stored, Binary) and stored.subtype == 6):
             raise StoredDataError(
                 f"{where} is not stored as driver ciphertext",
@@ -267,7 +266,7 @@ class DriverBackend:
             opened = bson.decode(
                 self._encrypter.decrypt(bson.encode({"v": stored}))
             )["v"]
-        except MongoCryptError:
+        except self._crypt_error:
             raise StoredDataError(
                 f"{where} cannot be decrypted with these keys",
                 hint="Check that keys=Keys(root=...) is the root the data "

@@ -57,7 +57,7 @@ async def test_embedded_rights_profile_uses_host_principal_roles(
         rights={Right.READ, Right.QUERY, Right.NOTEBOOK},
         notebook_login="analysts",
     )
-    who = Principal.of("ann", [reader])
+    who = Principal.of("ann", [reader], user_id="ann")
     async with open_embedded_client(
         scratch_db, person=who, models=[Pet]
     ) as client:
@@ -89,7 +89,7 @@ async def test_embedded_rights_profile_respects_host_token_limit(
         rights={Right.READ},
         collections=(Name("pets"),),
     )
-    who = Principal.of("ann", [wide], limit=limit)
+    who = Principal.of("ann", [wide], limit=limit, user_id="ann")
     async with open_embedded_client(
         scratch_db, person=who, models=[Pet]
     ) as client:
@@ -117,7 +117,7 @@ async def test_embedded_login_name_for_returns_host_role_notebook_login(
         rights={Right.READ, Right.NOTEBOOK},
         notebook_login="analysts",
     )
-    who = Principal.of("ann", [reader])
+    who = Principal.of("ann", [reader], user_id="ann")
     async with open_embedded_client(
         scratch_db, person=who, models=[Pet]
     ) as client:
@@ -147,7 +147,7 @@ async def test_embedded_login_name_for_refuses_conflicting_host_logins(
         rights={Right.READ, Right.NOTEBOOK},
         notebook_login="ops",
     )
-    who = Principal.of("ann", [first, second])
+    who = Principal.of("ann", [first, second], user_id="ann")
     async with open_embedded_client(
         scratch_db, person=who, models=[Pet]
     ) as client:

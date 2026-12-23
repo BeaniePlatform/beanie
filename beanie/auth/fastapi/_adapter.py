@@ -127,16 +127,20 @@ class FastAPIAuth(Generic[UserT]):
             name = getattr(transport, "name", None)
             if kind == "cookie" and isinstance(name, str):
                 key = ("cookie", name)
-                scheme = APIKeyCookie(name=name, auto_error=False)
+                scheme = _OpenAPIScheme(
+                    APIKeyCookie(name=name, auto_error=False)
+                )
             elif kind == "bearer":
                 key = ("bearer", "")
-                scheme = HTTPBearer(auto_error=False)
+                scheme = _OpenAPIScheme(HTTPBearer(auto_error=False))
             elif kind == "basic":
                 key = ("basic", "")
                 scheme = _HTTPBasicScheme()
             elif kind == "header" and isinstance(name, str):
                 key = ("header", name.lower())
-                scheme = APIKeyHeader(name=name, auto_error=False)
+                scheme = _OpenAPIScheme(
+                    APIKeyHeader(name=name, auto_error=False)
+                )
             else:
                 continue
             if key not in seen:
@@ -353,6 +357,17 @@ def browser_settings_of(adapter: FastAPIAuth[Any]) -> BrowserSettings:
 
 
 _MISSING = object()
+
+
+class _OpenAPIScheme(SecurityBase):
+    """OpenAPI scheme wrapper that defers credential parsing to `Beanie`."""
+
+    def __init__(self, template: SecurityBase) -> None:
+        self.model = template.model
+        self.scheme_name = template.scheme_name
+
+    def __call__(self) -> None:
+        return None
 
 
 class _HTTPBasicScheme(SecurityBase):
