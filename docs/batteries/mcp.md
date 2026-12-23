@@ -15,25 +15,42 @@ pip install --pre "beanie[mcp]>=3.0.0b1"
 === "Python"
 
     ```python
+    import asyncio
+
     from pymongo import AsyncMongoClient
 
-    from beanie import init_beanie
+    from beanie import Document, init_beanie
     from beanie.platform.mcp import McpConfig, open_session
-    from myapp.models import Customer, Order
 
-    uri = "mongodb://localhost:27017/shop"
-    client = AsyncMongoClient(uri)
-    await init_beanie(
-        database=client["shop"],
-        document_models=[Customer, Order],
-    )
 
-    config = McpConfig(max_limit=200)
-    async with open_session(
-        uri, "shop", config, models=[Customer, Order]
-    ) as session:
-        toolbox = session.local_toolbox()
-        catalog = await toolbox.describe()
+    class Customer(Document):
+        name: str
+        email: str
+
+
+    class Order(Document):
+        customer_name: str
+        total: float
+
+
+    async def main() -> None:
+        uri = "mongodb://localhost:27017/shop"
+        client: AsyncMongoClient[dict[str, object]] = AsyncMongoClient(uri)
+        await init_beanie(
+            database=client["shop"],
+            document_models=[Customer, Order],
+        )
+
+        config = McpConfig(max_limit=200)
+        async with open_session(
+            uri, "shop", config, models=[Customer, Order]
+        ) as session:
+            toolbox = session.local_toolbox()
+            catalog = await toolbox.call("describe", {"topic": "database"})
+            print(catalog)
+
+
+    asyncio.run(main())
     ```
 
 === "CLI"
