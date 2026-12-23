@@ -3,6 +3,10 @@
 Beanie project
 
 ## [2.2.1] - 2026-12-23
+### Security
+- Prevent NoSQL operator injection (CWE-943) in typed field comparison operators (`Eq`, `NE`, `GT`, `GTE`, `LT`, `LTE`): refuse mappings and Pydantic models dumping to mappings with top-level `$`-prefixed keys. Reported by Gavin Blacklock (Epsilon0xCell).
+- Raise dependency security floors to `pymongo>=4.18.3,<5.0.0` and `dnspython>=2.9.2`.
+
 ### Bug fixes
 - Inherit custom `class_id` in `UnionDoc` members and child document classes (#1381).
 - Avoid reading or writing cursor query cache when `to_list(length=...)` is called with an explicit `length` (#1379).

@@ -1,4 +1,38 @@
+from collections.abc import Mapping
+from typing import Any
+
+from pydantic import BaseModel
+
 from beanie.odm.operators.find import BaseFindOperator
+
+
+def _as_mapping(value: Any) -> Mapping[str, Any] | None:
+    if isinstance(value, Mapping):
+        return value
+    if isinstance(value, BaseModel):
+        dumped = value.model_dump(by_alias=True)
+        if isinstance(dumped, Mapping):
+            return dumped
+    return None
+
+
+def _refuse_operator_mapping(subject: str, value: Any) -> None:
+    mapping = _as_mapping(value)
+    if mapping is None:
+        return
+    dollar_keys = [
+        key for key in mapping if isinstance(key, str) and key.startswith("$")
+    ]
+    if not dollar_keys:
+        return
+    shown = ", ".join(dollar_keys[:5]) + (
+        ", ..." if len(dollar_keys) > 5 else ""
+    )
+    raise ValueError(
+        f"{subject} got a mapping with a key starting with '$' ({shown}). "
+        "MongoDB interprets '$'-prefixed keys as query operators rather than "
+        "literal values. Pass a plain value or use an explicit Beanie operator."
+    )
 
 
 class BaseFindComparisonOperator(BaseFindOperator):
@@ -9,6 +43,7 @@ class BaseFindComparisonOperator(BaseFindOperator):
         field,
         other,
     ) -> None:
+        _refuse_operator_mapping(type(self).__name__, other)
         self.field = field
         self.other = other
 
