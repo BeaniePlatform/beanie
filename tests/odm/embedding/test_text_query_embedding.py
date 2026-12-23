@@ -188,9 +188,11 @@ async def test_text_query_end_to_end() -> None:
         assert len(EMBEDDER.calls) == 1
 
         results = await eventually(
-            lambda: SearchableItem.find_all(ignore_cache=True)
-            .vector_search("b", path=SearchableItem.embedding, limit=1)
-            .to_list(),
+            lambda: (
+                SearchableItem.find_all(ignore_cache=True)
+                .vector_search("b", path=SearchableItem.embedding, limit=1)
+                .to_list()
+            ),
             lambda rows: len(rows) > 0,
             "the vector index did not see the documents",
         )

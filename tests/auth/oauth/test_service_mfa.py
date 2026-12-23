@@ -230,7 +230,10 @@ async def test_assurance_below_two_factors_still_requires_local_second_factor(
     clock: MovableClock,
 ) -> None:
     server, routing = oidc_server
-    for rule in (Assurance(factors=1), Assurance(max_age=timedelta(minutes=15))):
+    for rule in (
+        Assurance(factors=1),
+        Assurance(max_age=timedelta(minutes=15)),
+    ):
         limited = OIDC(
             "fake",
             discovery_url=DISCOVERY,
@@ -428,9 +431,7 @@ async def test_nested_second_factor_error_in_on_login_hook_is_not_swallowed(
                 seen.append(error)
                 raise
 
-        auth = build_auth(
-            Auth, assured, clock, hooks=Hooks(on_login=on_login)
-        )
+        auth = build_auth(Auth, assured, clock, hooks=Hooks(on_login=on_login))
         mfa: MFA[MfaMember] = MFA(auth, issuer="Acme")
         svc = OAuthService(auth, base_url=BASE_URL)
         idp.id_token_overrides = {"amr": ["pwd", "otp"]}

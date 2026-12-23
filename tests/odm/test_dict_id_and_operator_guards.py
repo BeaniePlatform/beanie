@@ -506,9 +506,7 @@ async def test_elemmatch_keyword_conditions_refuse_operator_values() -> None:
         )
         assert (
             await ShoppingCart.find(
-                ElemMatch(
-                    ShoppingCart.lines, {"sku": {"$ne": "no-such-sku"}}
-                )
+                ElemMatch(ShoppingCart.lines, {"sku": {"$ne": "no-such-sku"}})
             ).count()
             == 1
         )
@@ -760,9 +758,7 @@ async def test_dollar_field_names_refused_in_frame_agg_functions_and_query_aggre
                 .unpivot(on=["amount"], index=["$$ROOT"])
             ),
             lambda: (
-                CouponLedger.find()
-                .frame()
-                .time_bucket("$created_at", "hour")
+                CouponLedger.find().frame().time_bucket("$created_at", "hour")
             ),
             lambda: (
                 CouponLedger.find()

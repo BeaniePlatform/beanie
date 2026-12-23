@@ -487,7 +487,9 @@ def test_generate_from_saved_schema_and_merging_selections(
 
     broken = tmp_path / "broken.json"
     broken.write_text("this is not a schema", encoding="utf-8")
-    bad = offline("generate", "models", "--schema", str(broken), "-c", "orders")
+    bad = offline(
+        "generate", "models", "--schema", str(broken), "-c", "orders"
+    )
     assert bad.exit_code != 0
     assert str(broken) in bad.output
     assert "Traceback" not in bad.output
@@ -558,7 +560,9 @@ def test_generate_usage_errors_views_and_empty_collection(runner, seeded):
     assert "no collection matches 'nope'" in unknown.output
 
     seeded.command("create", "orders_view", viewOn="orders", pipeline=[])
-    view_res = invoke(runner, seeded, "generate", "models", "-c", "orders_view")
+    view_res = invoke(
+        runner, seeded, "generate", "models", "-c", "orders_view"
+    )
     assert view_res.exit_code != 0
     assert "views are not supported" in view_res.output
 

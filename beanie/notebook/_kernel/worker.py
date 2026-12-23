@@ -319,7 +319,10 @@ async def _has_missing_view_or_timeseries(
     needed: list[str] = []
     for cls in models:
         settings = getattr(cls, "Settings", None)
-        if issubclass(cls, View) or getattr(settings, "timeseries", None) is not None:
+        if (
+            issubclass(cls, View)
+            or getattr(settings, "timeseries", None) is not None
+        ):
             needed.append(_collection_of(cls))
     if not needed:
         return False

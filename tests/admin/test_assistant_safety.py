@@ -605,7 +605,9 @@ async def test_auto_mode_blocks_automatic_change_after_saved_query_read_and_on_s
         call("saved", **overwrite),
         say("Done."),
     )
-    chat_qo, _ = await ask_auto(script_query_overwrite, box, "read and overwrite")
+    chat_qo, _ = await ask_auto(
+        script_query_overwrite, box, "read and overwrite"
+    )
     assert chat_qo.pending is not None
     assert chat_qo.pending.summary["step"] == "overwrite saved query"
 
@@ -628,7 +630,12 @@ async def test_auto_mode_still_allows_automatic_change_after_describe_and_dry_ru
 ) -> None:
     script = Script(
         call("describe", topic="database"),
-        call("query", collection="notes", pipeline=[{"$limit": 5}], plan_only=True),
+        call(
+            "query",
+            collection="notes",
+            pipeline=[{"$limit": 5}],
+            plan_only=True,
+        ),
         call("change", dry_run=True, **SMALL_FIRST),
         call("change", **SMALL_FIRST),
         say("Done."),

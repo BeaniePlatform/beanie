@@ -65,7 +65,9 @@ def make_client_factory(
     return factory
 
 
-async def run_block(code: str, namespace: dict[str, Any], filename: str) -> None:
+async def run_block(
+    code: str, namespace: dict[str, Any], filename: str
+) -> None:
     compiled = compile(
         code, filename, "exec", flags=ast.PyCF_ALLOW_TOP_LEVEL_AWAIT
     )

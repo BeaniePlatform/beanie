@@ -115,9 +115,7 @@ WRITE_REFUSALS = (
     ),
     WriteRefusal(
         "ignore_cache",
-        lambda query, call: (
-            query.spec.ignore_cache or "ignore_cache" in call
-        ),
+        lambda query, call: query.spec.ignore_cache or "ignore_cache" in call,
         IGNORE_CACHE_WHY,
         IGNORE_CACHE_HINT,
     ),

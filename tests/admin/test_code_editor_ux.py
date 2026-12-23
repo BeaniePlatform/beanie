@@ -107,11 +107,11 @@ async def editor_models(
 
 def test_highlight_python_marks_tokens_and_escapes_html() -> None:
     sample = (
-        'from beanie import agg\n'
-        '# fetch <script>alert(1)</script> orders\n'
-        'async def run():\n'
+        "from beanie import agg\n"
+        "# fetch <script>alert(1)</script> orders\n"
+        "async def run():\n"
         '    rows = await Order.find(Order.price > 12.5, Order.status == "paid").limit(5).to_list()\n'
-        '    return True, False, None\n'
+        "    return True, False, None\n"
     )
     rendered = str(highlight_python(sample))
     assert "<script>" not in rendered
@@ -227,9 +227,11 @@ async def test_notebook_and_query_code_editors_in_real_chromium(
             page = await browser.new_page()
             page.on(
                 "console",
-                lambda msg: console_errors.append(msg.text)
-                if msg.type == "error"
-                else None,
+                lambda msg: (
+                    console_errors.append(msg.text)
+                    if msg.type == "error"
+                    else None
+                ),
             )
             page.on("pageerror", lambda err: page_errors.append(str(err)))
 
@@ -247,7 +249,9 @@ async def test_notebook_and_query_code_editors_in_real_chromium(
             await editor.fill("")
             await editor.type("Ord")
             await menu.wait_for(state="visible")
-            assert await menu.locator(".ac-option", has_text="Order").count() >= 1
+            assert (
+                await menu.locator(".ac-option", has_text="Order").count() >= 1
+            )
 
             # Press Enter to accept Order completion
             await editor.press("Enter")
@@ -337,7 +341,9 @@ async def test_notebook_and_query_code_editors_in_real_chromium(
 # ----------------------------------------- #1396: IDE-grade completions & UX
 
 
-def _extract_completions_by_context(page_html: str) -> dict[str, dict[str, Any]]:
+def _extract_completions_by_context(
+    page_html: str,
+) -> dict[str, dict[str, Any]]:
     """Extract `{context: parsed_data_completions}` from rendered HTML."""
     found: dict[str, dict[str, Any]] = {}
     pattern = re.compile(
@@ -641,9 +647,11 @@ async def test_ide_completions_and_pair_ergonomics_in_real_chromium(
             page = await browser.new_page()
             page.on(
                 "console",
-                lambda msg: console_errors.append(msg.text)
-                if msg.type == "error"
-                else None,
+                lambda msg: (
+                    console_errors.append(msg.text)
+                    if msg.type == "error"
+                    else None
+                ),
             )
             page.on("pageerror", lambda err: page_errors.append(str(err)))
 
@@ -788,9 +796,7 @@ async def test_ide_completions_and_pair_ergonomics_in_real_chromium(
                 "histogram",
                 "heatmap",
             ):
-                fn_opt = nb_menu.locator(
-                    f'.ac-option[data-value="{fn_name}"]'
-                )
+                fn_opt = nb_menu.locator(f'.ac-option[data-value="{fn_name}"]')
                 assert await fn_opt.count() == 1, fn_name
                 detail_text = await fn_opt.locator(".ac-detail").inner_text()
                 assert "(" in detail_text, f"{fn_name}: {detail_text}"

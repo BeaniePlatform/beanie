@@ -117,11 +117,13 @@ async def test_text_search_ranks_by_meaning(embedder: Any) -> None:
         )
 
         results = await eventually(
-            lambda: product_class.find_all(ignore_cache=True)
-            .vector_search(
-                "running footwear", path=product_class.embedding, limit=2
-            )
-            .to_list(),
+            lambda: (
+                product_class.find_all(ignore_cache=True)
+                .vector_search(
+                    "running footwear", path=product_class.embedding, limit=2
+                )
+                .to_list()
+            ),
             lambda rows: len(rows) == 2,
             "the vector index did not see the documents",
         )

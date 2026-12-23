@@ -44,7 +44,8 @@ async def client(
         models=[Ledger, Memo],
         config_options={"assistant": True},
         person=Principal(
-            name="ann", user_id="ann",
+            name="ann",
+            user_id="ann",
             roles=(
                 AccessRole(
                     name="memo-only",

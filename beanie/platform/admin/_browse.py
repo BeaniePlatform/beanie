@@ -381,7 +381,9 @@ def condition_filter(
     if condition.op == "lte":
         return {name: {"$lte": value}}
     if condition.op == "starts_with":
-        return {name: {"$regex": "^" + re.escape(condition.value), "$options": "i"}}
+        return {
+            name: {"$regex": "^" + re.escape(condition.value), "$options": "i"}
+        }
     return {name: {"$regex": re.escape(condition.value), "$options": "i"}}
 
 
@@ -542,10 +544,10 @@ _PY_KEYWORDS = frozenset(
 )
 
 _PY_TOKEN = re.compile(
-    r'(?P<comment>#[^\n]*)'
+    r"(?P<comment>#[^\n]*)"
     r'|(?P<string>(?:[rRbBuUfF]{0,2})(?:"""[\s\S]*?"""|\'\'\'[\s\S]*?\'\'\'|"(?:\\.|[^"\\\n])*"|\'(?:\\.|[^\'\\\n])*\'))'
-    r'|(?P<number>\b(?:0[xX][0-9a-fA-F_]+|0[bB][01_]+|0[oO][0-7_]+|\d[\d_]*(?:\.\d[\d_]*)?(?:[eE][+-]?\d[\d_]*)?)\b)'
-    r'|(?P<ident>\b[A-Za-z_][A-Za-z0-9_]*\b)'
+    r"|(?P<number>\b(?:0[xX][0-9a-fA-F_]+|0[bB][01_]+|0[oO][0-7_]+|\d[\d_]*(?:\.\d[\d_]*)?(?:[eE][+-]?\d[\d_]*)?)\b)"
+    r"|(?P<ident>\b[A-Za-z_][A-Za-z0-9_]*\b)"
 )
 
 
@@ -569,10 +571,9 @@ def highlight_python(text: str) -> Markup:
             )
         elif match.group("number") is not None:
             raw_num = match.group("number")
-            is_dec = (
-                not raw_num.startswith(("0x", "0X", "0b", "0B", "0o", "0O"))
-                and ("." in raw_num or "e" in raw_num or "E" in raw_num)
-            )
+            is_dec = not raw_num.startswith(
+                ("0x", "0X", "0b", "0B", "0o", "0O")
+            ) and ("." in raw_num or "e" in raw_num or "E" in raw_num)
             cls = "syn-dec" if is_dec else "syn-int"
             out.append(f'<span class="{cls}">{escape(raw_num)}</span>')
         else:

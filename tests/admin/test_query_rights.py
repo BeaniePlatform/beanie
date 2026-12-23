@@ -49,7 +49,8 @@ async def client(
     return await make_embedded_client(
         models=[ClosedEntry, OpenEntry],
         person=Principal(
-            name="ann", user_id="ann",
+            name="ann",
+            user_id="ann",
             roles=(
                 AccessRole(
                     name="without-closed",
@@ -136,7 +137,8 @@ async def test_a_query_on_an_open_collection_still_runs(
 
 def _two_role_person(extra_rights: frozenset[Right]) -> Principal:
     return Principal(
-        name="ann", user_id="ann",
+        name="ann",
+        user_id="ann",
         roles=(
             AccessRole(
                 name="open_reader",
@@ -167,9 +169,9 @@ def _assert_admin_closed_refusal(
     if extra_rights:
         assert "view" in lowered or "no collection" in lowered, context
     else:
-        assert (
-            "no collection" in lowered or "not available" in lowered
-        ), context
+        assert "no collection" in lowered or "not available" in lowered, (
+            context
+        )
 
 
 @pytest.mark.parametrize(

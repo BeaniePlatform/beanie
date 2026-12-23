@@ -143,9 +143,7 @@ def _validation_message(error: RequestValidationError) -> str:
     """Safe summary naming invalid parameters without echoing untrusted values."""
     names = list(
         dict.fromkeys(
-            str(loc[-1])
-            for item in error.errors()
-            if (loc := item.get("loc"))
+            str(loc[-1]) for item in error.errors() if (loc := item.get("loc"))
         )
     )
     if names:

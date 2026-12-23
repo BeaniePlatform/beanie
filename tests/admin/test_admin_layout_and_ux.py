@@ -123,14 +123,14 @@ def test_notebook_sidebar_wraps_helper_descriptions_and_groups_actions() -> (
 ):
     ready_decls = css_rule_declarations(CSS, ".nb-ready")
     assert ("white-space", "pre") not in ready_decls
-    assert (
-        ("white-space", "pre-wrap") in ready_decls
-        or ("white-space", "normal") in ready_decls
-    )
-    assert (
-        ("overflow-wrap", "break-word") in ready_decls
-        or ("word-break", "break-word") in ready_decls
-    )
+    assert ("white-space", "pre-wrap") in ready_decls or (
+        "white-space",
+        "normal",
+    ) in ready_decls
+    assert ("overflow-wrap", "break-word") in ready_decls or (
+        "word-break",
+        "break-word",
+    ) in ready_decls
     actions_decls = css_rule_declarations(CSS, ".nb-actions")
     assert ("display", "flex") in actions_decls
     assert ("flex-wrap", "nowrap") in actions_decls
@@ -239,7 +239,9 @@ async def test_collection_header_holds_actions_and_merges_toolbar(
     admin_client: AdminClient,
 ) -> None:
     html = (await admin_client.get("/c/ux_articles")).text
-    title_row = html.split('class="title-row"')[1].split('<nav class="tabs"')[0]
+    title_row = html.split('class="title-row"')[1].split('<nav class="tabs"')[
+        0
+    ]
     assert "Export" in title_row
     assert "New document" in title_row
 
@@ -269,7 +271,9 @@ async def test_navigation_removes_duplicate_assistant_and_database_query(
 def test_syntax_highlighting_tones_down_keys_and_distinguishes_numbers() -> (
     None
 ):
-    light_block = CSS[CSS.index(":root {") : CSS.index("}", CSS.index(":root {"))]
+    light_block = CSS[
+        CSS.index(":root {") : CSS.index("}", CSS.index(":root {"))
+    ]
     dark_start = CSS.index(':root[data-theme="dark"]')
     dark_block = CSS[dark_start : CSS.index("}", dark_start)]
     light = dict(
@@ -376,4 +380,6 @@ async def test_hidden_collection_note_lives_in_collections_info_popover_not_side
     assert 'class="nav-info-btn"' in sidebar
     assert 'class="nav-info-pop"' in sidebar
     assert "_beanie_admin" in sidebar
-    assert sidebar.index('class="nav-info"') < sidebar.index('data-group="Tools"')
+    assert sidebar.index('class="nav-info"') < sidebar.index(
+        'data-group="Tools"'
+    )

@@ -301,7 +301,9 @@ async def test_linked_cascade_save_and_delete_in_aborted_transaction_preserve_st
         reloaded_after_save = await Report.get(report.id)
         assert reloaded_after_save is not None
         assert reloaded_after_save.attachment.id == original_id
-        assert await reloaded_after_save.attachment.read() == b"linked original"
+        assert (
+            await reloaded_after_save.attachment.read() == b"linked original"
+        )
 
         folder_loaded = await Folder.get(folder.id, fetch_links=True)
         assert folder_loaded is not None

@@ -263,8 +263,9 @@ def _save_button(document: _Node) -> _Node:
     save_box = document.find_by_id("role-save")
     assert save_box is not None
     buttons = save_box.find_all(
-        lambda node: node.tag == "button"
-        and node.attrs.get("type") == "submit"
+        lambda node: (
+            node.tag == "button" and node.attrs.get("type") == "submit"
+        )
     )
     assert len(buttons) == 1
     return buttons[0]
@@ -678,9 +679,11 @@ def _assert_delete_form_for(
 ) -> None:
     dom = _parse_html(html_text)
     forms = dom.find_all(
-        lambda node: node.tag == "form"
-        and (node.attrs.get("method") or "").lower() == "post"
-        and node.attrs.get("action") == expected_action
+        lambda node: (
+            node.tag == "form"
+            and (node.attrs.get("method") or "").lower() == "post"
+            and node.attrs.get("action") == expected_action
+        )
     )
     matching_forms = [
         form
@@ -787,8 +790,9 @@ async def test_saved_query_limit_error_is_door_neutral_and_panel_offers_delete(
     saved_rows = query_dom.find_all(lambda node: "saved" in node.classes())
     assert saved_rows, "Saved query rows must reuse the .saved CSS class"
     assert query_dom.find_all(
-        lambda node: node.tag == "input"
-        and node.attrs.get("name") == "description"
+        lambda node: (
+            node.tag == "input" and node.attrs.get("name") == "description"
+        )
     ), "Save-as form must include a description input"
     assert "note 0" in query_page.text
 
@@ -841,9 +845,11 @@ async def test_query_page_ctrl_enter_shortcut_clicks_external_form_run_button(
         lambda node: node.tag == "textarea" and node.attrs.get("name") == "q"
     )
     run_buttons = dom.find_all(
-        lambda node: node.tag == "button"
-        and node.attrs.get("form") == "query-form"
-        and node.attrs.get("value") == "run"
+        lambda node: (
+            node.tag == "button"
+            and node.attrs.get("form") == "query-form"
+            and node.attrs.get("value") == "run"
+        )
     )
     assert len(run_buttons) == 1
 
