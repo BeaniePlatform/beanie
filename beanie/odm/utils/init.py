@@ -119,6 +119,14 @@ class Initializer:
 
         self.fill_docs_registry()
 
+        for model in self.document_models:
+            if issubclass(model, BaseModel):
+                model.model_rebuild(
+                    force=True,
+                    raise_errors=False,
+                    _types_namespace=DocsRegistry._registry,
+                )
+
         self.document_models.sort(
             key=lambda val: sort_order[val.get_model_type()]
         )
@@ -225,7 +233,7 @@ class Initializer:
                 if cls is Link:
                     return LinkInfo(
                         field_name=field_name,
-                        lookup_field_name=field_name,
+                        lookup_field_name=field.alias or field_name,
                         document_class=DocsRegistry.evaluate_fr(args[0]),  # type: ignore
                         link_type=LinkTypes.DIRECT,
                     )
@@ -248,7 +256,7 @@ class Initializer:
                 if cls is Link:
                     return LinkInfo(
                         field_name=field_name,
-                        lookup_field_name=field_name,
+                        lookup_field_name=field.alias or field_name,
                         document_class=DocsRegistry.evaluate_fr(
                             get_args(args[0])[0]
                         ),  # type: ignore
@@ -283,7 +291,7 @@ class Initializer:
                     if cls is Link:
                         return LinkInfo(
                             field_name=field_name,
-                            lookup_field_name=field_name,
+                            lookup_field_name=field.alias or field_name,
                             document_class=DocsRegistry.evaluate_fr(
                                 optional_args[0]
                             ),  # type: ignore
@@ -309,7 +317,7 @@ class Initializer:
                     if cls is Link:
                         return LinkInfo(
                             field_name=field_name,
-                            lookup_field_name=field_name,
+                            lookup_field_name=field.alias or field_name,
                             document_class=DocsRegistry.evaluate_fr(
                                 get_args(optional_args[0])[0]
                             ),  # type: ignore
@@ -441,6 +449,11 @@ class Initializer:
                 name, cls
             )
             document_settings.union_doc_alias = name
+            own_settings = cls.__dict__.get("Settings")
+            if own_settings is None or "class_id" not in own_settings.__dict__:
+                document_settings.class_id = (
+                    document_settings.union_doc.get_settings().class_id
+                )
 
         # set a name
 
@@ -587,6 +600,13 @@ class Initializer:
                 )
                 cls._class_id = output.class_name
                 cls.set_collection_name(output.collection_name)
+                if (
+                    own_settings is None
+                    or "class_id" not in own_settings.__dict__
+                ):
+                    cls.get_settings().class_id = (
+                        parent.get_settings().class_id
+                    )
                 parent.add_child(cls._class_id, cls)
                 cls._parent = parent  # type: ignore
                 cls._inheritance_inited = True

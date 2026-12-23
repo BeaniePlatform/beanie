@@ -58,7 +58,6 @@ BSON_SCALAR_TYPES = (
     float,
     datetime.datetime,
     bson.Binary,
-    bson.DBRef,
     bson.Decimal128,
     bson.MaxKey,
     bson.MinKey,
@@ -93,6 +92,15 @@ class Encoder:
             obj_dict[settings.class_id] = obj._class_id
 
         link_fields = obj.get_link_fields() or {}
+        if link_fields:
+            model_fields = get_model_fields(obj)
+            link_fields_by_key = dict(link_fields)
+            for field_name, link_info in link_fields.items():
+                field_info = model_fields.get(field_name)
+                if field_info is not None and field_info.alias:
+                    link_fields_by_key[field_info.alias] = link_info
+        else:
+            link_fields_by_key = link_fields
         sub_encoder = Encoder(
             # don't propagate self.exclude to subdocuments
             custom_encoders=settings.bson_encoders,
@@ -100,8 +108,8 @@ class Encoder:
             keep_nulls=self.keep_nulls,
         )
         for key, value in self._iter_model_items(obj):
-            if key in link_fields:
-                link_type = link_fields[key].link_type
+            if key in link_fields_by_key:
+                link_type = link_fields_by_key[key].link_type
                 if link_type in (LinkTypes.DIRECT, LinkTypes.OPTIONAL_DIRECT):
                     if value is not None:
                         value = value.to_ref()
@@ -121,6 +129,16 @@ class Encoder:
 
         if isinstance(obj, BSON_SCALAR_TYPES):
             return obj
+
+        if isinstance(obj, bson.DBRef):
+            return bson.DBRef(
+                obj.collection,
+                self.encode(obj.id),
+                obj.database,
+                **obj._DBRef__kwargs,
+            )
+        if isinstance(obj, Link):
+            return self.encode(obj.ref)
 
         encoder = _get_encoder(obj, DEFAULT_CUSTOM_ENCODERS)
         if encoder is not None:

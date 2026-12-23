@@ -215,6 +215,8 @@ class ExpressionField(str):
         if annotation is None:
             return FieldResolution()
 
+        annotation = DocsRegistry.evaluate_fr(annotation)
+
         # Direct BaseModel subclass (embedded document)
         if isinstance(annotation, type) and issubclass(annotation, BaseModel):
             return FieldResolution(model_class=annotation)
@@ -270,6 +272,15 @@ class ExpressionField(str):
                 is_link=self._field_resolution.is_link
             ),
         )
+
+    def __getattribute__(self, item: str):
+        if not item.startswith("_"):
+            resolution = object.__getattribute__(self, "_field_resolution")
+            if resolution.model_class is not None:
+                fields = get_model_fields(resolution.model_class)
+                if item in fields:
+                    return object.__getattribute__(self, "__getattr__")(item)
+        return super().__getattribute__(item)
 
     def __getattr__(self, item):
         """Get sub field, resolving aliases from nested Pydantic models.

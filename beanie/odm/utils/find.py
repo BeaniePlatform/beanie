@@ -67,7 +67,7 @@ def construct_query(
                 },
                 {
                     "$addFields": {
-                        link_info.field_name: {
+                        link_info.lookup_field_name: {
                             "$cond": {
                                 "if": {
                                     "$ifNull": [
@@ -76,7 +76,7 @@ def construct_query(
                                     ]
                                 },
                                 "then": f"$_link_{link_info.field_name}",
-                                "else": f"${link_info.field_name}",
+                                "else": f"${link_info.lookup_field_name}",
                             }
                         }
                     }
@@ -123,7 +123,7 @@ def construct_query(
                 },
                 {
                     "$addFields": {
-                        link_info.field_name: {
+                        link_info.lookup_field_name: {
                             "$cond": {
                                 "if": {
                                     "$ifNull": [
@@ -132,7 +132,7 @@ def construct_query(
                                     ]
                                 },
                                 "then": f"$_link_{link_info.field_name}",
-                                "else": f"${link_info.field_name}",
+                                "else": f"${link_info.lookup_field_name}",
                             }
                         }
                     }
@@ -271,7 +271,7 @@ def construct_query(
                         "from": link_info.document_class.get_pymongo_collection().name,  # type: ignore
                         "localField": f"{link_info.lookup_field_name}.$id",
                         "foreignField": "_id",
-                        "as": link_info.field_name,
+                        "as": link_info.lookup_field_name,
                     }
                 }
             )
@@ -292,7 +292,7 @@ def construct_query(
                 "$lookup": {
                     "from": link_info.document_class.get_pymongo_collection().name,  # type: ignore
                     "let": {"link_id": f"${link_info.lookup_field_name}.$id"},
-                    "as": link_info.field_name,
+                    "as": link_info.lookup_field_name,
                     "pipeline": [
                         {"$match": {"$expr": {"$in": ["$_id", "$$link_id"]}}},
                     ],
