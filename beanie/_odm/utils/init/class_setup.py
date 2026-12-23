@@ -17,6 +17,7 @@ from beanie._odm import binding, process_state
 from beanie._odm.actions import ActionDirections, ActionRegistry, EventTypes
 from beanie._odm.cache import cache_state_of, restore_cache
 from beanie._odm.fields import IndexModelField
+from beanie._odm.registry import DocsRegistry
 from beanie._odm.settings.document import DocumentSettings
 from beanie._odm.settings.renamed import old_name_of, warn_old_names
 from beanie._odm.settings.timeseries import TimeSeriesConfig
@@ -746,7 +747,7 @@ class Snapshot:
         fields.update(self.fields)
         # a class with a forward reference that nothing defines stays as it
         # was: the error of the init is the one to show
-        cls.model_rebuild(force=True, raise_errors=False)
+        DocsRegistry.rebuild_model(cls)
 
     def restore(self) -> None:
         cls = self.cls

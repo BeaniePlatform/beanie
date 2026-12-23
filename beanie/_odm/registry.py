@@ -40,6 +40,18 @@ class DocsRegistry:
         )
 
     @classmethod
+    def rebuild_model(
+        cls, model: type[BaseModel], *, force: bool = True
+    ) -> None:
+        """Rebuild `model` using registered documents as fallback types so
+        cross-module string forward references in Link/BackLink resolve."""
+        model.model_rebuild(
+            force=force,
+            raise_errors=False,
+            _types_namespace=cls._registry,
+        )
+
+    @classmethod
     def evaluate_fr(
         cls,
         forward_ref: "ForwardRef | type",

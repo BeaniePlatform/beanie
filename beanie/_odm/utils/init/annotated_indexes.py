@@ -17,6 +17,7 @@ from beanie._odm.fields.vector import (
     VectorFilter,
     VectorIndex,
 )
+from beanie._odm.registry import DocsRegistry
 from beanie._odm.stored_keys import DELETED_FIELD, StoredKey, hidden_field_info
 from beanie._odm.utils.typing import get_model_fields, unwrap_optional
 from beanie.exceptions import ModelError
@@ -90,7 +91,7 @@ def inject_embedded_fields(document_class: type["Document"]) -> None:
     if added:
         # a link that names a class not resolved yet stays unresolved: the
         # init reports it with its own text (the check "not listed")
-        document_class.model_rebuild(force=True, raise_errors=False)
+        DocsRegistry.rebuild_model(document_class)
 
 
 def _annotated_indexes(
@@ -141,7 +142,7 @@ def inject_soft_delete_field(document_class: type["Document"]) -> None:
         return
     fields[DELETED_FIELD] = hidden_field_info(DELETED_FIELD)
     # a link that names a class not resolved yet stays unresolved (see above)
-    document_class.model_rebuild(force=True, raise_errors=False)
+    DocsRegistry.rebuild_model(document_class)
 
 
 def set_effective_search_indexes(document_class: type["Document"]) -> None:

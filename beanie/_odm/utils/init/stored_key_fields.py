@@ -10,6 +10,7 @@ from copy import copy
 from typing import TYPE_CHECKING
 
 from beanie._odm import binding
+from beanie._odm.registry import DocsRegistry
 from beanie._odm.stored_keys import STORED_KEYS, StoredKey
 from beanie._odm.utils.typing import get_model_fields
 from beanie.exceptions import InitError
@@ -58,7 +59,7 @@ def alias_stored_keys(document_class: "type[Document]") -> None:
     if changed:
         # a link that names a class not resolved yet stays unresolved: the
         # init reports it with its own text (the check "not listed")
-        document_class.model_rebuild(force=True, raise_errors=False)
+        DocsRegistry.rebuild_model(document_class)
 
 
 def check_family_keys(

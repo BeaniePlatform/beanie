@@ -232,6 +232,10 @@ class Initializer:
                 model.__name__, cast("type[BaseModel]", model)
             )
 
+        for model in models:
+            if not getattr(model, "__pydantic_complete__", True):
+                DocsRegistry.rebuild_model(cast("type[BaseModel]", model))
+
         check_link_targets(models)
         self.initialised = []
         self._hooked: set[type] = set()
