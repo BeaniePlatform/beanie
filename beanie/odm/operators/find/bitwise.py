@@ -1,58 +1,21 @@
-from beanie.odm.fields import ExpressionField
-from beanie.odm.operators.find import BaseFindOperator
+"""The path of Beanie 2 `beanie.odm.operators.find.bitwise`.
 
+It still works and warns. Use the new import named in the warning.
+"""
 
-class BaseFindBitwiseOperator(BaseFindOperator):
-    operator = ""
+from beanie._deprecation import warn_old_module
+from beanie.operators import (
+    BitsAllClear,
+    BitsAllSet,
+    BitsAnyClear,
+    BitsAnySet,
+)
 
-    def __init__(self, field: str | ExpressionField, bitmask):
-        self.field = field
-        self.bitmask = bitmask
+warn_old_module("beanie.odm.operators.find.bitwise")
 
-    @property
-    def query(self):
-        return {self.field: {self.operator: self.bitmask}}
-
-
-class BitsAllClear(BaseFindBitwiseOperator):
-    """
-    `$bitsAllClear` query operator
-
-    MongoDB doc:
-    <https://docs.mongodb.com/manual/reference/operator/query/bitsAllClear/>
-    """
-
-    operator = "$bitsAllClear"
-
-
-class BitsAllSet(BaseFindBitwiseOperator):
-    """
-    `$bitsAllSet` query operator
-
-    MongoDB doc:
-    https://docs.mongodb.com/manual/reference/operator/query/bitsAllSet/
-    """
-
-    operator = "$bitsAllSet"
-
-
-class BitsAnyClear(BaseFindBitwiseOperator):
-    """
-    `$bitsAnyClear` query operator
-
-    MongoDB doc:
-    https://docs.mongodb.com/manual/reference/operator/query/bitsAnyClear/
-    """
-
-    operator = "$bitsAnyClear"
-
-
-class BitsAnySet(BaseFindBitwiseOperator):
-    """
-    `$bitsAnySet` query operator
-
-    MongoDB doc:
-    https://docs.mongodb.com/manual/reference/operator/query/bitsAnySet/
-    """
-
-    operator = "$bitsAnySet"
+__all__ = [
+    "BitsAllClear",
+    "BitsAllSet",
+    "BitsAnyClear",
+    "BitsAnySet",
+]

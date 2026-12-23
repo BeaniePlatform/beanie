@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% set tab = "alltokens" %}
+{% block secondary %}{% include "_account_nav.html" %}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1 class="page-title">Tokens</h1>
+  <span class="muted">The tokens of all people on this server. You see their rights and when they were used, never the secret. A revoked token stops working within seconds.</span>
+</div>
+
+{% include "_notices.html" %}
+
+<div class="schema-card token-list">
+  <div class="schema-head token-grid token-grid-all"><span>person</span><span>client</span><span>rights</span><span>expires</span><span>last used</span><span></span></div>
+  {% for token in tokens %}
+  <div class="schema-row token-row token-grid token-grid-all">
+    <span class="token-name">{{ token.user }}</span>
+    <span class="token-name">{{ token.name }}</span>
+    <span class="token-rights">{% for label in token.rights %}<span class="pill pill-neutral">{{ label }}</span>{% endfor %}</span>
+    <span class="token-when token-{{ token.expires_tone }}">{{ token.expires }}</span>
+    <span class="token-when">{{ token.used }}</span>
+    <form method="post" action="{{ revoke_url }}" class="inline">
+      <input type="hidden" name="user" value="{{ token.user }}">
+      <input type="hidden" name="name" value="{{ token.name }}">
+      <button class="btn btn-revoke" type="submit">Revoke</button>
+    </form>
+  </div>
+  {% else %}
+  <div class="schema-row token-empty"><span class="muted">No tokens yet. People make their own on the page My tokens.</span></div>
+  {% endfor %}
+</div>
+{% endblock %}

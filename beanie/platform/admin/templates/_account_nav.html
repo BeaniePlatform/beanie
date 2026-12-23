@@ -1,0 +1,17 @@
+<div class="nav-title">Account</div>
+<a class="nav-link{% if tab == 'tokens' %} active{% endif %}" href="{{ base }}account/tokens"><span class="nav-name">My tokens</span></a>
+<a class="nav-link{% if tab == 'password' %} active{% endif %}" href="{{ base }}account/password"><span class="nav-name">Password</span></a>
+<div class="nav-divider"></div>
+<div class="nav-title">Administration</div>
+{% if may_manage_users or may_manage_roles %}
+<a class="nav-link{% if tab in ('users', 'roles') %} active{% endif %}" href="{{ base }}admin/{{ 'users' if may_manage_users else 'roles' }}"><span class="nav-name">Users and roles</span></a>
+{% else %}
+<span class="nav-link nav-off"><span class="nav-name">Users and roles</span></span>
+<div class="nav-aside">Needs the right Manage users, or to be an administrator.</div>
+{% endif %}
+{% if may_manage_tokens %}
+<a class="nav-link{% if tab == 'alltokens' %} active{% endif %}" href="{{ base }}admin/tokens"><span class="nav-name">Tokens</span></a>
+{% endif %}
+{% if may_manage_roles %}
+<a class="nav-link{% if tab == 'security' %} active{% endif %}" href="{{ base }}admin/security"><span class="nav-name">Security log</span></a>
+{% endif %}

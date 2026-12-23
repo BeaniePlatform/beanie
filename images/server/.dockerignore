@@ -1,0 +1,5 @@
+*
+!admin.lock
+!mcp.lock
+!wheels/
+!wheels/*.whl

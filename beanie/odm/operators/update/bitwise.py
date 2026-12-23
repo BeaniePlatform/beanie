@@ -1,22 +1,13 @@
-from abc import ABC
+"""The path of Beanie 2 `beanie.odm.operators.update.bitwise`.
 
-from beanie.odm.operators.update import BaseUpdateOperator
+It still works and warns. Use the new import named in the warning.
+"""
 
+from beanie._deprecation import warn_old_module
+from beanie.operators import Bit
 
-class BaseUpdateBitwiseOperator(BaseUpdateOperator, ABC): ...
+warn_old_module("beanie.odm.operators.update.bitwise")
 
-
-class Bit(BaseUpdateBitwiseOperator):
-    """
-    `$bit` update query operator
-
-    MongoDB doc:
-    <https://docs.mongodb.com/manual/reference/operator/update/bit/>
-    """
-
-    def __init__(self, expression: dict):
-        self.expression = expression
-
-    @property
-    def query(self):
-        return {"$bit": self.expression}
+__all__ = [
+    "Bit",
+]

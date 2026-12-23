@@ -1,0 +1,25 @@
+{% for out in cell.outputs %}
+{% if out.type == "stream" %}
+<pre class="nb-pre mono nb-{{ out.name }}">{{ out.text }}</pre>
+{% elif out.type == "text" %}
+<pre class="nb-pre mono">{{ out.text }}</pre>
+{% elif out.type == "table" %}
+<div class="nb-table scroll">
+<table>
+  <thead><tr>{% for c in out.columns %}<th scope="col">{{ c }}</th>{% endfor %}</tr></thead>
+  <tbody>
+  {% for row in out.rows %}
+    <tr>{% for c in row %}<td class="cell-{{ c.kind }}"{% if c.full %} title="{{ c.full }}"{% endif %}>{% if c.kind == "int" %}{{ c.text | num }}{% else %}{{ c.text }}{% endif %}</td>{% endfor %}</tr>
+  {% else %}
+    <tr><td class="muted">No rows.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+<div class="nb-foot">{% if out.source %}{{ out.source }} &middot; {% endif %}{{ out.total | string | num }} item{{ "" if out.total == 1 else "s" }}{% if out.truncated %} &middot; showing the first {{ out.rows | length }}{% endif %}</div>
+{% elif out.type == "chart" %}
+{{ chart_html(out, cell.id, loop.index0) }}
+{% elif out.type == "image" and out.mime == "image/png" %}
+<img class="nb-img" src="data:image/png;base64,{{ out.data }}" alt="picture output">
+{% endif %}
+{% endfor %}

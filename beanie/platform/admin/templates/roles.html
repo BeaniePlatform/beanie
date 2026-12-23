@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% set tab = "roles" %}
+{% block secondary %}{% include "_account_nav.html" %}{% endblock %}
+{% block content %}
+<div class="page-head page-head-row">
+  <h1 class="page-title">Roles</h1>
+  <div class="grow"></div>
+  <a class="btn btn-primary" href="{{ urls.new }}">New role</a>
+</div>
+{% include "_account_tabs.html" %}
+
+<div class="panel scroll">
+  <table class="table">
+    <thead><tr><th scope="col">Name</th><th scope="col">Preset</th><th scope="col">Rights</th><th scope="col">Admin</th><th scope="col">{{ direct.label }}</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr></thead>
+    <tbody>
+    {% for role in roles %}{% set info = lines[role.name] %}
+    <tr>
+      <td>{{ role.name }}{% if info.builtin %} <span class="muted">(built in)</span>{% endif %}</td>
+      <td>{{ info.presets | join(", ") if info.presets else "custom" }}</td>
+      <td>{{ info.words }}</td>
+      <td>{{ "yes" if info.admin else "no" }}</td>
+      <td>{% if info.notebook %}<span class="tag tag-danger">{{ direct.tag }}</span>{% else %}no{% endif %}</td>
+      <td>
+        {% if not info.builtin %}
+        <a class="btn btn-secondary" href="{{ urls.new }}?role={{ role.name | urlencode }}">Change</a>
+        <form method="post" action="{{ urls.delete }}" class="inline">
+          <input type="hidden" name="name" value="{{ role.name }}">
+          <button class="btn btn-secondary" type="submit">Delete</button>
+        </form>
+        {% endif %}
+      </td>
+    </tr>
+    {% if info.notebook %}
+    <tr class="direct-notebook-note">
+      <td colspan="6">
+        <p class="danger-text">{{ direct.summary }}</p>
+        {% set second = direct.second_for(role) %}
+        {% if second %}<p class="danger-text">{{ second }}</p>{% endif %}
+      </td>
+    </tr>
+    {% endif %}
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

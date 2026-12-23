@@ -21,12 +21,12 @@ class ChangelogGenerator:
         repository: str,
         current_version: str,
         new_version: str,
-    ):
+    ) -> None:
         self.username = username
         self.repository = repository
-        self.base_url = f"https://api.github.com/repos/{username}/{repository}"
         self.current_version = current_version
         self.new_version = new_version
+        self.base_url = f"https://api.github.com/repos/{username}/{repository}"
         self.commits = self.get_commits_after_tag(current_version)
         self.prs = self.get_prs_for_commits(self.commits)
 
@@ -52,16 +52,15 @@ class ChangelogGenerator:
         )
 
     def get_prs_for_commits(self, commit_shas: list[str]) -> list[PullRequest]:
-        prs: list[PullRequest] = []
-        unique_prs: set[int] = set()
+        prs_by_number: dict[int, PullRequest] = {}
         for commit_sha in commit_shas:
             pr = self.get_pr_for_commit(commit_sha)
-            pr_id = pr.number
-            if pr_id not in unique_prs:
-                unique_prs.add(pr_id)
-                prs.append(pr)
-        prs.sort(key=lambda pr: pr.number, reverse=True)
-        return prs
+            prs_by_number[pr.number] = pr
+        return sorted(
+            prs_by_number.values(),
+            key=lambda pr: pr.number,
+            reverse=True,
+        )
 
     def generate_changelog(self) -> str:
         markdown = f"\n## [{self.new_version}] - {datetime.now().strftime('%Y-%m-%d')}\n"
@@ -76,12 +75,5 @@ class ChangelogGenerator:
 
 
 if __name__ == "__main__":
-    generator = ChangelogGenerator(
-        username="BeanieODM",
-        repository="beanie",
-        current_version="2.0.0",
-        new_version="2.0.1",
-    )
-
-    changelog = generator.generate_changelog()
-    print(changelog)
+    generator = ChangelogGenerator("BeaniePlatform", "beanie", "2.0.0", "2.0.1")
+    print(generator.generate_changelog())

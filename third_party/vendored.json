@@ -1,0 +1,343 @@
+{
+  "about": "Files of the beanie wheel that come from other projects. Every file of the package that is not code and not a template is listed. The sha256 of a text file is taken with LF line ends. A test (tests/ci/test_vendored_files.py) fails for a file without a record.",
+  "checked": "2026-12-02",
+  "files": [
+    {
+      "path": "beanie/platform/admin/static/htmx.min.js",
+      "kind": "vendored",
+      "name": "htmx",
+      "version": "2.0.4",
+      "source": "https://unpkg.com/htmx.org@2.0.4/dist/htmx.min.js",
+      "spdx": "0BSD",
+      "license_file": "beanie/platform/admin/static/htmx.LICENSE",
+      "sha256": "e209dda5c8235479f3166defc7750e1dbcd5a5c1808b7792fc2e6733768fb447",
+      "checked": "2026-12-02",
+      "note": "byte-equal to the file of htmx.org@2.0.4 (npm, unpkg, jsdelivr)",
+      "source_tag": "2.0.4 (npm htmx.org)",
+      "source_sha256": "e209dda5c8235479f3166defc7750e1dbcd5a5c1808b7792fc2e6733768fb447",
+      "source_file": "dist/htmx.min.js, equal by sha256 to unpkg and jsdelivr"
+    },
+    {
+      "path": "beanie/platform/admin/static/fonts/inter-latin.woff2",
+      "kind": "vendored",
+      "name": "Inter (Latin subset)",
+      "version": "4.001;git-66647c0bb (name table of the font)",
+      "source": "https://github.com/rsms/inter (the release this woff2 was cut from is not recorded; not the same build as beanie/charts/fonts)",
+      "spdx": "OFL-1.1",
+      "license_file": "beanie/platform/admin/static/fonts/Inter-OFL.txt",
+      "sha256": "3100e775e8616cd2611beecfa23a4263d7037586789b43f035236a2e6fbd4c62",
+      "checked": "2026-12-02",
+      "note": "source of the woff2 not found in the repository; rebuild from an official release is tracked as a low-priority cleanup",
+      "source_tag": "not recorded",
+      "source_sha256": null,
+      "source_sha256_note": "the release this woff2 was cut from is not recorded in the repository; the sha256 of the file itself is the one above"
+    },
+    {
+      "path": "beanie/platform/admin/static/fonts/jetbrains-mono-latin.woff2",
+      "kind": "vendored",
+      "name": "JetBrains Mono (Latin subset)",
+      "version": "2.211 (name table of the font)",
+      "source": "https://github.com/JetBrains/JetBrainsMono (no tag v2.211 exists; the tags v2.210 and v2.221 have the same OFL.txt)",
+      "spdx": "OFL-1.1",
+      "license_file": "beanie/platform/admin/static/fonts/JetBrainsMono-OFL.txt",
+      "sha256": "83c005d49d8a6a50474c73a5a36ac0468076e9c4a29da7bdb14995d80560a5be",
+      "checked": "2026-12-02",
+      "note": "source of the woff2 not found in the repository",
+      "source_tag": "not recorded",
+      "source_sha256": null,
+      "source_sha256_note": "the release this woff2 was cut from is not recorded in the repository; the sha256 of the file itself is the one above"
+    },
+    {
+      "path": "beanie/charts/fonts/Inter-Regular.ttf",
+      "kind": "vendored",
+      "name": "Inter 4.1 Regular (cut with fonttools)",
+      "version": "4.1 (name table: 4.001;git-9221beed3)",
+      "source": "https://github.com/rsms/inter/releases/tag/v4.1",
+      "spdx": "OFL-1.1",
+      "license_file": "beanie/charts/fonts/Inter-OFL.txt",
+      "sha256": "443a5d9d69e01b89b951daf54457f8c12b7c80b987e21d4e72b8a8dca9406967",
+      "checked": "2026-12-02",
+      "note": "built by tools/make_chart_fonts.py; sha256 of the source woff2 in beanie/charts/fonts/NOTICE.txt",
+      "source_tag": "v4.1",
+      "source_sha256": "338239f6b590b8ced3bf857654d32da3fd3663294cd3003651ed57aa3abd7aa1",
+      "source_file": "extras/woff-hinted/Inter-Regular.woff2",
+      "source_archive": "https://github.com/rsms/inter/releases/download/v4.1/Inter-4.1.zip, sha256 9883fdd4a49d4fb66bd8177ba6625ef9a64aa45899767dde3d36aa425756b11e"
+    },
+    {
+      "path": "beanie/charts/fonts/Inter-SemiBold.ttf",
+      "kind": "vendored",
+      "name": "Inter 4.1 SemiBold (cut with fonttools)",
+      "version": "4.1 (name table: 4.001;git-9221beed3)",
+      "source": "https://github.com/rsms/inter/releases/tag/v4.1",
+      "spdx": "OFL-1.1",
+      "license_file": "beanie/charts/fonts/Inter-OFL.txt",
+      "sha256": "aeab1a6f00be336b3295beb3dbf1f20a43664dbf6d0b0df7e78797b27330fdec",
+      "checked": "2026-12-02",
+      "note": "built by tools/make_chart_fonts.py",
+      "source_tag": "v4.1",
+      "source_sha256": "5013f48d77ab627b1db7c2415914284ef09abc3f60a8e0d0d8f3cd1bfebefb5e",
+      "source_file": "extras/woff-hinted/Inter-SemiBold.woff2",
+      "source_archive": "https://github.com/rsms/inter/releases/download/v4.1/Inter-4.1.zip, sha256 9883fdd4a49d4fb66bd8177ba6625ef9a64aa45899767dde3d36aa425756b11e"
+    },
+    {
+      "path": "beanie/charts/fonts/Inter-Bold.ttf",
+      "kind": "vendored",
+      "name": "Inter 4.1 Bold (cut with fonttools)",
+      "version": "4.1 (name table: 4.001;git-9221beed3)",
+      "source": "https://github.com/rsms/inter/releases/tag/v4.1",
+      "spdx": "OFL-1.1",
+      "license_file": "beanie/charts/fonts/Inter-OFL.txt",
+      "sha256": "c5965f7ccda4739b20c692e1ed99238105fb00129fcd765dc1cba181fb1ec818",
+      "checked": "2026-12-02",
+      "note": "built by tools/make_chart_fonts.py",
+      "source_tag": "v4.1",
+      "source_sha256": "98c66e49c299c5675426bf5562b1876c2b6b9bd8dc90a8922a49703ed4848813",
+      "source_file": "extras/woff-hinted/Inter-Bold.woff2",
+      "source_archive": "https://github.com/rsms/inter/releases/download/v4.1/Inter-4.1.zip, sha256 9883fdd4a49d4fb66bd8177ba6625ef9a64aa45899767dde3d36aa425756b11e"
+    },
+    {
+      "path": "beanie/charts/static/beanie-charts-font.js",
+      "kind": "vendored",
+      "name": "Inter 4.1 (woff2 in base64)",
+      "version": "4.1",
+      "source": "https://github.com/rsms/inter/releases/tag/v4.1",
+      "spdx": "OFL-1.1",
+      "license_file": "beanie/charts/fonts/Inter-OFL.txt",
+      "sha256": "e03a85c0761c999392bf1efda62bb73d47b0db281b685000a252ebfa41f53077",
+      "checked": "2026-12-02",
+      "note": "built by tools/make_chart_fonts.py; the header names https://beanie-odm.com/fonts/OFL.txt, not checked",
+      "source_tag": "v4.1",
+      "source_sha256": null,
+      "source_sha256_note": "built from the three woff2 files of Inter 4.1 named in beanie/charts/fonts/NOTICE.txt (checked against the release); the base64 text is made by tools/make_chart_fonts.py"
+    },
+    {
+      "path": "beanie/platform/admin/static/htmx.LICENSE",
+      "kind": "license-text",
+      "of": "htmx",
+      "source": "https://raw.githubusercontent.com/bigskysoftware/htmx/v2.0.4/LICENSE",
+      "source_sha256": "d3d2456f76414f2456104660ebd65aff1c04cd7966b942bdabd63f3cdb316a38",
+      "sha256": "d3d2456f76414f2456104660ebd65aff1c04cd7966b942bdabd63f3cdb316a38",
+      "byte_equal_to_source": true,
+      "checked": "2026-12-02",
+      "note": "Zero-Clause BSD; equal to the text of the tag apart from white space. It has no copyright line."
+    },
+    {
+      "path": "beanie/platform/admin/static/fonts/Inter-OFL.txt",
+      "kind": "license-text",
+      "of": "Inter (panel)",
+      "source": "https://raw.githubusercontent.com/rsms/inter/v4.1/LICENSE.txt",
+      "source_sha256": "262481e844521b326f5ecd053e59b98c8b2da78c8ee1bdbb6e8174305e54935a",
+      "sha256": "262481e844521b326f5ecd053e59b98c8b2da78c8ee1bdbb6e8174305e54935a",
+      "byte_equal_to_source": true,
+      "checked": "2026-12-02",
+      "note": "tag v4.1"
+    },
+    {
+      "path": "beanie/charts/fonts/Inter-OFL.txt",
+      "kind": "license-text",
+      "of": "Inter (charts)",
+      "source": "https://raw.githubusercontent.com/rsms/inter/v4.1/LICENSE.txt",
+      "source_sha256": "262481e844521b326f5ecd053e59b98c8b2da78c8ee1bdbb6e8174305e54935a",
+      "sha256": "262481e844521b326f5ecd053e59b98c8b2da78c8ee1bdbb6e8174305e54935a",
+      "byte_equal_to_source": true,
+      "checked": "2026-12-02",
+      "note": "tag v4.1"
+    },
+    {
+      "tag_of_the_font_version": "none: the font says 2.211",
+      "tags_compared": {
+        "v2.210": "b2fe5e8987594e9ffd1d2ca52a2f5d73eb8335243893c5d6254b5ad69269591d",
+        "v2.221": "b2fe5e8987594e9ffd1d2ca52a2f5d73eb8335243893c5d6254b5ad69269591d",
+        "v2.242": "b2fe5e8987594e9ffd1d2ca52a2f5d73eb8335243893c5d6254b5ad69269591d",
+        "v2.304": "30f0c136e3c88e422d0791acd97238870f9054a9729bc34cf2ff0d4ed8cac4ad"
+      },
+      "path": "beanie/platform/admin/static/fonts/JetBrainsMono-OFL.txt",
+      "kind": "license-text",
+      "of": "JetBrains Mono",
+      "source": "https://raw.githubusercontent.com/JetBrains/JetBrainsMono/v2.210/OFL.txt",
+      "source_sha256": "b2fe5e8987594e9ffd1d2ca52a2f5d73eb8335243893c5d6254b5ad69269591d",
+      "sha256": "b2fe5e8987594e9ffd1d2ca52a2f5d73eb8335243893c5d6254b5ad69269591d",
+      "byte_equal_to_source": true,
+      "checked": "2026-12-02",
+      "note": "tag v2.210 (the font says version 2.211; there is no such tag; v2.210, v2.221 and v2.242 have the same text, v2.304 differs)"
+    },
+    {
+      "path": "beanie/platform/admin/static/icons/LICENSE.txt",
+      "kind": "license-text",
+      "of": "Lucide",
+      "source": "https://raw.githubusercontent.com/lucide-icons/lucide/1.86.0/LICENSE",
+      "source_sha256": "b495047bd93a9b06913511076f504daba17d5bbeb3e0650f3bb53a4220329c57",
+      "sha256": "b495047bd93a9b06913511076f504daba17d5bbeb3e0650f3bb53a4220329c57",
+      "byte_equal_to_source": true,
+      "checked": "2026-12-02",
+      "note": "tag 1.86.0; ISC and an MIT section for the icons that come from Feather"
+    },
+    {
+      "path": "beanie/py.typed",
+      "kind": "own",
+      "checked": "2026-12-02"
+    },
+    {
+      "path": "beanie/_renames.json",
+      "kind": "own",
+      "checked": "2026-12-02"
+    },
+    {
+      "path": "beanie/platform/admin/static/admin.css",
+      "kind": "own",
+      "checked": "2026-12-02"
+    },
+    {
+      "path": "beanie/platform/admin/static/admin.js",
+      "kind": "own",
+      "checked": "2026-12-02"
+    },
+    {
+      "path": "beanie/platform/admin/static/inline.js",
+      "kind": "own",
+      "checked": "2026-12-02"
+    },
+    {
+      "path": "beanie/platform/admin/static/query_ux.js",
+      "kind": "own",
+      "checked": "2026-12-22"
+    },
+    {
+      "path": "beanie/platform/admin/static/theme.js",
+      "kind": "own",
+      "checked": "2026-12-02"
+    },
+    {
+      "path": "beanie/charts/fonts/NOTICE.txt",
+      "kind": "own",
+      "checked": "2026-12-02"
+    },
+    {
+      "path": "beanie/charts/static/beanie-charts.js",
+      "kind": "own",
+      "checked": "2026-12-02"
+    },
+    {
+      "path": "beanie/charts/static/beanie-charts-export.js",
+      "kind": "own",
+      "checked": "2026-12-02"
+    },
+    {
+      "path": "beanie/charts/static/beanie-charts.css",
+      "kind": "own",
+      "checked": "2026-12-02"
+    },
+    {
+      "path": "beanie/platform/admin/static/beanie-favicon.svg",
+      "kind": "own",
+      "checked": "2026-12-18"
+    },
+    {
+      "path": "beanie/platform/admin/static/beanie-icon.svg",
+      "kind": "own",
+      "checked": "2026-12-18"
+    }
+  ],
+  "lucide": {
+    "tag": "1.86.0",
+    "spdx": "ISC AND MIT",
+    "source": "https://github.com/lucide-icons/lucide/tree/1.86.0",
+    "license_file": "beanie/platform/admin/static/icons/LICENSE.txt",
+    "note": "The icons are drawn inline in beanie/platform/admin/templates/_icons.html. 'identical' means the same shapes (path, circle, line with the same attributes) as the svg of the tag; 'differs-from-pinned-version' means paths taken from an earlier Lucide version (derived from Lucide, modified or older; not 'ours'). Names in the tag: triangle-alert is triangle-exclamation-point, circle-alert is circle-exclamation-point, trash-2 is trash.",
+    "icons": [
+      {
+        "template_name": "chevron-down",
+        "lucide_name": "chevron-down",
+        "source": "https://raw.githubusercontent.com/lucide-icons/lucide/1.86.0/icons/chevron-down.svg",
+        "source_sha256": "66ea878e72ed3488bb3b464c39dfdccee8d1f78e560dccea40e5e12da0e87e87",
+        "relation": "identical"
+      },
+      {
+        "template_name": "chevron-right",
+        "lucide_name": "chevron-right",
+        "source": "https://raw.githubusercontent.com/lucide-icons/lucide/1.86.0/icons/chevron-right.svg",
+        "source_sha256": "2758143d7b2434e4aa7307dfd34405c87909ff4052f21b5f3f40d45224b4f19b",
+        "relation": "identical"
+      },
+      {
+        "template_name": "search",
+        "lucide_name": "search",
+        "source": "https://raw.githubusercontent.com/lucide-icons/lucide/1.86.0/icons/search.svg",
+        "source_sha256": "283d371c2e433817bb9c0c8310caa6c77fa4177c0f4f1168d9c83b97af7389dc",
+        "relation": "differs-from-pinned-version",
+        "note": "version unknown or locally modified"
+      },
+      {
+        "template_name": "triangle-alert",
+        "lucide_name": "triangle-exclamation-point",
+        "source": "https://raw.githubusercontent.com/lucide-icons/lucide/1.86.0/icons/triangle-exclamation-point.svg",
+        "source_sha256": "4866f38b8560d410f21e3226413e0b77997b6dfbb6931fadfe0a0d5aef9ffeb4",
+        "relation": "identical"
+      },
+      {
+        "template_name": "pencil",
+        "lucide_name": "pencil",
+        "source": "https://raw.githubusercontent.com/lucide-icons/lucide/1.86.0/icons/pencil.svg",
+        "source_sha256": "7e1ca7a6f5c1eb949671df762f2baadd32f5bd841d43153c3a15279af7d78d0c",
+        "relation": "identical"
+      },
+      {
+        "template_name": "check",
+        "lucide_name": "check",
+        "source": "https://raw.githubusercontent.com/lucide-icons/lucide/1.86.0/icons/check.svg",
+        "source_sha256": "7f33acc9a77a61659531044525fc008edebe215bf4dcf1c789c8674ad3277db0",
+        "relation": "identical"
+      },
+      {
+        "template_name": "undo",
+        "lucide_name": "undo",
+        "source": "https://raw.githubusercontent.com/lucide-icons/lucide/1.86.0/icons/undo.svg",
+        "source_sha256": "1c341ed27e5f5a94e15080e696af57027fc85bca7972411c850d2da44a290b77",
+        "relation": "differs-from-pinned-version",
+        "note": "version unknown or locally modified"
+      },
+      {
+        "template_name": "x",
+        "lucide_name": "x",
+        "source": "https://raw.githubusercontent.com/lucide-icons/lucide/1.86.0/icons/x.svg",
+        "source_sha256": "4a9cdab38fbb96162e7dace28e33f4ca0e49d8963a6162abc3d4691b7d675117",
+        "relation": "identical"
+      },
+      {
+        "template_name": "plus",
+        "lucide_name": "plus",
+        "source": "https://raw.githubusercontent.com/lucide-icons/lucide/1.86.0/icons/plus.svg",
+        "source_sha256": "7f6af73bf1ff6c4bca3f18351c8d1bdec6749c0c2530c4de5da85d520c21df17",
+        "relation": "identical"
+      },
+      {
+        "template_name": "trash-2",
+        "lucide_name": "trash",
+        "source": "https://raw.githubusercontent.com/lucide-icons/lucide/1.86.0/icons/trash.svg",
+        "source_sha256": "27299f69ad7c6272be64b1b8e2d48cbd6dcf0ef0d4f92827a1affa945c91700e",
+        "relation": "differs-from-pinned-version",
+        "note": "version unknown or locally modified"
+      },
+      {
+        "template_name": "circle-alert",
+        "lucide_name": "circle-exclamation-point",
+        "source": "https://raw.githubusercontent.com/lucide-icons/lucide/1.86.0/icons/circle-exclamation-point.svg",
+        "source_sha256": "ce3e98b7a03b78c0071131df42466e4e1ff5187fccad30e739ec9ce951cf685a",
+        "relation": "identical"
+      },
+      {
+        "template_name": "info",
+        "lucide_name": "info",
+        "source": "https://raw.githubusercontent.com/lucide-icons/lucide/1.86.0/icons/info.svg",
+        "source_sha256": "bc977a64eb96f3e9c1041ffd09a3fceb70e3e65c02b571f76064062ed31f3cb9",
+        "relation": "identical"
+      }
+    ],
+    "not_lucide_or_unknown": [
+      "beanie/platform/admin/templates/base.html",
+      "beanie/platform/admin/templates/_outline.html",
+      "beanie/platform/admin/static/inline.js"
+    ],
+    "not_lucide_or_unknown_note": "Four inline icons (two in base.html, one in _outline.html, one in inline.js) have no known source. They are not counted as Lucide and not as ours until the source is found."
+  }
+}

@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block content %}
+<h1 class="page-title">Collections</h1>
+{% if problem %}
+<div class="notice notice-danger" role="alert">
+  <strong>The database cannot be reached.</strong>
+  <span>{{ problem }}</span>
+  <a class="btn btn-secondary" href="{{ base }}">Try again</a>
+</div>
+{% elif collections %}
+<table class="table">
+  <thead><tr><th scope="col">Collection</th><th scope="col">Documents</th><th scope="col">You may</th></tr></thead>
+  <tbody>
+  {% for c in collections %}
+    <tr>
+      <td class="mono"><a href="{{ base }}c/{{ c.name | urlencode }}">{{ c.label }}</a></td>
+      <td class="mono muted">{{ c.count | string | num if c.count != "" else "–" }}</td>
+      <td class="muted">{{ c.can | map(attribute="value") | sort | join(", ") }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p class="muted">{{ empty_reason or "This database has no collections yet." }}</p>
+{% endif %}
+{% endblock %}

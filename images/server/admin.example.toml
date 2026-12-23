@@ -1,0 +1,20 @@
+# Settings of the admin panel in the image (#744). Copy it, mount it read only
+# at /config/admin.toml, and pass --config /config/admin.toml.
+# The connection string and the secret are never written here: the connection
+# string comes from --connection-string-file, the secret from BEANIE_SECRET.
+
+# The panel in the image listens on every address of its container. It refuses
+# plain HTTP on such an address unless a proxy ends TLS, so say so here and
+# name the proxy. Put your own proxy address in forwarded_allow_ips.
+[server]
+proxy_headers = true
+forwarded_allow_ips = "172.16.0.0/12"
+
+[tls]
+# Limit the host names the panel answers to. Keep 127.0.0.1 in the list: the
+# health check of the image asks the panel on that name from inside.
+# allow_hosts = ["admin.example.com", "127.0.0.1"]
+
+[admin]
+assistant = false
+notebook = "off"

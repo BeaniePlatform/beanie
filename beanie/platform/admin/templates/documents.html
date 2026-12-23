@@ -1,0 +1,237 @@
+{% extends "base.html" %}
+{% block content %}
+{% include "_tabs.html" %}
+{% import "_outline.html" as o with context %}
+{% import "_icons.html" as icons %}
+
+{% if searchable or quick %}
+<div class="filters">
+  {% if searchable %}
+  <form method="get" action="{{ path }}" class="inline">
+    {% for name, value in keep_no_q %}<input type="hidden" name="{{ name }}" value="{{ value }}">{% endfor %}
+    <input class="input" type="search" name="q" value="{{ q }}" placeholder="Search" aria-label="Search">
+    <button class="btn btn-secondary" type="submit">Search</button>
+  </form>
+  {% endif %}
+  {% for group in quick %}
+  <span class="muted">{{ group.field }}</span>
+  {% for v in group["values"] %}<a class="chip" href="{{ v.href }}">{{ v.text }}</a>{% endfor %}
+  {% endfor %}
+</div>
+{% endif %}
+
+<div class="doc-toolbar">
+  {% for chip in chips %}<span class="chip"><span>{{ chip.field }}</span><strong>{{ chip.op }}</strong>{% if chip.value %}<span class="chip-value">{{ chip.value }}</span>{% endif %}<a class="chip-x" href="{{ chip.remove }}" aria-label="Remove the filter {{ chip.label }}">&times;</a></span>{% endfor %}
+  <details class="adder">
+    <summary class="btn btn-dashed">+ Filter</summary>
+    <form class="adder-form drop" method="get" action="{{ path }}" data-field-ops="{{ field_ops_json }}" data-date-fields="{{ date_fields_json }}">
+      {% for name, value in keep %}<input type="hidden" name="{{ name }}" value="{{ value }}">{% endfor %}
+      <label>Field <span class="combo" data-combo data-combo-list="fields"><input class="input mono combo-input" name="field" required autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false"><button class="combo-toggle" type="button" tabindex="-1" aria-label="Show field choices">&#9662;</button><ul class="combo-list" role="listbox" hidden></ul></span></label>
+      <datalist id="fields">{% for name in fields %}<option value="{{ name }}">{% endfor %}</datalist>
+      <label>Operator
+        <select class="input" name="op" data-op-select>
+          {% for key, label in ops.items() %}<option value="{{ key }}">{{ label }}</option>{% endfor %}
+        </select>
+      </label>
+      <label>Value <span class="filter-val-wrap"><input class="input mono" name="value" autocomplete="off"><input class="input date-pick" type="date" aria-label="Pick a date" tabindex="-1" hidden></span></label>
+      <button class="btn btn-primary" type="submit">Add</button>
+    </form>
+  </details>
+  <details class="adder"{% if raw %} open{% endif %}>
+    <summary class="btn btn-secondary">Raw filter</summary>
+    <form class="adder-form drop" method="get" action="{{ path }}">
+      {% for name, value in keep %}<input type="hidden" name="{{ name }}" value="{{ value }}">{% endfor %}
+      <label class="wide">MongoDB filter, as JSON
+        <textarea class="input mono" name="raw" rows="4" spellcheck="false">{{ raw }}</textarea>
+      </label>
+      <button class="btn btn-primary" type="submit">Apply</button>
+    </form>
+  </details>
+  <span class="bar-gap" aria-hidden="true"></span>
+  {% for key in sort_chips %}<span class="chip chip-sort"><span class="chip-n">{{ key.n }}</span><span>{{ key.field }}</span><a class="chip-dir" href="{{ key.flip }}" title="Flip the direction" aria-label="Flip the direction of the sort by {{ key.field }}">{{ key.way }}</a><a class="chip-x" href="{{ key.remove }}" aria-label="Remove the sort by {{ key.field }}">&times;</a></span>{% endfor %}
+  <details class="adder">
+    <summary class="btn btn-dashed">+ Sort</summary>
+    <form class="adder-form drop" method="get" action="{{ path }}">
+      {% for name, value in keep %}<input type="hidden" name="{{ name }}" value="{{ value }}">{% endfor %}
+      <label>Field <span class="combo" data-combo data-combo-list="sort-fields"><input class="input mono combo-input" name="sort_field" required autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false"><button class="combo-toggle" type="button" tabindex="-1" aria-label="Show sort field choices">&#9662;</button><ul class="combo-list" role="listbox" hidden></ul></span></label>
+      <datalist id="sort-fields">{% for name in sort_fields %}<option value="{{ name }}">{% endfor %}</datalist>
+      <label>Direction
+        <select class="input" name="sort_dir">
+          <option value="asc">Ascending</option>
+          <option value="desc">Descending</option>
+        </select>
+      </label>
+      <p class="muted small">Nested fields work, like <span class="mono">address.city</span>. Inside an array the smallest value counts for ascending and the largest for descending.</p>
+      <button class="btn btn-primary" type="submit">Add</button>
+    </form>
+  </details>
+  {% if chips or raw or sort %}<a class="btn btn-quiet" href="{{ reset_url }}">Reset</a>{% endif %}
+  {% if soft %}<a class="switch{% if show_deleted %} on{% endif %}" role="switch" aria-checked="{{ 'true' if show_deleted else 'false' }}" href="{{ deleted_toggle_url }}" title="Deleted documents of this model are hidden; this shows them"><span class="switch-track" aria-hidden="true"><span class="switch-knob"></span></span><span>Show deleted</span></a>{% endif %}
+  <span class="spacer"></span>
+  <div class="doc-toolbar-view">
+    <span class="range">{% if first %}{{ first }}&ndash;{{ last }}{% else %}0{% endif %}{% if matching is not none %} of {{ matching | string | num }}{% elif estimated is not none %} of about {{ estimated | string | num }}{% endif %}</span>
+    {% if prev_url %}<a class="btn btn-secondary pager" data-pager href="{{ prev_url }}" title="Previous page">Previous</a>{% else %}<span class="btn btn-secondary pager btn-off" aria-disabled="true">Previous</span>{% endif %}
+    {% if next_url %}<a class="btn btn-secondary pager" data-pager href="{{ next_url }}" title="Next page">Next</a>{% else %}<span class="btn btn-secondary pager btn-off" aria-disabled="true">Next</span>{% endif %}
+    <nav class="seg" aria-label="How to show the documents">
+      <a class="seg-item{% if mode == 'list' %} active{% endif %}" href="{{ view_urls.list }}"{% if mode == 'list' %} aria-current="page"{% endif %} title="List view">List</a>
+      <a class="seg-item{% if mode == 'json' %} active{% endif %}" href="{{ view_urls.json }}"{% if mode == 'json' %} aria-current="page"{% endif %} title="JSON view">JSON</a>
+      <a class="seg-item{% if mode == 'table' %} active{% endif %}" href="{{ view_urls.table }}"{% if mode == 'table' %} aria-current="page"{% endif %} title="Table view">Table</a>
+    </nav>
+    <details class="adder adder-right">
+      <summary class="btn btn-secondary view-more" title="{% if mode == 'table' %}Columns{% else %}Expand or collapse{% endif %}" aria-label="{% if mode == 'table' %}Columns{% else %}Expand or collapse{% endif %}">{% if mode == "table" %}Columns{% if custom_columns %} (chosen){% endif %} {% endif %}{{ icons.icon("chevron-down") }}</summary>
+      {% if mode == "table" %}
+      <form class="adder-form drop columns-form" method="get" action="{{ path }}">
+        {% for name, value in keep_no_cols %}<input type="hidden" name="{{ name }}" value="{{ value }}">{% endfor %}
+        <fieldset class="choice columns-choice">
+          <legend>Show these columns{% if custom_columns %} (chosen){% endif %}</legend>
+          {% for choice in column_choices %}
+          <label class="column-option depth-{{ choice.depth }}"><input type="checkbox" name="cols" value="{{ choice.path }}"{% if choice.checked %} checked{% endif %}> <span class="mono">{{ choice.path }}</span></label>
+          {% endfor %}
+        </fieldset>
+        <div class="filters">
+          <button class="btn btn-primary" type="submit">Show</button>
+          <a class="btn btn-quiet" href="{{ default_columns_url }}">Default columns</a>
+        </div>
+      </form>
+      {% else %}
+      <div class="adder-form drop menu">
+        <button class="btn btn-quiet" type="button" data-toggle-all="open" data-target="#doc-list">Expand all</button>
+        <button class="btn btn-quiet" type="button" data-toggle-all="close" data-target="#doc-list">Collapse all</button>
+      </div>
+      {% endif %}
+    </details>
+  </div>
+</div>
+
+{% if soft %}<p class="muted small">Documents of this model are deleted by marking <span class="mono">{{ deleted_key }}</span>. Show deleted lists them too, greyed. A deleted document cannot be edited here; Delete removes it for good.</p>{% endif %}
+{% for problem in problems %}
+<div class="notice notice-danger" role="alert">{{ problem }}</div>
+{% endfor %}
+{% for note in notes %}
+<div class="notice notice-info">{{ note }}</div>
+{% endfor %}
+
+{% if inline_url %}{% include "_inline_bar.html" %}{% endif %}
+<div class="sel-bar" id="sel-bar" hidden>
+  <strong><span id="sel-count">0</span> selected</strong>
+  {% if can_export %}<a class="btn" href="{{ export_urls.json }}" data-pick="{{ export_urls.json }}" hx-boost="false">Export JSON</a>
+  <a class="btn" href="{{ export_urls.csv }}" data-pick="{{ export_urls.csv }}" hx-boost="false">Export CSV</a>{% endif %}
+  {% if can_delete_rows %}<a class="btn btn-danger" id="sel-delete" href="{{ delete_pick_url }}" data-pick="{{ delete_pick_url }}" hx-get="{{ delete_pick_url }}" hx-target="#admin-dialog-body" hx-swap="innerHTML">Delete selected</a>{% endif %}
+  {% if actions %}
+  <form id="bulk" method="post" action="{{ action_url }}" hx-post="{{ action_url }}" hx-target="#admin-dialog-body" hx-swap="innerHTML" class="inline">
+    <label>With the selected
+      <select class="input" name="action">
+        {% for a in actions %}<option value="{{ a.name }}">{{ a.label }}</option>{% endfor %}
+      </select>
+    </label>
+    <button class="btn btn-secondary" type="submit">Go</button>
+  </form>
+  {% endif %}
+  <span class="spacer"></span>
+  <span class="muted small" id="sel-limit" hidden>Up to 100 documents at a time.</span>
+  <button class="btn btn-quiet" type="button" id="sel-clear">Clear</button>
+</div>
+
+{% macro cellpencil(key) %}<button class="inline-pencil" type="button" data-inline-pencil aria-label="Edit {{ key }}" title="Edit {{ key }}">{{ icons.icon("pencil") }}</button>{% endmacro %}
+{% macro expander(item) %}{% if item.peek %}<button class="peek-toggle" type="button" data-peek="{{ item.peek }}" aria-expanded="false" aria-label="Show {{ item.name or item.short }} here"></button>{% endif %}{% endmacro %}
+{% if mode == "table" %}
+<div class="scroll table-card"{% if inline_url %} data-inline="{{ inline_url }}"{% endif %}>
+<table class="table">
+  <thead>
+    <tr>
+      <th scope="col" class="select-col"><input type="checkbox" class="pick-all" aria-label="Select all on this page"></th>
+      {% for column in columns %}
+      <th scope="col"><a class="sort" href="{{ column.sort }}">{{ column.name }}{% if column.mark %} {{ column.mark }}{% endif %}</a></th>
+      {% endfor %}
+          <th scope="col" class="open-col"><span class="visually-hidden">Open</span></th>
+    </tr>
+  </thead>
+  <tbody>
+  {% for row in rows %}
+    <tr{% if row.deleted %} class="row-deleted"{% endif %}{% if row.reachable %} data-doc data-id="{{ row.id }}"{% endif %}>
+      <td class="select-col">{% if row.reachable %}<input type="checkbox" class="pick" name="id" value="{{ row.id }}"{% if actions %} form="bulk"{% endif %}{% if row.deleted %} data-deleted="1"{% endif %} aria-label="Select {{ row.id }}">{% endif %}</td>
+      {% for item in row.cells %}
+      {% set cell = item.cell %}
+      {% set ed = row.edits[loop.index0] if row.edits else none %}
+      <td class="cell cell-{{ cell.kind }}"{% if cell.full and item.look == "plain" %} title="{{ cell.full }}"{% endif %}{% if ed %} data-field="{{ columns[loop.index0].name }}" data-old="{{ ed.old }}" data-widget="{{ ed.widget }}"{% if ed.nullable %} data-nullable{% endif %}{% if ed.null %} data-null{% endif %}{% if ed.options %} data-options="{{ ed.options }}"{% endif %}{% if ed.inputmode %} data-inputmode="{{ ed.inputmode }}"{% endif %}{% if ed.lookup %} data-lookup="{{ ed.lookup }}"{% endif %} data-editable{% endif %}>{% if ed %}<span data-value>{% endif %}
+        {% if item.look == "id" %}{% if item.peek %}{{ expander(item) }}{% endif %}{% if item.href %}<a class="id-link mono" href="{{ item.href }}" title="{{ item.full }}">{{ item.short }}</a>{% else %}<span class="id-link mono" title="{{ item.full }}">{{ item.short }}</span>{% endif %}
+        {% elif item.look == "person" %}{{ expander(item) }}<a class="person" href="{{ item.href }}" title="{{ item.name }}"><span class="avatar" aria-hidden="true">{{ item.initial }}</span><span>{{ item.name }}</span></a>
+        {% elif item.look == "pill" %}<span class="pill pill-{{ item.tone }}">{{ cell.text }}</span>
+        {% elif item.look == "text" %}{{ item.text | num }}
+        {% elif item.drill %}<a class="chip-in mono" href="{{ item.drill }}" aria-label="Look inside {{ columns[loop.index0].name }}: {{ cell.text }}">{{ cell.text }}</a>
+        {% elif row.links[loop.index0] and row.href %}<a class="mono" href="{{ row.href }}">{{ cell.text }}</a>{% else %}{{ cell.text }}{% endif %}{% if ed %}</span>{{ cellpencil(columns[loop.index0].name) }}{% endif %}
+      </td>
+      {% endfor %}
+      <td class="open-col">
+        {% if not row.reachable %}<span class="badge">untyped id</span>
+        {% else %}
+        {% if row.deleted %}<span class="badge badge-danger">deleted</span>
+        <a class="btn btn-quiet" href="{{ row.href }}" data-doc-normal>Open</a>
+        {% else %}
+        <span class="doc-normal-actions" data-doc-normal>
+        <a class="btn btn-quiet" href="{{ row.href }}">Open</a>
+        {% if can_insert %}<a class="btn btn-quiet" href="{{ row.duplicate }}">Duplicate</a>{% endif %}
+        {% if can_delete_rows %}<span class="doc-actions-sep" aria-hidden="true"></span><a class="btn btn-quiet btn-danger-text" href="{{ row.delete }}" hx-get="{{ row.delete }}" hx-target="#admin-dialog-body" hx-swap="innerHTML">Delete</a>{% endif %}
+        </span>
+        {% if inline_url %}<span data-doc-actions hidden><button class="btn btn-secondary" type="button" data-inline-cancel>{{ icons.icon("x") }}<span>Cancel</span></button> <button class="btn btn-primary" type="button" data-inline-save>{{ icons.icon("check") }}<span>Save</span></button></span>{% endif %}
+        {% endif %}
+        {% endif %}
+      </td>
+    </tr>
+    {% for item in row.cells if item.peek %}
+    <tr class="peek-row" hidden><td colspan="{{ columns | length + 2 }}"><div class="peek" hidden></div></td></tr>
+    {% endfor %}
+  {% else %}
+    <tr><td class="muted" colspan="{{ columns | length + 2 }}">No documents{% if chips or raw %} match this filter{% endif %}.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% else %}
+<div id="doc-list" class="doc-list"{% if inline_url %} data-inline="{{ inline_url }}"{% endif %}>
+  {% for card in cards %}
+  <article class="doc-card{% if card.deleted %} doc-deleted{% endif %}" aria-label="Document {{ card.id }}"{% if card.reachable %} data-doc data-id="{{ card.id }}"{% endif %}>
+    {% if card.reachable %}<input type="checkbox" class="pick doc-pick" name="id" value="{{ card.id }}"{% if actions %} form="bulk"{% endif %}{% if card.deleted %} data-deleted="1"{% endif %} aria-label="Select {{ card.id }}">{% endif %}
+    <header class="doc-card-head">
+      {% if not card.reachable %}<span class="badge">untyped id</span>
+      {% else %}
+      {% if card.deleted %}<span class="badge badge-danger">deleted</span>
+      <a class="btn btn-quiet doc-open" href="{{ card.href }}">Open</a>
+      {% else %}
+      <span class="doc-normal-actions" data-doc-normal>
+      <a class="btn btn-quiet doc-open" href="{{ card.href }}">Open</a>
+      {% if can_insert %}<a class="btn btn-quiet" href="{{ card.duplicate }}">Duplicate</a>{% endif %}
+      {% if can_delete_rows %}<span class="doc-actions-sep" aria-hidden="true"></span><a class="btn btn-quiet btn-danger-text" href="{{ card.delete }}" hx-get="{{ card.delete }}" hx-target="#admin-dialog-body" hx-swap="innerHTML">Delete</a>{% endif %}
+      </span>
+      {% if inline_url %}<span data-doc-actions hidden><button class="btn btn-secondary" type="button" data-inline-cancel>{{ icons.icon("x") }}<span>Cancel</span></button> <button class="btn btn-primary" type="button" data-inline-save>{{ icons.icon("check") }}<span>Save</span></button></span>{% endif %}
+      {% endif %}
+      {% endif %}
+    </header>
+    {% if mode == "list" %}
+    <div class="kv-root">{% for key, child in card.node.children %}{{ o.field(key, child, summary_of, card.href, card.inline) }}{% endfor %}</div>
+    {% else %}
+    <div class="j-root">
+      <div class="j-line">{</div>
+      <div class="j-children">{% for key, child in card.node.children %}{{ o.json_field(key, child, not loop.last, summary_of, true, card.href, card.inline) }}{% endfor %}</div>
+      <div class="j-line">}</div>
+    </div>
+    {% endif %}
+    {{ o.more(card.node) }}
+  </article>
+  {% else %}
+  <p class="muted">No documents{% if chips or raw %} match this filter{% endif %}.</p>
+  {% endfor %}
+</div>
+{% endif %}
+
+<div class="footer-row">
+  <span>
+    {% if first %}{{ first }}&ndash;{{ last }}{% else %}0{% endif %}
+    {% if matching is not none %}of {{ matching | string | num }} matching{% endif %}
+  </span>
+  {% if exact %}<span class="badge badge-ok">exact count</span>{% endif %}
+  <span hx-get="{{ plan_url }}" hx-trigger="load" hx-swap="outerHTML" class="muted">&hellip;</span>
+  <span class="spacer"></span>
+  {% if can_delete %}<a class="btn btn-quiet btn-danger-text" href="{{ delete_url }}" hx-get="{{ delete_url }}" hx-target="#admin-dialog-body" hx-swap="innerHTML">Delete what matches</a>{% endif %}
+</div>
+{% endblock %}

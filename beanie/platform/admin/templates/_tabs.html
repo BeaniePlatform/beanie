@@ -1,0 +1,26 @@
+<div class="title-row">
+  <h1 class="page-title">{{ collection }}</h1>
+  {% if estimated is defined and estimated is not none %}<span class="muted">{{ estimated | string | num }} documents, estimated</span>{% endif %}
+  {% if soft is defined and soft %}<span class="badge badge-info">soft delete</span>{% endif %}
+  {% if tab == 'documents' and (can_export or can_insert) %}
+  <span class="spacer"></span>
+  <div class="title-actions">
+    {% if can_export %}<details class="adder adder-right">
+      <summary class="btn btn-secondary">Export</summary>
+      <div class="adder-form drop menu">
+        <a href="{{ export_urls.json }}" hx-boost="false">As JSON</a>
+        <a href="{{ export_urls.csv }}" hx-boost="false">As CSV</a>
+        <span class="muted small">What matches the filter, up to {{ export_limit | string | num }} documents.</span>
+      </div>
+    </details>{% endif %}
+    {% if can_insert %}<a class="btn btn-primary" href="{{ new_url }}" hx-get="{{ new_url }}" hx-target="#admin-dialog-body" hx-swap="innerHTML">New document</a>{% endif %}
+  </div>
+  {% endif %}
+</div>
+<nav class="tabs" aria-label="{{ collection }}">
+  <a class="tab{% if tab == 'documents' %} active{% endif %}" href="{{ tabs.documents }}">Documents</a>
+  <a class="tab{% if tab == 'schema' %} active{% endif %}" href="{{ tabs.schema }}">Schema</a>
+  <a class="tab{% if tab == 'indexes' %} active{% endif %}" href="{{ tabs.indexes }}">Indexes</a>
+  <a class="tab{% if tab == 'query' %} active{% endif %}" href="{{ tabs.query }}">Query</a>
+  {% if analysis_tab %}<a class="tab{% if tab == 'analysis' %} active{% endif %}" href="{{ tabs.analysis }}">Analysis</a>{% endif %}
+</nav>

@@ -1,0 +1,13 @@
+{
+ "_comment": "Shrink-only (BEANI-1883). types: a Beanie type that stands in the signature of a stable name but is private or not exported from a stable module, with the reason (the test reads functions, methods, __init__ and properties; names that a module imports only under TYPE_CHECKING are resolved). unread: public callables whose annotations still cannot be resolved; they are checked by reading until they resolve.",
+ "types": {
+  "beanie._odm.enums.ModelType": "only in a method that is deprecated (it leaves with the method, see docs/project/deprecated.md): Model.get_model_type()",
+  "beanie._odm.fields.link.LinkInfo": "only in a method that is deprecated (it leaves with the method, see docs/project/deprecated.md): Model.get_link_fields()",
+  "beanie._odm.fields.reference.FieldHandle": "the argument of FieldRef(...): plumbing that Beanie makes; publishing it would publish the native FieldPlan in its signature (BEANI-1880/1883)",
+  "beanie._odm.models.InspectionResult": "only in a method that is deprecated (it leaves with the method, see docs/project/deprecated.md): Model.inspect_collection()",
+  "beanie._odm.settings.base.ItemSettings": "only in a method that is deprecated (it leaves with the method, see docs/project/deprecated.md): Model.get_settings()"
+ },
+ "unread": [
+  "beanie.queries.FindMany.get_cursor"
+ ]
+}

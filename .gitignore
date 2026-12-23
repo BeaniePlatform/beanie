@@ -174,7 +174,6 @@ fabric.properties
 
 .idea
 .pytest_cache
-docs/api
 docs/_rst
 tags
 
@@ -183,9 +182,25 @@ src/api_files/storage_dir
 docker-compose-aws.yml
 tilt_modules
 
-# Poetry stuff
-poetry.lock
 .pdm-python
+poetry.lock
 
 # Git worktrees
 .worktrees/
+
+# Folders named after an unexpanded Windows variable (%SystemDrive%, %APPDATA%)
+# are created by a tool run with the wrong environment and are never wanted
+%*%/
+cov-out/
+
+# Internal folders live in the private internal repository, never here
+/planning/
+/audit/
+*.profraw
+!/images/server/wheels/
+
+# e2e failure pictures
+tests/admin/visual/failures/
+
+# Package index credentials
+.pypirc

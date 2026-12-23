@@ -1,0 +1,37 @@
+{
+ "AddToSet": {
+  "operator": "$addToSet",
+  "beanie.operators": "update operator",
+  "beanie.agg": "$group accumulator"
+ },
+ "Max": {
+  "operator": "$max",
+  "beanie.operators": "update operator",
+  "beanie.agg": "$group accumulator, expression"
+ },
+ "Min": {
+  "operator": "$min",
+  "beanie.operators": "update operator",
+  "beanie.agg": "$group accumulator, expression"
+ },
+ "Mod": {
+  "operator": "$mod",
+  "beanie.operators": "query operator",
+  "beanie.agg": "expression"
+ },
+ "Push": {
+  "operator": "$push",
+  "beanie.operators": "update operator",
+  "beanie.agg": "$group accumulator"
+ },
+ "Size": {
+  "operator": "$size",
+  "beanie.operators": "query operator",
+  "beanie.agg": "expression"
+ },
+ "Type": {
+  "operator": "$type",
+  "beanie.operators": "query operator",
+  "beanie.agg": "expression"
+ }
+}

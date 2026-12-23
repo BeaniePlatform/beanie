@@ -1,88 +1,31 @@
-from beanie.migrations.controllers.free_fall import free_fall_migration
-from beanie.migrations.controllers.iterative import iterative_migration
-from beanie.odm.actions import (
-    After,
-    Before,
-    Delete,
-    Insert,
-    Replace,
-    Save,
-    SaveChanges,
-    Update,
-    ValidateOnSave,
-    after_event,
-    before_event,
-)
-from beanie.odm.bulk import BulkWriter
-from beanie.odm.custom_types import DecimalAnnotation
-from beanie.odm.custom_types.bson.binary import BsonBinary
-from beanie.odm.documents import (
-    Document,
-    DocumentWithSoftDelete,
-    MergeStrategy,
-)
-from beanie.odm.enums import SortDirection
-from beanie.odm.fields import (
-    BackLink,
-    BeanieObjectId,
-    DeleteRules,
-    Indexed,
-    Link,
-    PydanticObjectId,
-    WriteRules,
-)
-from beanie.odm.queries.update import UpdateResponse
-from beanie.odm.settings.timeseries import Granularity, TimeSeriesConfig
-from beanie.odm.union_doc import UnionDoc
-from beanie.odm.utils.init import init_beanie
-from beanie.odm.utils.update_merge import (
-    ActionConflictResolution,
-    MergeConflictError,
-)
-from beanie.odm.views import View
+"""
+Beanie: an async ODM for MongoDB.
 
-__version__ = "2.2.0"
+The root holds the base classes and the start. Everything else is imported
+from the module of what it is:
+
+    from beanie import Document, init_beanie
+    from beanie.fields import Indexed, Link, PydanticObjectId
+    from beanie.actions import before_event, Insert
+    from beanie.exceptions import BeanieError
+
+The names that used to live here still import, with a DeprecationWarning that
+names the new import.
+"""
+
+from beanie._moved import old_names, publish
+from beanie._odm.utils.init import InitResult, init_beanie
+from beanie.database import Database
+from beanie.documents import Document, View
+
+__version__ = "3.0.0b1"
 __all__ = [
-    # ODM
+    "Database",
     "Document",
-    "DocumentWithSoftDelete",
+    "InitResult",
     "View",
-    "UnionDoc",
     "init_beanie",
-    "PydanticObjectId",
-    "BeanieObjectId",
-    "Indexed",
-    "TimeSeriesConfig",
-    "Granularity",
-    "SortDirection",
-    "MergeStrategy",
-    "ActionConflictResolution",
-    "MergeConflictError",
-    # Actions
-    "before_event",
-    "after_event",
-    "Insert",
-    "Replace",
-    "Save",
-    "SaveChanges",
-    "ValidateOnSave",
-    "Delete",
-    "Before",
-    "After",
-    "Update",
-    # Bulk Write
-    "BulkWriter",
-    # Migrations
-    "iterative_migration",
-    "free_fall_migration",
-    # Relations
-    "Link",
-    "BackLink",
-    "WriteRules",
-    "DeleteRules",
-    # Custom Types
-    "DecimalAnnotation",
-    "BsonBinary",
-    # UpdateResponse
-    "UpdateResponse",
 ]
+
+publish(__name__, ["InitResult", "init_beanie"])
+__getattr__ = old_names(__name__)

@@ -1,0 +1,256 @@
+{
+  "imports": {
+    "beanie/platform/admin/_assistant.py": {
+      "items": [
+        "pydantic_ai",
+        "pydantic_ai.exceptions",
+        "pydantic_ai.messages",
+        "pydantic_ai.models",
+        "pydantic_ai.providers",
+        "pydantic_ai.tools"
+      ],
+      "reason": "The chat assistant of the admin panel (extra admin-chat). It calls the AI provider the person chose, with the key the person gave, only when the person sends a message."
+    },
+    "beanie/notebook/_container/engine.py": {
+      "items": [
+        "docker",
+        "docker.errors",
+        "docker.types",
+        "docker.utils.socket"
+      ],
+      "reason": "The notebook container mode starts a container through the Docker or Podman API of this machine (a local socket). No internet."
+    },
+    "beanie/notebook/_container/http.py": {
+      "items": [
+        "httpx2"
+      ],
+      "reason": "A small http service between the panel and the notebook runner on this machine (localhost or a unix socket)."
+    },
+    "beanie/notebook/_container/relay.py": {
+      "items": [
+        "socket"
+      ],
+      "reason": "The relay of the notebook container makes the unix socket of a session in a private folder of this machine (no outside network); the bytes go to the database server the runner was given, as before."
+    },
+    "beanie/platform/admin/_notebook_container.py": {
+      "items": [
+        "socket"
+      ],
+      "reason": "Binds the local loopback or unix socket of the notebook gateway on this machine before handing it to uvicorn, so a bind failure raises AdminSettingsError instead of exiting the process."
+    },
+    "beanie/platform/admin/_notebooks.py": {
+      "items": [
+        "subprocess"
+      ],
+      "reason": "Starts the notebook program on this machine as a local process."
+    },
+    "beanie/auth/_provider_fetch.py": {
+      "items": [
+        "httpx2"
+      ],
+      "reason": "The one bounded fetch of the keys, the discovery document and the token answer of the identity provider the application configured (JWKS, discovery and token endpoints). Only for the login features, off by default."
+    },
+    "beanie/auth/external.py": {
+      "items": [
+        "httpx2"
+      ],
+      "reason": "Reads the keys and tokens of the identity provider the application configured (JWKS and token endpoints). Only for the login features, off by default."
+    },
+    "beanie/auth/oauth/_github.py": {
+      "items": [
+        "httpx2"
+      ],
+      "reason": "Login with GitHub: calls the GitHub login addresses, only when the application turned this login on."
+    },
+    "beanie/auth/oauth/_oidc.py": {
+      "items": [
+        "httpx2"
+      ],
+      "reason": "Login with a provider the application configured (OpenID Connect), only when the application turned it on."
+    },
+    "beanie/embedding_worker.py": {
+      "items": [
+        "pydantic_ai.exceptions"
+      ],
+      "reason": "Calls the embedding provider the application configured, only when automatic embedding is set up."
+    },
+    "beanie/executors/_admin_server.py": {
+      "items": [
+        "webbrowser"
+      ],
+      "reason": "Opens the local admin panel in the browser of this machine when the person starts it from the command line."
+    },
+    "beanie/executors/_notebook_image.py": {
+      "items": [
+        "docker"
+      ],
+      "reason": "The command that builds and checks the image of the container notebook (beanie notebook image). It talks to the container engine of this machine through the Docker SDK (the local socket, or the socket the operator names); it is imported only when the command runs and calls no other host."
+    },
+    "beanie/notebook/_kernel/supervisor.py": {
+      "items": [
+        "socket",
+        "subprocess"
+      ],
+      "reason": "PID 1 supervisor of the notebook container: starts the worker subprocess and communicates with it over a local OS socketpair (no network)."
+    },
+    "beanie/notebook/_kernel/worker.py": {
+      "items": [
+        "socket"
+      ],
+      "reason": "Notebook worker process: talks to its parent supervisor over the inherited local OS socketpair file descriptor (no network)."
+    }
+  },
+  "urls": {
+    "beanie/platform/admin/_account_pages.py": {
+      "items": [
+        "https://YOUR-MCP-SERVER/mcp"
+      ],
+      "reason": "A placeholder in a configuration snippet that the panel shows for copying when mcp_url is not set. Never called."
+    },
+    "beanie/platform/admin/_assistant.py": {
+      "items": [
+        "http://localhost:11434/v1"
+      ],
+      "reason": "The default address of a local Ollama server on this machine (OLLAMA_BASE_URL can change it)."
+    },
+    "beanie/notebook/_container/http.py": {
+      "items": [
+        "http://panel",
+        "http://runner"
+      ],
+      "reason": "Base address names of an http client that talks over a unix socket (transport uds) between the panel and the runner. Nothing is sent to these names."
+    },
+    "beanie/auth/external.py": {
+      "items": [
+        "https://",
+        "https://public-keys.auth.elb."
+      ],
+      "reason": "The https scheme check and the AWS ALB per-region public key endpoint prefix (called only when the application configures AWSALBStrategy)."
+    },
+    "beanie/auth/oauth/_auth0.py": {
+      "items": [
+        "https://"
+      ],
+      "reason": "Only the text that builds the issuer and the discovery address from the domain or the url the application gave. The address is called only when the application turned this login on."
+    },
+    "beanie/auth/oauth/_entra.py": {
+      "items": [
+        "https://login.microsoftonline.com"
+      ],
+      "reason": "The Microsoft Entra login address (authority, discovery and the keys of a tenant), called only when the application turned Entra login on."
+    },
+    "beanie/auth/oauth/_github.py": {
+      "items": [
+        "https://api.github.com",
+        "https://github.com/login/oauth/access_token",
+        "https://github.com/login/oauth/authorize"
+      ],
+      "reason": "The GitHub login and API addresses, called only when the application turned GitHub login on."
+    },
+    "beanie/auth/oauth/_google.py": {
+      "items": [
+        "https://accounts.google.com/.well-known/openid-configuration"
+      ],
+      "reason": "The Google login discovery address, called only when the application turned Google login on."
+    },
+    "beanie/auth/oauth/_keycloak.py": {
+      "items": [
+        "https://"
+      ],
+      "reason": "Only the text that builds the issuer and the discovery address from the domain or the url the application gave. The address is called only when the application turned this login on."
+    },
+    "beanie/auth/oauth/_logout.py": {
+      "items": [
+        "http://schemas.openid.net/event/backchannel-logout"
+      ],
+      "reason": "The name of the event in a back-channel logout token (OpenID Connect Back-Channel Logout 1.0, section 2.4). It is a name that is compared with a claim, never an address that is called."
+    },
+    "beanie/auth/oauth/_oidc.py": {
+      "items": [
+        "https://"
+      ],
+      "reason": "Only the text of a check that an address starts with https. Not an address that is called."
+    },
+    "beanie/auth/oauth/_okta.py": {
+      "items": [
+        "https://"
+      ],
+      "reason": "Only the text that builds the issuer and the discovery address from the domain or the url the application gave. The address is called only when the application turned this login on."
+    },
+    "beanie/charts/_chart.py": {
+      "items": [
+        "http://www.w3.org/2000/svg"
+      ],
+      "reason": "The SVG XML namespace name. It is an identifier, not an address that is called."
+    },
+    "beanie/executors/_notebook_runner.py": {
+      "items": [
+        "http://127.0.0.1:8401"
+      ],
+      "reason": "The default address of the panel gateway on this machine (127.0.0.1)."
+    },
+    "beanie/platform/mcp/_server.py": {
+      "items": [
+        "http://",
+        "https://"
+      ],
+      "reason": "Only the scheme prefixes used to build allowed_origins for MCP DNS rebinding protection from user-configured allowed_hosts. Never called."
+    }
+  },
+  "pages": {
+    "beanie/platform/admin/static/beanie-favicon.svg": {
+      "items": [
+        "http://purl.org/dc/elements/1.1/",
+        "http://www.w3.org/1999/02/22-rdf-syntax-ns#",
+        "http://www.w3.org/2000/svg"
+      ],
+      "reason": "XML namespace names (SVG, RDF, Dublin Core). They are identifiers, not addresses that are called."
+    },
+    "beanie/platform/admin/static/beanie-icon.svg": {
+      "items": [
+        "http://purl.org/dc/elements/1.1/",
+        "http://www.w3.org/1999/02/22-rdf-syntax-ns#",
+        "http://www.w3.org/2000/svg"
+      ],
+      "reason": "XML namespace names (SVG, RDF, Dublin Core). They are identifiers, not addresses that are called."
+    },
+    "beanie/charts/static/beanie-charts-font.js": {
+      "items": [
+        "https://github.com/rsms/inter"
+      ],
+      "reason": "The text of the license comment of the embedded Inter font. Comment only, never called."
+    }
+  },
+  "required_dependencies": [
+    "pydantic",
+    "click",
+    "pymongo",
+    "typing-extensions",
+    "dnspython"
+  ],
+  "forbidden_crates": [
+    "reqwest",
+    "hyper",
+    "hyper-util",
+    "h2",
+    "tokio",
+    "mio",
+    "socket2",
+    "ureq",
+    "curl",
+    "curl-sys",
+    "isahc",
+    "surf",
+    "attohttpc",
+    "openssl",
+    "native-tls",
+    "rustls",
+    "tungstenite",
+    "tokio-tungstenite",
+    "async-std",
+    "smol",
+    "trust-dns-resolver",
+    "hickory-resolver",
+    "quinn"
+  ]
+}

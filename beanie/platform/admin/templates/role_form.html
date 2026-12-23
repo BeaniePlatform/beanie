@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+{% import "_icons.html" as icons %}
+{% set tab = "roles" %}
+{% block layout %}
+<div class="layout">
+  <main class="content" id="main" tabindex="-1">
+    <div class="crumbs">
+      <a href="{{ urls.users }}">Roles and users</a><span>/</span><a href="{{ urls.roles }}">Roles</a><span>/</span><span class="rf-here">{% if editing %}{{ editing }}{% else %}New role{% endif %}</span>
+      <div class="grow"></div>
+      <div class="rf-bar"><a class="btn" href="{{ urls.roles }}">Cancel</a>{% include "_role_save.html" %}</div>
+    </div>
+    <div class="page-head page-head-row">
+      <h1 class="page-title">{% if editing %}Change role{% else %}New role{% endif %}</h1>
+      <span class="muted">Choose the collections once for the role, then the mode and the rights.</span>
+    </div>
+
+    {# The card queues a newer preview behind the one in flight; the form syncs on the card with replace, so Save aborts a preview in flight, and a preview fired during Save waits behind it and never aborts it. #}
+    <form class="rf-form" id="role-form" method="post" action="{{ urls.save }}" hx-sync="#role-preview-card:replace" data-role-form>
+      {% if editing %}<input type="hidden" name="replace" value="1">{% endif %}
+      <div class="rf-card" id="role-preview-card" hx-sync="this:queue last" hx-post="{{ urls.preview }}" hx-trigger="change, input delay:300ms" hx-include="closest form" hx-target="#role-live" hx-swap="outerHTML" data-role-preview>
+        <div class="rf-top">
+          <label class="rf-label">Role name
+            <input class="input rf-name" name="name" value="{{ draft.name }}" required maxlength="64" autocomplete="off"{% if editing %} readonly{% endif %}>
+          </label>
+          <div class="rf-label">Start from a preset
+            <div class="rf-presets" role="group" aria-label="Start from a preset">
+              {% for item in presets %}
+              <button class="rf-preset{% if item.active %} on{% endif %}" type="button" data-preset="{{ item.name }}" data-rows="{{ item.rights | join(',') }}" data-mode="{{ item.mode }}" data-assistant="{{ 1 if item.assistant else 0 }}" data-notebook="{{ 1 if item.notebook else 0 }}" data-extra="{{ item.extra | join(',') }}" data-needs="{{ 1 if item.needs else 0 }}" title="{{ item.summary }}" aria-pressed="{{ 'true' if item.active else 'false' }}">{{ item.name }}</button>
+              {% endfor %}
+              <span class="rf-preset rf-preset-custom{% if custom %} on{% endif %}" data-custom>custom</span>
+            </div>
+          </div>
+        </div>
+        <div class="muted rf-small">A preset fills the mode and the ticks. After you change one the role shows as <strong>custom</strong>. Guest needs at least one named collection.</div>
+
+        <div class="rf-title">Data rights</div>
+        <div class="rf-switches">
+          <label class="rf-label">Collections
+            <select class="input" name="collections" data-collections>
+              <option value="all"{% if draft.collections.value == "all" %} selected{% endif %}>All collections</option>
+              <option value="non_sensitive"{% if draft.collections.value == "non_sensitive" %} selected{% endif %}>All non-sensitive collections</option>
+              <option value="selected"{% if draft.collections.value == "selected" %} selected{% endif %}>Selected collections</option>
+            </select>
+          </label>
+          <label class="rf-label">Mode
+            <select class="input" name="mode" data-ceiling>
+              {% for m in modes %}<option value="{{ m.value }}"{% if draft.mode == m %} selected{% endif %}>{{ m.value }}</option>{% endfor %}
+            </select>
+          </label>
+          <span class="muted">The mode is the most the role may do on its collections; the ticks are what it holds within that. Non-sensitive means every collection whose models hold no <code>Sensitive</code> field; a collection no model describes is not in it.</span>
+        </div>
+
+        <div class="rf-one" data-one>
+          {% for right, on in ticks %}
+          <label class="rf-one-tick"><input type="checkbox" name="all" value="{{ right.name }}"{% if on %} checked{% endif %}>{{ right.label }}</label>
+          {% endfor %}
+        </div>
+
+        <div class="rf-select"{% if not draft.per %} hidden{% endif %} data-select>
+          <label class="rf-label">Collections by name
+            <textarea class="input" name="select_names" rows="2" placeholder="Customer"{% if not draft.per %} disabled{% endif %}>{{ texts.select_names }}</textarea>
+          </label>
+          <label class="rf-label">Collections by prefix
+            <textarea class="input" name="select_prefixes" rows="2" placeholder="Order"{% if not draft.per %} disabled{% endif %}>{{ texts.select_prefixes }}</textarea>
+          </label>
+          <div class="muted rf-small">One on a line. A prefix names every collection that starts with it. A role that selects collections names at least one.</div>
+        </div>
+
+        <label class="rf-label rf-exclude">Excluded collections by name
+          <textarea class="input" name="exclude_names" rows="2" placeholder="Salary">{{ texts.exclude_names }}</textarea>
+        </label>
+        <label class="rf-label rf-exclude">Excluded collections by prefix
+          <textarea class="input" name="exclude_prefixes" rows="2" placeholder="audit" aria-describedby="exclude-help">{{ texts.exclude_prefixes }}</textarea>
+        </label>
+        <div class="muted rf-small" id="exclude-help">One on a line. The role never reaches these, and no other role of a person gives them back.</div>
+
+        {% include "_role_live.html" %}
+
+        <div class="rf-tools">
+          <div class="rf-title">Tools</div>
+          <label class="rf-check"><input type="checkbox" name="assistant"{% if draft.assistant %} checked{% endif %}>Assistant</label>
+          <label class="rf-check rf-check-strong{% if not direct.on %} rf-check-off{% endif %}">
+            {% if direct.on %}<input type="checkbox" name="notebook" aria-describedby="direct-warning"{% if draft.notebook %} checked{% endif %}>
+            {% else %}<input type="checkbox" disabled aria-describedby="direct-off"{% if draft.notebook %} checked{% endif %}>{% if draft.notebook %}<input type="hidden" name="notebook" value="on">{% endif %}{% endif %}
+            <span>{{ direct.label }}</span><span class="pill pill-danger">{{ direct.tag }}</span>
+          </label>
+          <div class="rf-warning notice notice-danger" id="direct-warning">{{ direct.warning }}</div>
+          {% if not direct.on %}<div class="rf-warning rf-warning-off" id="direct-off">{{ direct.off }}</div>{% endif %}
+          {% if logins %}
+          <label class="rf-login">Login of the database for the notebook
+            <select name="notebook_login">
+              {% for name in logins|sort %}<option value="{{ name }}"{% if draft.notebook_login == name %} selected{% endif %}>{{ name }}{% if logins[name] %} (may reach sensitive data){% endif %}</option>
+              {% endfor %}
+              {% if draft.notebook_login and draft.notebook_login not in logins %}<option value="{{ draft.notebook_login }}" selected>{{ draft.notebook_login }} (no runner holds it)</option>{% endif %}
+            </select>
+          </label>
+          {% endif %}
+          {% if not holder %}<div class="rf-warning rf-warning-off">{{ direct.take_away }}</div>{% endif %}
+        </div>
+        <div class="rf-tools">
+          <div class="rf-title">Tokens</div>
+          <label class="rf-check"><input type="checkbox" name="for_tokens"{% if draft.for_tokens %} checked{% endif %}>May be used for tokens</label>
+          <div class="muted">A person can make a token with the rights of this role (cut to what the person holds). It changes nothing for the people who hold the role.</div>
+        </div>
+
+        <div class="rf-admin">
+          <div class="rf-title">Administration</div>
+          {% for item in admin_rights %}
+          <label class="rf-check rf-check-strong"><input type="checkbox" name="extra" value="{{ item.right.name }}"{% if item.on %} checked{% endif %}>{{ item.right.label }}</label>
+          <div class="rf-admin-desc">{{ item.text }}</div>
+          {% endfor %}
+        </div>
+      </div>
+    </form>
+  </main>
+</div>
+{% endblock %}

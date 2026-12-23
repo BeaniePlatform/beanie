@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% set tab = "tokens" %}
+{% block secondary %}{% include "_account_nav.html" %}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1 class="page-title">My tokens</h1>
+  <span class="muted">One token for each client that connects to this server as you: Claude Desktop, an editor, a script. A token holds data rights only and is never an administrator: you choose its rights.</span>
+</div>
+
+{% for problem in problems %}
+<div class="notice notice-danger" role="alert">{{ problem }}</div>
+{% endfor %}
+{% if flash %}<div class="notice" role="status">{{ flash }}</div>{% endif %}
+
+<div class="token-split">
+  <div class="token-main">
+{% if created %}
+<div class="token-created">
+  <div class="token-created-head"><strong>Token "{{ created.name }}" created.</strong><span>Copy it now. It is shown only once and cannot be read again.</span></div>
+  <div class="token-secret-row">
+    <div class="token-secret mono" id="token-secret">{{ created.secret }}</div>
+    <button class="btn btn-primary" type="button" data-copy="#token-secret">Copy</button>
+  </div>
+  <div class="token-snippet-block">
+    <span>Put it in your client's settings:</span>
+    <pre class="token-snippet mono" id="token-snippet">{{ created.snippet }}</pre>
+    <span class="token-snippet-note">Replace the address with the one of your MCP server.</span>
+  </div>
+</div>
+{% endif %}
+  <div class="schema-card token-list">
+    <div class="schema-head token-grid"><span>client</span><span>rights</span><span>expires / last used</span><span></span></div>
+    {% for token in tokens %}
+    <div class="schema-row token-row token-grid">
+      <span class="token-name">{{ token.name }}</span>
+      <span class="token-rights">{% for label in token.rights %}<span class="pill pill-neutral">{{ label }}</span>{% endfor %}</span>
+      <span class="token-when token-{{ token.expires_tone }}">{{ token.expires }}<br><span class="token-used">{{ token.used }}</span></span>
+      <form method="post" action="{{ revoke_url }}" class="inline">
+        <input type="hidden" name="name" value="{{ token.name }}">
+        <button class="btn btn-revoke" type="submit">Revoke</button>
+      </form>
+    </div>
+    {% else %}
+    <div class="schema-row token-empty"><span class="muted">No tokens yet. Make the first one with the form on the right.</span></div>
+    {% endfor %}
+  </div>
+  </div>
+
+  <form class="token-new" method="post" action="{{ create_url }}">
+    <div class="token-new-title">New token</div>
+    <div class="edit-block">
+      <label class="edit-label" for="client">Client</label>
+      <input class="input" id="client" name="name" required maxlength="64" placeholder="for example laptop or ci-script" autocomplete="off">
+    </div>
+    <fieldset class="token-modes">
+      <legend class="edit-label">What it may do</legend>
+      <label class="token-way"><input type="radio" name="way" value="mine" checked><span><strong>Same as mine</strong><br><span class="token-mode-note">Your data rights now, and no more later (a token is never an administrator).</span></span></label>
+      <label class="token-way"><input type="radio" name="way" value="rights"><span><strong>Choose rights</strong><br><span class="token-mode-note">View and Query suit AI assistants. Leave the collections empty for every collection you reach.</span></span></label>
+      <div class="token-groups">
+        {% for group in right_choices %}
+        <div class="token-group">
+          <div class="token-group-title">{{ group.title }}</div>
+          {% for c in group['items'] %}
+          <label class="token-mode{% if c.disabled %} token-mode-off{% endif %}"><input type="checkbox" name="right" value="{{ c.value }}"{% if c.checked %} checked{% endif %}{% if c.disabled %} disabled{% endif %}><span><strong>{{ c.title }}</strong></span></label>
+          {% endfor %}
+        </div>
+        {% endfor %}
+      </div>
+      <label class="edit-label" for="collection_names">Only these collections (optional)</label>
+      <textarea class="input" id="collection_names" name="collection_names" rows="2" placeholder="by name, one on a line"></textarea>
+      <textarea class="input" id="collection_prefixes" name="collection_prefixes" rows="2" placeholder="by prefix, one on a line" aria-label="Collections by prefix"></textarea>
+      {% if above_role %}<span class="token-mode-note">{{ above_role }}</span>{% endif %}
+    </fieldset>
+    <div class="edit-block">
+      <label class="edit-label" for="expires">Expires</label>
+      <select class="input" id="expires" name="expires">
+        {% for value, label in expiry_choices %}<option value="{{ value }}"{% if value == default_expiry %} selected{% endif %}>{{ label }}</option>{% endfor %}
+      </select>
+    </div>
+    <button class="btn btn-primary token-create" type="submit">Create token</button>
+  </form>
+</div>
+{% endblock %}

@@ -1,21 +1,13 @@
-from enum import Enum
+"""The path of Beanie 2 `beanie.odm.enums`.
 
-import pymongo
+It still works and warns. Use the new import named in the warning.
+"""
 
+from beanie._deprecation import warn_old_module
+from beanie.queries import SortDirection
 
-class SortDirection(int, Enum):
-    """
-    Sorting directions
-    """
+warn_old_module("beanie.odm.enums")
 
-    ASCENDING = pymongo.ASCENDING
-    DESCENDING = pymongo.DESCENDING
-
-
-class InspectionStatuses(str, Enum):
-    """
-    Statuses of the collection inspection
-    """
-
-    FAIL = "FAIL"
-    OK = "OK"
+__all__ = [
+    "SortDirection",
+]

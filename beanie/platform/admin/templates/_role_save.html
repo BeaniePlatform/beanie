@@ -1,0 +1,2 @@
+{% import "_icons.html" as icons %}
+<span id="role-save" class="rf-save"{% if oob %} hx-swap-oob="true"{% endif %}><button class="btn btn-primary" type="submit" form="role-form"{% if blocked %} disabled{% endif %}>{{ icons.icon("check") }}<span>Save role</span></button>{% if blocked %}<span class="muted">Save is off until {{ blocked }} {{ "problem is" if blocked == 1 else "problems are" }} fixed</span>{% endif %}</span>

@@ -1,0 +1,8 @@
+{
+  "name": "beanie-admin-script-tests",
+  "private": true,
+  "description": "jsdom for the script tests of the admin panel (see README.md)",
+  "devDependencies": {
+    "jsdom": "24.1.2"
+  }
+}

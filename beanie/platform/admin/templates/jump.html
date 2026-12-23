@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block content %}
+<h1 class="page-title">Which one?</h1>
+<p class="muted">More than one collection looks like {{ text }}.</p>
+<div class="panel">
+  {% for choice in choices %}
+  <div class="stat-row"><a class="mono" href="{{ choice.href }}">{{ choice.name }}</a></div>
+  {% endfor %}
+</div>
+{% endblock %}

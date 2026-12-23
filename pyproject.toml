@@ -5,16 +5,25 @@ build-backend = "flit_core.buildapi"
 [project]
 name = "beanie"
 dynamic = ["version"]
-description = "Asynchronous Python ODM for MongoDB"
+description = "Application-Aware Data Platform"
 readme = "README.md"
-requires-python = ">=3.10,<3.14"
-license = { file="LICENSE" }
+requires-python = ">=3.11,<3.16"
+license = "BUSL-1.1"
+license-files = [
+    "LICENSE",
+    "NOTICE",
+    "beanie/charts/fonts/Inter-OFL.txt",
+    "beanie/charts/fonts/NOTICE.txt",
+    "beanie/platform/admin/static/htmx.LICENSE",
+    "beanie/platform/admin/static/fonts/Inter-OFL.txt",
+    "beanie/platform/admin/static/fonts/JetBrainsMono-OFL.txt",
+    "beanie/platform/admin/static/icons/LICENSE.txt",
+]
 authors = [
-    {name = "Roman Right", email = "roman-right@protonmail.com"}
+    {name = "Roman Korolev", email = "roman@beanie.one"}
 ]
 keywords = ["mongodb", "odm", "orm", "pydantic", "mongo", "async", "python"]
 classifiers = [
-    "License :: OSI Approved :: Apache Software License",
     "Development Status :: 5 - Production/Stable",
     "Intended Audience :: Developers",
     "Operating System :: OS Independent",
@@ -24,91 +33,244 @@ classifiers = [
     "Programming Language :: Python",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3 :: Only",
-    "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
 ]
 dependencies = [
-    "pydantic>=2.4,<3.0",
+    "pydantic>=2.7,<3.0",
     "click>=7",
-    "lazy-model>=0.4.0,<1.0.0",
-    "pymongo>=4.11.0,!=4.15.0,<5.0.0",
+    "pymongo>=4.18.3,<5.0.0",
     "typing-extensions>=4.7",
+    # pymongo allows dnspython>=2.7.0, which has advisories
+    "dnspython>=2.9.2",
 ]
 
 [project.optional-dependencies]
 test = [
-    "pre-commit>=3.5.0",
-    "pytest>=9.0.0",
+    "flit_core >=3.11,<5",
+    "resvg-py>=0.5,<0.6",
+    "pytest>=9.0.3",
     "pytest-asyncio>=1.3.0",
     "pytest-cov>=7.0.0",
-    "dnspython>=2.1.0",
+    "pytest-xdist>=3.6",
+    "pytest-timeout>=2.4",
+    "pre-commit>=3.5.0",
     "ruff==0.14.14",
+    "cyclonedx-bom>=7",
+    "coverage>=7.10",
+    "dnspython>=2.9.2",
     "pyright>=0",
     "asgi-lifespan>=1.0.1",
-    "httpx>=0.23.0",
-    "fastapi<0.130.0",
+    "authlib>=1.9.1",
+    "google-auth>=2.63",
+    "msal>=1.40",
+    "okta-jwt-verifier>=0.5",
+    "auth0-python>=6.12",
+    "aiohttp>=3.14.4",
+    "pyjwt>=2.15.0",
+    "httpx2>=2.13",
+    "fastapi>=0.133.0",
+    "jinja2>=3.1.6",
+    "python-multipart>=0.0.31",
     "pydantic-settings>=2",
+    "mcp>=2.3",
     "pydantic-extra-types>=2",
     "pydantic[email]",
-    "time-machine>=3.2.0"
+    "time-machine>=3.2.0",
+    "redis>=5",
+    "valkey>=6",
+    "aiomcache>=0.8",
+    "pydantic-ai-slim[anthropic,openai,google]>=2.53.0",
+    "hypothesis>=6.100",
+    "fastapi-users-db-beanie>=5.0",
+    "uvicorn>=0.30",
+    "docker>=7.1",
+    "bcrypt>=4.0",
+    "argon2-cffi>=23.1",
+    "celery>=5.3",
+    "arq>=0.26",
+    "taskiq>=0.11",
+    "dramatiq>=1.17",
+    "nicegui>=3.12.0",
+    "reflex>=0.9",
+    "textual>=2.0",
+    "click>=8.1",
+    "typer>=0.12",
+    "jsonschema>=4.0",
+    "litestar>=2.25",
+    "flask>=3.1.3",
+    "pandas>=2.0; python_version < '3.12'",
+    "pandas>=2.1.1; python_version == '3.12'",
+    "pandas>=2.2.3; python_version == '3.13'",
+    "pandas>=2.3.3; python_version == '3.14'",
+    "pandas>=3.0.6; python_version >= '3.15'",
+    "polars>=1.0",
+    "pyarrow>=23.0.1; python_version < '3.15'",
+    "pyarrow>=26.0.0; python_version >= '3.15'",
+    "strawberry-graphql[pydantic]>=0.337",
+    "webauthn>=3.0.1,<4.0.0"
 ]
 doc = [
-    "Pygments>=2.8.0",
-    "Markdown>=3.3",
-    "pydoc-markdown>=4.8",
-    "mkdocs>=1.4",
-    "mkdocs-material>=9.0",
-    "jinja2>=3.0.3"
+    "Pygments>=2.20.0",
+    "Markdown>=3.8.1",
+    "mkdocstrings[python]>=0.29.0",
+    "black>=26.10.1",
+    "zensical>=0.1.1",
+    "jinja2>=3.1.6"
 ]
-queue = ["beanie-batteries-queue>=0.2"]
+queue = []
+auth = []
+auth-compat = ["bcrypt>=4.0", "argon2-cffi>=23.1"]
+fastapi = ["fastapi>=0.133.0", "starlette>=1.3.1"]
+auth-fastapi = ["fastapi>=0.133.0", "starlette>=1.3.1"]
+auth-starlette = ["starlette>=1.3.1"]
+auth-jwt = ["joserfc>=1.8", "cryptography>=50.0.0", "httpx2>=2.13"]
+auth-oauth = ["authlib>=1.9.1", "httpx2>=2.13", "cryptography>=50.0.0"]
+auth-google = ["authlib>=1.9.1", "httpx2>=2.13", "google-auth>=2.63", "requests>=2.33.0", "cryptography>=50.0.0"]
+auth-entra = ["authlib>=1.9.1", "httpx2>=2.13", "msal>=1.40", "cryptography>=50.0.0", "pyjwt>=2.15.0", "requests>=2.33.0"]
+auth-okta = ["authlib>=1.9.1", "httpx2>=2.13", "okta-jwt-verifier>=0.5", "aiohttp>=3.14.4", "cryptography>=50.0.0", "pyjwt>=2.15.0"]
+auth-keycloak = ["authlib>=1.9.1", "httpx2>=2.13", "cryptography>=50.0.0"]
+auth-auth0 = ["authlib>=1.9.1", "httpx2>=2.13", "auth0-python>=6.12", "aiohttp>=3.14.4", "cryptography>=50.0.0", "pyjwt>=2.15.0", "requests>=2.33.0"]
+auth-passkeys = ["webauthn>=3.0.1,<4.0.0", "cryptography>=50.0.0"]
+mcp = ["mcp>=2.3", "uvicorn>=0.30", "starlette>=1.3.1", "anyio>=4.0", "python-multipart>=0.0.31", "pyjwt>=2.15.0"]
+notebook = ["docker>=7.1", "requests>=2.33.0", "httpx2>=2.13", "starlette>=1.3.1", "uvicorn>=0.30"]
+admin = [
+    "anyio>=4.0",
+    # starlette 1.3.1 closes five advisories (CVE-2026-48710, 54282, 54283, 48818,
+    # 48817); fastapi allows it without an upper bound from 0.133 (#433)
+    "fastapi>=0.133.0",
+    "starlette>=1.3.1",
+    "jinja2>=3.1.6",
+    "uvicorn>=0.30",
+    "python-multipart>=0.0.31",
+    "cryptography>=50.0.0",
+    "httpx2>=2.13",
+]
+admin-chat = ["pydantic-ai-slim[anthropic,openai,google]>=2.53.0"]
+pandas = [
+    "pandas>=2.0; python_version < '3.12'",
+    "pandas>=2.1.1; python_version == '3.12'",
+    "pandas>=2.2.3; python_version == '3.13'",
+    "pandas>=2.3.3; python_version == '3.14'",
+    "pandas>=3.0.6; python_version >= '3.15'",
+]
+polars = ["polars>=1.0"]
+arrow = [
+    "pyarrow>=23.0.1; python_version < '3.15'",
+    "pyarrow>=26.0.0; python_version >= '3.15'",
+]
+# When the pin of resvg-py goes up, re-check the licenses of its bundled
+# Rust crates for MPL, GPL, and LGPL. Checked for 0.5: MIT, Apache-2.0, BSD, Zlib.
+charts = ["resvg-py>=0.5,<0.6"]
+graphql = ["strawberry-graphql[pydantic]>=0.337"]
+cache-redis = ["redis>=5", "pyjwt>=2.15.0"]
+cache-valkey = ["valkey>=6"]
+cache-memcached = ["aiomcache>=0.8"]
+vector = ["pydantic-ai-slim>=2.53.0"]
+vector-openai = ["pydantic-ai-slim[openai]>=2.53.0"]
+vector-cohere = ["pydantic-ai-slim[cohere]>=2.53.0"]
+vector-voyageai = ["pydantic-ai-slim[voyageai]>=2.53.0"]
+vector-google = ["pydantic-ai-slim[google]>=2.53.0"]
+vector-bedrock = ["pydantic-ai-slim[bedrock]>=2.53.0"]
+vector-sentence-transformers = ["pydantic-ai-slim[sentence-transformers]>=2.53.0"]
 ci = [
-    "tomli>=2.2.1,<3.0.0; python_version < '3.11'",
-    "tomli-w>=1.0.0,<2.0.0",
-    "requests",
+    "requests>=2.33.0",
     "types-requests",
+    "pyyaml>=6.0.1",
+    "types-pyyaml",
 ]
-aws = ["pymongo[aws]>=4.11.0,!=4.15.0,<5.0.0"]
-encryption = ["pymongo[encryption]>=4.11.0,!=4.15.0,<5.0.0"]
-gssapi = ["pymongo[gssapi]>=4.11.0,!=4.15.0,<5.0.0"]
-ocsp = ["pymongo[ocsp]>=4.11.0,!=4.15.0,<5.0.0"]
-snappy = ["pymongo[snappy]>=4.11.0,!=4.15.0,<5.0.0"]
-zstd = ["pymongo[zstd]>=4.11.0,!=4.15.0,<5.0.0"]
+aws = ["pymongo[aws]>=4.18.3,<5.0.0"]
+encryption = ["pymongo[encryption]>=4.18.3,<5.0.0", "pymongocrypt>=1.21.4,<2.0.0", "cryptography>=50.0.0"]
+gssapi = ["pymongo[gssapi]>=4.18.3,<5.0.0"]
+ocsp = ["pymongo[ocsp]>=4.18.3,<5.0.0"]
+snappy = ["pymongo[snappy]>=4.18.3,<5.0.0"]
+zstd = ["pymongo[zstd]>=4.18.3,<5.0.0"]
 
 [project.urls]
-homepage = "https://beanie-odm.dev"
-repository = "https://github.com/BeanieODM/beanie"
+homepage = "https://beanie.one"
+documentation = "https://docs.beanie.one"
+repository = "https://github.com/BeaniePlatform/beanie"
 
 [project.scripts]
-beanie = "beanie.executors.migrate:migrations"
+beanie = "beanie.executors.cli:main"
 
 # TOOLS
 
 [tool.coverage.run]
 branch = true
 source = ["beanie"]
+# Code that runs in a child process (the atexit hook of beanie.sync, tests that
+# start python) is measured too; the data files are combined by pytest-cov.
+patch = ["subprocess"]
+parallel = true
+# Paths relative to the repository, so that the data of different CI jobs
+# (other runners, other Python versions) combine into one report.
+relative_files = true
 
 [tool.coverage.report]
 ignore_errors = true
 show_missing = true
-fail_under = 80
+# No single number for the whole package here: the per-package floors in
+# tests/ci/coverage_floors.json are checked by tests/ci/coverage_check.py;
+# a job that runs a few test files measures little by design.
+# Code that never runs is left out of the count: the signatures of @overload
+# (they are for the type checker, their body is "..."), the bodies of
+# @abstractmethod (a subclass has the code), and TYPE_CHECKING blocks. A
+# decorated function is excluded as a whole. Nothing else is excluded, and
+# the code carries no "pragma: no cover" marks for this.
 exclude_lines = [
-    'pragma: no cover',
-    'if TYPE_CHECKING:',
-    'if typing.TYPE_CHECKING:',
-    'if __name__ == .__main__.:'
+    '^\s*if (?:typing\.)?TYPE_CHECKING:',
+    '^\s*if __name__ == ["\x27]__main__["\x27]:',
+    '^\s*@(?:typing\.)?overload\b',
+    '^\s*@(?:abc\.)?abstractmethod\b',
 ]
 
 [tool.pytest]
 minversion = "9.0"
-addopts = ["--cov"]
+# No coverage by default: tracing costs time on every run. The CI job that
+# measures coverage and any targeted run that needs it say `--cov=beanie`
+# (branch coverage is on in [tool.coverage.run]).
+# --strict-markers: a marker that is not listed below is an error, so an
+# environment need (`replica_set`, `atlas`...) cannot be misspelled.
+# --strict-config: an unknown option of this section is an error.
+# --import-mode=importlib: test files are imported by their path, so two
+# files with the same name in two folders do not clash.
+addopts = ["--strict-markers", "--strict-config", "--import-mode=importlib"]
+# The root of the checkout and the notebook kernel package come first on
+# sys.path, so a run imports this checkout and not the one the shared
+# virtualenv is installed from (tests/ci/test_the_checkout_under_test_is_imported.py).
+pythonpath = ["."]
+xfail_strict = true
+timeout = "300"
+markers = [
+    # Layer: what a test proves. Every test file has exactly one layer, from
+    # a pytestmark or from the default of its folder (tests/support/layers.py).
+    "unit: one module or class, one rule",
+    "feature: parts of the library working together inside, with the database",
+    "scenario: a user story through the public API only, as a docs page shows it",
+    "contract: one test per row of the behavior sheet of an area",
+    "e2e: the product from outside (process, port, CLI, container); not in the default run",
+    "browser: admin pages driven by Playwright; not in the default run",
+    "visual: screenshots against a stored baseline; not in the default run",
+    # Environment: what the test needs besides one plain MongoDB.
+    "slow: a test that takes seconds for its own work (a real browser, a child process, a container, a long wait); a fast run leaves them out with -m 'not slow'",
+    "container: needs Docker",
+    "replica_set: needs a MongoDB replica set",
+    "standalone: needs a MongoDB without a replica set",
+    "mongo_version: reads the server version and branches or skips by it",
+    "queryable_encryption: needs a replica set 7.0 or later and pymongocrypt",
+    "crypto: needs the encryption extra (pymongocrypt)",
+    "cache_server: needs a Redis, Valkey or Memcached server",
+    "atlas: needs Atlas Search (Atlas or Atlas Local)",
+    "model_key: needs an API key of a model provider; never in the default run",
+]
 testpaths = [
     "tests",
 ]
-filterwarnings = [
-    "error"
-]
+filterwarnings = ["error"]
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "session"
 asyncio_default_test_loop_scope = "session"
@@ -121,12 +283,24 @@ database_name = "beanie_db"
 ignore_missing_imports = true
 
 [tool.pyright]
-include = ["tests/typing", "beanie"]
+include = [
+    "tests/typing",
+    "tests/ci",
+    "beanie",
+]
 
 [tool.ruff]
+# Beanie's own minimum supported Python is 3.11 (see [project] requires-python
+# above) - telling Ruff the same lets pyupgrade (the "UP" rules below) safely
+# rewrite anything older than that (e.g. `Optional[X]` -> `X | None`,
+# `List[X]` -> `list[X]`) without producing syntax that would break on the
+# oldest version Beanie still promises to run on.
+target-version = "py311"
 line-length = 79
 fix = true
-target-version = "py310"
+# Directories that either aren't Python (docs) or aren't ours to lint
+# (caches, venvs, build output) - linting them wastes time and can trip on
+# generated/vendored content we don't control.
 exclude = [
     ".git",
     ".mypy_cache",
@@ -137,7 +311,7 @@ exclude = [
     "venv",
     "build",
     "dist",
-    "docs"
+    "docs",
 ]
 
 [tool.ruff.lint.pycodestyle]
@@ -148,51 +322,23 @@ parametrize-names-type = "csv"
 
 [tool.ruff.lint]
 preview = true
-select =  [
-    # pycodestyle
-    "E",
-    "W",
-     # isort
-    "I",
-    # pyflakes
-    "F",
-    # pyupgrade
-    "UP",
-    # flake8-bugbear
-    "B",
-    # flake8-simplify
-    "SIM",
-    # Ruff specific
-    "RUF",
-    # Pytest
-    "PT"
-]
+select = ["E", "W", "I", "F", "UP", "B", "SIM", "RUF", "PT"]
 ignore = [
     "E501",
     "RUF005",
     "RUF012",
     "RUF022",
-    "SIM112",
-    # Ignored for now, pending fix
-    "W505",
     "B006",
     "B904",
     "RUF015",
     "RUF036",
-    "RUF067", # `__init__` module should only contain docstrings and re-exports
+    "RUF067",
     "SIM102",
     "SIM103",
-    "SIM108",
-    "SIM118",
-    "PT011"
+    "PT011",
 ]
 # Allow unused variables when underscore-prefixed.
 dummy-variable-rgx = "^(_+|(_+[a-zA-Z0-9_]*[a-zA-Z0-9]+?))$"
 
 [tool.ruff.lint.per-file-ignores]
-"tests/*" = [
-    # Allow lambda expressions in tests
-    "E711",
-    # Suppress useless attribute access in tests
-    "B018"
-]
+"tests/*" = ["E711", "B018"]

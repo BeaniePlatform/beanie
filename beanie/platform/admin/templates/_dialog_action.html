@@ -1,0 +1,11 @@
+<form class="panel{% if in_dialog %} dialog-panel{% endif %}" method="post" action="{{ run_url }}"{% if in_dialog %} hx-post="{{ run_url }}" hx-target="#admin-dialog-body" hx-swap="innerHTML"{% endif %}>
+  <h2{% if in_dialog %} class="dialog-title" id="admin-dialog-title"{% endif %}>{{ label }}</h2>
+  <p>This runs on {{ count }} document{{ "s" if count != 1 }}:</p>
+  <p class="mono">{{ sample | join(", ") }}{% if more %} and {{ more }} more{% endif %}</p>
+  <input type="hidden" name="action" value="{{ action_id }}">
+  {% for i in ids %}<input type="hidden" name="id" value="{{ i }}">{% endfor %}
+  <div class="actions">
+    <button class="btn btn-primary" type="submit">Run on {{ count }} document{{ "s" if count != 1 }}</button>
+    {% if in_dialog %}<button class="btn btn-secondary" type="button" data-dialog-close>Cancel</button>{% else %}<a class="btn btn-secondary" href="{{ back }}">Cancel</a>{% endif %}
+  </div>
+</form>

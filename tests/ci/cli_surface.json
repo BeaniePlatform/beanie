@@ -1,0 +1,3199 @@
+{
+ "beanie": {
+  "hidden": false,
+  "parameters": [
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--root"
+    ],
+    "required": false
+   }
+  ]
+ },
+ "beanie admin": {
+  "hidden": false,
+  "parameters": [
+   {
+    "flag": true,
+    "kind": "option",
+    "names": [
+     "--allow-hard-delete",
+     "--no-allow-hard-delete"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--allowed-hosts"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--analysis-max-rows"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--approval-days"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--approval-default-role"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--approval-rejected-days"
+    ],
+    "required": false
+   },
+   {
+    "flag": true,
+    "kind": "option",
+    "names": [
+     "--assistant",
+     "--no-assistant"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--assistant-auto-limit"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--assistant-chat-ttl"
+    ],
+    "required": false
+   },
+   {
+    "envvar": [
+     "BEANIE_CONFIG"
+    ],
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--config"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--connect-timeout-ms"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--connection-string"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--connection-string-env"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--connection-string-file"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--database"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--default-limit"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--exclude-names"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--exclude-prefixes"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--forwarded-allow-ips"
+    ],
+    "required": false
+   },
+   {
+    "flag": true,
+    "kind": "option",
+    "names": [
+     "--history",
+     "--no-history"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--history-memory-entries"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--history-ttl"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--host"
+    ],
+    "required": false
+   },
+   {
+    "flag": true,
+    "kind": "option",
+    "names": [
+     "--insecure-cookies",
+     "--no-insecure-cookies"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--keys-env"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--keys-file"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--max-affected"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--max-cell-output"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--max-cell-text"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--max-cell-value"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--max-cells"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--max-code"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--max-column-name"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--max-columns"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--max-error-message"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--max-error-name"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--max-failed-message"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--max-file-compressed"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--max-import-title"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--max-limit"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--max-notebook-title"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--max-notebooks"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--max-reason"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--max-rows"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--max-scan-docs"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--max-source-name"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--max-stream"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--max-stream-slack"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--max-text"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--max-time-ms"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--max-upload"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--max-waiting"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--mcp-url"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--mode"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--models"
+    ],
+    "required": false
+   },
+   {
+    "flag": true,
+    "kind": "option",
+    "names": [
+     "--no-proxy-headers",
+     "--proxy-headers"
+    ],
+    "required": false
+   },
+   {
+    "flag": true,
+    "kind": "option",
+    "names": [
+     "--no-store-sensitive-outputs",
+     "--store-sensitive-outputs"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--notebook"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--notebook-folder"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--notebook-gateway"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--notebook-gateway-token-env"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--notebook-image"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--notebook-import-parallel"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--notebook-runner"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--notebook-runner-token-env"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--notebook-runners"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--notebook-timeout"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--notebook-uri-env"
+    ],
+    "required": false
+   },
+   {
+    "flag": true,
+    "kind": "option",
+    "names": [
+     "--open"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--output-retention-days"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--port"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--run"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--secret-env"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--select-names"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--select-prefixes"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--service-collection"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--session-absolute-timeout"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--session-idle-timeout"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--title"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--tls-cert"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--tls-key"
+    ],
+    "required": false
+   }
+  ]
+ },
+ "beanie admin history": {
+  "hidden": false,
+  "parameters": []
+ },
+ "beanie admin history retain": {
+  "hidden": false,
+  "parameters": [
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--collection"
+    ],
+    "required": false
+   },
+   {
+    "flag": true,
+    "kind": "option",
+    "names": [
+     "--dry-run"
+    ],
+    "required": false
+   },
+   {
+    "flag": true,
+    "kind": "option",
+    "names": [
+     "--only-missing"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--operator"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--ttl"
+    ],
+    "required": true
+   },
+   {
+    "flag": true,
+    "kind": "option",
+    "names": [
+     "--yes"
+    ],
+    "required": false
+   }
+  ]
+ },
+ "beanie admin role": {
+  "hidden": false,
+  "parameters": []
+ },
+ "beanie admin role create": {
+  "hidden": false,
+  "parameters": [
+   {
+    "kind": "argument",
+    "names": [
+     "name"
+    ],
+    "required": true
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--collections"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--exclude-name"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--exclude-prefix"
+    ],
+    "required": false
+   },
+   {
+    "flag": true,
+    "kind": "option",
+    "names": [
+     "--for-tokens"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--mode"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--models"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--notebook-login"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--preset"
+    ],
+    "required": false
+   },
+   {
+    "flag": true,
+    "kind": "option",
+    "names": [
+     "--replace"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--right"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--select-name"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--select-prefix"
+    ],
+    "required": false
+   }
+  ]
+ },
+ "beanie admin role delete": {
+  "hidden": false,
+  "parameters": [
+   {
+    "kind": "argument",
+    "names": [
+     "name"
+    ],
+    "required": true
+   }
+  ]
+ },
+ "beanie admin role list": {
+  "hidden": false,
+  "parameters": []
+ },
+ "beanie admin token": {
+  "hidden": false,
+  "parameters": []
+ },
+ "beanie admin token create": {
+  "hidden": false,
+  "parameters": [
+   {
+    "kind": "argument",
+    "names": [
+     "user"
+    ],
+    "required": true
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--expires"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--name"
+    ],
+    "required": true
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--scope"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--select-name"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--select-prefix"
+    ],
+    "required": false
+   }
+  ]
+ },
+ "beanie admin token list": {
+  "hidden": false,
+  "parameters": [
+   {
+    "kind": "argument",
+    "names": [
+     "user"
+    ],
+    "required": true
+   }
+  ]
+ },
+ "beanie admin token revoke": {
+  "hidden": false,
+  "parameters": [
+   {
+    "kind": "argument",
+    "names": [
+     "name"
+    ],
+    "required": true
+   },
+   {
+    "kind": "argument",
+    "names": [
+     "user"
+    ],
+    "required": true
+   }
+  ]
+ },
+ "beanie admin user": {
+  "hidden": false,
+  "parameters": []
+ },
+ "beanie admin user create": {
+  "hidden": false,
+  "parameters": [
+   {
+    "kind": "argument",
+    "names": [
+     "name"
+    ],
+    "required": true
+   },
+   {
+    "flag": true,
+    "kind": "option",
+    "names": [
+     "--password"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--role"
+    ],
+    "required": true
+   }
+  ]
+ },
+ "beanie admin user delete": {
+  "hidden": false,
+  "parameters": [
+   {
+    "kind": "argument",
+    "names": [
+     "name"
+    ],
+    "required": true
+   }
+  ]
+ },
+ "beanie admin user list": {
+  "hidden": false,
+  "parameters": []
+ },
+ "beanie admin user password": {
+  "hidden": false,
+  "parameters": [
+   {
+    "kind": "argument",
+    "names": [
+     "name"
+    ],
+    "required": true
+   }
+  ]
+ },
+ "beanie admin user role": {
+  "hidden": false,
+  "parameters": [
+   {
+    "kind": "argument",
+    "names": [
+     "name"
+    ],
+    "required": true
+   },
+   {
+    "kind": "argument",
+    "names": [
+     "roles"
+    ],
+    "required": true
+   }
+  ]
+ },
+ "beanie auth": {
+  "hidden": false,
+  "parameters": []
+ },
+ "beanie auth keys": {
+  "hidden": false,
+  "parameters": []
+ },
+ "beanie auth keys new": {
+  "hidden": false,
+  "parameters": [
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--alg"
+    ],
+    "required": false
+   },
+   {
+    "flag": true,
+    "kind": "option",
+    "names": [
+     "--force"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--kid"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--out"
+    ],
+    "required": false
+   }
+  ]
+ },
+ "beanie compat": {
+  "hidden": false,
+  "parameters": []
+ },
+ "beanie compat check": {
+  "hidden": false,
+  "parameters": [
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--connect-timeout-ms"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--connection-string"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--connection-string-env"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--connection-string-file"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--database"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--format"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--models"
+    ],
+    "required": true
+   },
+   {
+    "flag": true,
+    "kind": "option",
+    "names": [
+     "--v2-compatibility"
+    ],
+    "required": false
+   }
+  ]
+ },
+ "beanie compat upgrade": {
+  "hidden": false,
+  "parameters": [
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--connect-timeout-ms"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--connection-string"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--connection-string-env"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--connection-string-file"
+    ],
+    "required": false
+   },
+   {
+    "flag": true,
+    "kind": "option",
+    "names": [
+     "--create"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--database"
+    ],
+    "required": false
+   },
+   {
+    "flag": true,
+    "kind": "option",
+    "names": [
+     "--dry-run"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--models"
+    ],
+    "required": true
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--on-conflict"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--out"
+    ],
+    "required": true
+   },
+   {
+    "flag": true,
+    "kind": "option",
+    "names": [
+     "--reverse"
+    ],
+    "required": false
+   },
+   {
+    "flag": true,
+    "kind": "option",
+    "names": [
+     "--v2-compatibility"
+    ],
+    "required": false
+   }
+  ]
+ },
+ "beanie diff": {
+  "hidden": false,
+  "parameters": [
+   {
+    "flag": true,
+    "kind": "option",
+    "names": [
+     "--all-collections"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--collection",
+     "-c"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--collection-prefix"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--connect-timeout-ms"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--connection-string"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--connection-string-env"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--connection-string-file"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--database"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--exclude"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--exclude-prefix"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--fail-on"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--format"
+    ],
+    "required": false
+   },
+   {
+    "flag": true,
+    "kind": "option",
+    "names": [
+     "--ignore-validator"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--max-documents"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--max-time-ms"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--models"
+    ],
+    "required": true
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--sample"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--schema"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--strategy"
+    ],
+    "required": false
+   }
+  ]
+ },
+ "beanie embedding-worker": {
+  "hidden": false,
+  "parameters": [
+   {
+    "kind": "argument",
+    "names": [
+     "model"
+    ],
+    "required": true
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--batch-size"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--connect-timeout-ms"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--connection-string"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--connection-string-env"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--connection-string-file"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--database"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--lease-seconds"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--max-wait"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--retries"
+    ],
+    "required": false
+   }
+  ]
+ },
+ "beanie generate": {
+  "hidden": false,
+  "parameters": []
+ },
+ "beanie generate app": {
+  "hidden": false,
+  "parameters": [
+   {
+    "flag": true,
+    "kind": "option",
+    "names": [
+     "--all"
+    ],
+    "required": false
+   },
+   {
+    "flag": true,
+    "kind": "option",
+    "names": [
+     "--auth",
+     "--no-auth"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--collection",
+     "-c"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--collection-prefix"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--connect-timeout-ms"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--connection-string"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--connection-string-env"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--connection-string-file"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--database"
+    ],
+    "required": false
+   },
+   {
+    "flag": true,
+    "kind": "option",
+    "names": [
+     "--dry-run"
+    ],
+    "required": false
+   },
+   {
+    "flag": true,
+    "kind": "option",
+    "names": [
+     "--enums"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--exclude"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--exclude-prefix"
+    ],
+    "required": false
+   },
+   {
+    "flag": true,
+    "kind": "option",
+    "names": [
+     "--force"
+    ],
+    "required": false
+   },
+   {
+    "flag": true,
+    "kind": "option",
+    "names": [
+     "--ignore-validator"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--max-documents"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--max-time-ms"
+    ],
+    "required": false
+   },
+   {
+    "flag": true,
+    "kind": "option",
+    "names": [
+     "--mcp",
+     "--no-mcp"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--out"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--sample"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--schema"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--strategy"
+    ],
+    "required": false
+   }
+  ]
+ },
+ "beanie generate models": {
+  "hidden": false,
+  "parameters": [
+   {
+    "flag": true,
+    "kind": "option",
+    "names": [
+     "--all"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--collection",
+     "-c"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--collection-prefix"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--connect-timeout-ms"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--connection-string"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--connection-string-env"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--connection-string-file"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--database"
+    ],
+    "required": false
+   },
+   {
+    "flag": true,
+    "kind": "option",
+    "names": [
+     "--dry-run"
+    ],
+    "required": false
+   },
+   {
+    "flag": true,
+    "kind": "option",
+    "names": [
+     "--enums"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--exclude"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--exclude-prefix"
+    ],
+    "required": false
+   },
+   {
+    "flag": true,
+    "kind": "option",
+    "names": [
+     "--ignore-validator"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--max-documents"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--max-time-ms"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--models"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--out"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--sample"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--schema"
+    ],
+    "required": false
+   },
+   {
+    "flag": true,
+    "kind": "option",
+    "names": [
+     "--stdout"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--strategy"
+    ],
+    "required": false
+   }
+  ]
+ },
+ "beanie inspect": {
+  "hidden": false,
+  "parameters": [
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--collection",
+     "-c"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--collection-prefix"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--connect-timeout-ms"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--connection-string"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--connection-string-env"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--connection-string-file"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--database"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--exclude"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--exclude-prefix"
+    ],
+    "required": false
+   },
+   {
+    "flag": true,
+    "kind": "option",
+    "names": [
+     "--force"
+    ],
+    "required": false
+   },
+   {
+    "flag": true,
+    "kind": "option",
+    "names": [
+     "--ignore-validator"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--max-documents"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--max-time-ms"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--out"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--sample"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--strategy"
+    ],
+    "required": false
+   }
+  ]
+ },
+ "beanie mcp": {
+  "hidden": false,
+  "parameters": [
+   {
+    "flag": true,
+    "kind": "option",
+    "names": [
+     "--allow-hard-delete",
+     "--no-allow-hard-delete"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--allowed-hosts"
+    ],
+    "required": false
+   },
+   {
+    "envvar": [
+     "BEANIE_CONFIG"
+    ],
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--config"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--connect-timeout-ms"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--connection-string"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--connection-string-env"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--connection-string-file"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--database"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--default-limit"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--exclude-names"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--exclude-prefixes"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--forwarded-allow-ips"
+    ],
+    "required": false
+   },
+   {
+    "flag": true,
+    "kind": "option",
+    "names": [
+     "--history",
+     "--no-history"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--history-memory-entries"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--history-ttl"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--host"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--keys-env"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--keys-file"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--max-affected"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--max-limit"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--max-scan-docs"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--max-time-ms"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--models"
+    ],
+    "required": false
+   },
+   {
+    "flag": true,
+    "kind": "option",
+    "names": [
+     "--no-proxy-headers",
+     "--proxy-headers"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--port"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--run"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--select-names"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--select-prefixes"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--service-collection"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--transport"
+    ],
+    "required": false
+   }
+  ]
+ },
+ "beanie mcp history": {
+  "hidden": false,
+  "parameters": []
+ },
+ "beanie mcp history retain": {
+  "hidden": false,
+  "parameters": [
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--collection"
+    ],
+    "required": false
+   },
+   {
+    "flag": true,
+    "kind": "option",
+    "names": [
+     "--dry-run"
+    ],
+    "required": false
+   },
+   {
+    "flag": true,
+    "kind": "option",
+    "names": [
+     "--only-missing"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--operator"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--ttl"
+    ],
+    "required": true
+   },
+   {
+    "flag": true,
+    "kind": "option",
+    "names": [
+     "--yes"
+    ],
+    "required": false
+   }
+  ]
+ },
+ "beanie mcp role": {
+  "hidden": false,
+  "parameters": []
+ },
+ "beanie mcp role create": {
+  "hidden": false,
+  "parameters": [
+   {
+    "kind": "argument",
+    "names": [
+     "name"
+    ],
+    "required": true
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--collections"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--exclude-name"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--exclude-prefix"
+    ],
+    "required": false
+   },
+   {
+    "flag": true,
+    "kind": "option",
+    "names": [
+     "--for-tokens"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--mode"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--models"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--notebook-login"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--preset"
+    ],
+    "required": false
+   },
+   {
+    "flag": true,
+    "kind": "option",
+    "names": [
+     "--replace"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--right"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--select-name"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--select-prefix"
+    ],
+    "required": false
+   }
+  ]
+ },
+ "beanie mcp role delete": {
+  "hidden": false,
+  "parameters": [
+   {
+    "kind": "argument",
+    "names": [
+     "name"
+    ],
+    "required": true
+   }
+  ]
+ },
+ "beanie mcp role list": {
+  "hidden": false,
+  "parameters": []
+ },
+ "beanie mcp token": {
+  "hidden": false,
+  "parameters": []
+ },
+ "beanie mcp token create": {
+  "hidden": false,
+  "parameters": [
+   {
+    "kind": "argument",
+    "names": [
+     "user"
+    ],
+    "required": true
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--expires"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--name"
+    ],
+    "required": true
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--scope"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--select-name"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--select-prefix"
+    ],
+    "required": false
+   }
+  ]
+ },
+ "beanie mcp token list": {
+  "hidden": false,
+  "parameters": [
+   {
+    "kind": "argument",
+    "names": [
+     "user"
+    ],
+    "required": true
+   }
+  ]
+ },
+ "beanie mcp token revoke": {
+  "hidden": false,
+  "parameters": [
+   {
+    "kind": "argument",
+    "names": [
+     "name"
+    ],
+    "required": true
+   },
+   {
+    "kind": "argument",
+    "names": [
+     "user"
+    ],
+    "required": true
+   }
+  ]
+ },
+ "beanie mcp user": {
+  "hidden": false,
+  "parameters": []
+ },
+ "beanie mcp user create": {
+  "hidden": false,
+  "parameters": [
+   {
+    "kind": "argument",
+    "names": [
+     "name"
+    ],
+    "required": true
+   },
+   {
+    "flag": true,
+    "kind": "option",
+    "names": [
+     "--password"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--role"
+    ],
+    "required": true
+   }
+  ]
+ },
+ "beanie mcp user delete": {
+  "hidden": false,
+  "parameters": [
+   {
+    "kind": "argument",
+    "names": [
+     "name"
+    ],
+    "required": true
+   }
+  ]
+ },
+ "beanie mcp user list": {
+  "hidden": false,
+  "parameters": []
+ },
+ "beanie mcp user password": {
+  "hidden": false,
+  "parameters": [
+   {
+    "kind": "argument",
+    "names": [
+     "name"
+    ],
+    "required": true
+   }
+  ]
+ },
+ "beanie mcp user role": {
+  "hidden": false,
+  "parameters": [
+   {
+    "kind": "argument",
+    "names": [
+     "name"
+    ],
+    "required": true
+   },
+   {
+    "kind": "argument",
+    "names": [
+     "roles"
+    ],
+    "required": true
+   }
+  ]
+ },
+ "beanie migrations": {
+  "hidden": false,
+  "parameters": []
+ },
+ "beanie migrations new": {
+  "hidden": false,
+  "parameters": [
+   {
+    "flag": true,
+    "kind": "option",
+    "names": [
+     "--create"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--name",
+     "-n"
+    ],
+    "required": true
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--out"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--path"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "-p"
+    ],
+    "required": false
+   }
+  ]
+ },
+ "beanie migrations run": {
+  "hidden": false,
+  "parameters": [
+   {
+    "flag": true,
+    "kind": "option",
+    "names": [
+     "--allow-index-dropping",
+     "--forbid-index-dropping"
+    ],
+    "required": false
+   },
+   {
+    "flag": true,
+    "kind": "option",
+    "names": [
+     "--backward"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--connection-string"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--connection-string-env"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--connection-string-file"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--connection-uri"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--database"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--database_name"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--distance",
+     "-d"
+    ],
+    "required": false
+   },
+   {
+    "flag": true,
+    "kind": "option",
+    "names": [
+     "--forward"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--ignore-file"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--keys-env"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--keys-file"
+    ],
+    "required": false
+   },
+   {
+    "flag": true,
+    "kind": "option",
+    "names": [
+     "--no-use-transaction",
+     "--use-transaction"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--out"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--path"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "-db"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "-p"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "-uri"
+    ],
+    "required": false
+   }
+  ]
+ },
+ "beanie notebook": {
+  "hidden": false,
+  "parameters": []
+ },
+ "beanie notebook image": {
+  "hidden": false,
+  "parameters": []
+ },
+ "beanie notebook image check": {
+  "hidden": false,
+  "parameters": [
+   {
+    "kind": "argument",
+    "names": [
+     "image"
+    ],
+    "required": true
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--engine-socket"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--expect"
+    ],
+    "required": true
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--modules"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--timeout"
+    ],
+    "required": false
+   }
+  ]
+ },
+ "beanie notebook image describe": {
+  "hidden": false,
+  "parameters": [
+   {
+    "kind": "argument",
+    "names": [
+     "modules"
+    ],
+    "required": true
+   }
+  ]
+ },
+ "beanie notebook login-plan": {
+  "hidden": false,
+  "parameters": [
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--connect-timeout-ms"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--connection-string"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--connection-string-env"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--connection-string-file"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--database"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--exclude-name"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--exclude-prefix"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--format"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--models"
+    ],
+    "required": false
+   },
+   {
+    "flag": true,
+    "kind": "option",
+    "names": [
+     "--replace"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--role"
+    ],
+    "required": true
+   }
+  ]
+ },
+ "beanie notebook-runner": {
+  "hidden": false,
+  "parameters": [
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--age-seconds"
+    ],
+    "required": false
+   },
+   {
+    "flag": true,
+    "kind": "option",
+    "names": [
+     "--allow-remote"
+    ],
+    "required": false
+   },
+   {
+    "flag": true,
+    "kind": "option",
+    "names": [
+     "--allow-tag"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--cell-seconds"
+    ],
+    "required": false
+   },
+   {
+    "flag": true,
+    "kind": "option",
+    "names": [
+     "--check"
+    ],
+    "required": false
+   },
+   {
+    "envvar": [
+     "BEANIE_CONFIG"
+    ],
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--config"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--cpus"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--engine-socket"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--idle-seconds"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--image"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--listen"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--login-env"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--login-file"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--memory-mb"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--named-login"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--named-login-file"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--panel-token-file"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--panel-url"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--per-person"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--pids"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--relay-directory"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--runner-id"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--runtime"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--socket"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--token-file"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--total"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--work-mb"
+    ],
+    "required": false
+   }
+  ]
+ },
+ "beanie sensitive": {
+  "hidden": false,
+  "parameters": [
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--format"
+    ],
+    "required": false
+   },
+   {
+    "flag": false,
+    "kind": "option",
+    "names": [
+     "--models"
+    ],
+    "required": true
+   }
+  ]
+ }
+}

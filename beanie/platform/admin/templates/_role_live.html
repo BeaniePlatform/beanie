@@ -1,0 +1,21 @@
+{% import "_icons.html" as icons %}
+<div id="role-live" class="rf-live">
+  <div class="rf-summary">
+    <div class="rf-title">What this role can do</div>
+    {% for line in lines %}
+    <div class="rf-line{% if line.tone %} rf-line-{{ line.tone }}{% endif %}{% if line.label == 'Notebook' %} rf-line-box{% endif %}">
+      {% if line.label == 'Notebook' %}{{ icons.icon("triangle-alert") }}<span>{{ line.text }}</span>
+      {% else %}<span class="rf-line-label mono">{{ line.label }}</span><span>{{ line.text }}</span>{% endif %}
+    </div>
+    {% endfor %}
+  </div>
+  <div id="role-problems">
+    {% for problem in problems %}
+    <div class="notice notice-danger" role="alert">{{ icons.icon("circle-alert") }}<span>{{ problem }}</span></div>
+    {% endfor %}
+    {% for text in warnings %}
+    <div class="notice notice-warn">{{ icons.icon("triangle-alert") }}<span>{{ text }}</span></div>
+    {% endfor %}
+  </div>
+  {% if answer %}{% with oob = true %}{% include "_role_save.html" %}{% endwith %}{% endif %}
+</div>

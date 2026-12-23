@@ -1,4 +1,4 @@
 Code of Conduct
 ---------------
 
-Please check [this page in the documentation](https://roman-right.github.io/beanie/code-of-conduct/).
+Please check [the Beanie Code of Conduct](https://github.com/BeaniePlatform/beanie/blob/main/CODE_OF_CONDUCT.md).

@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% set tab = "users" %}
+{% block secondary %}{% include "_account_nav.html" %}{% endblock %}
+{% block content %}
+<h1>Users</h1>
+{% include "_account_tabs.html" %}
+
+<div class="panel scroll">
+  <table class="table">
+    <thead><tr><th scope="col">Name</th><th scope="col">Roles</th><th scope="col">Change roles</th><th scope="col">New password</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr></thead>
+    <tbody>
+    {% for user in users %}
+    <tr>
+      <td>{{ user.name }}{% if user.name == self_name %} <span class="muted">(you)</span>{% endif %}</td>
+      <td>{{ user.roles | join(", ") }}</td>
+      <td>
+        <form method="post" action="{{ urls.role }}" class="inline">
+          <input type="hidden" name="name" value="{{ user.name }}">
+          <select class="input" name="role" multiple aria-label="Roles of {{ user.name }}">
+            {% for r in roles %}<option value="{{ r }}"{% if r in user.roles %} selected{% endif %}>{{ r }}</option>{% endfor %}
+          </select>
+          <button class="btn btn-secondary" type="submit">Set</button>
+        </form>
+      </td>
+      <td>
+        <form method="post" action="{{ urls.password }}" class="user-pw-form">
+          <input type="hidden" name="name" value="{{ user.name }}">
+          <div class="user-pw-row">
+            <input class="input" type="password" name="password" autocomplete="new-password" aria-label="New password of {{ user.name }}">
+            <button class="btn btn-secondary" type="submit">Set</button>
+          </div>
+          <label class="check" title="API tokens end only with the box">
+            <input type="hidden" name="end_tokens_shown" value="1">
+            <input type="checkbox" name="end_tokens" value="on" checked>
+            also end the API tokens
+          </label>
+        </form>
+      </td>
+      <td>
+        <form method="post" action="{{ urls.delete }}" class="inline">
+          <input type="hidden" name="name" value="{{ user.name }}">
+          <button class="btn btn-secondary" type="submit">Remove</button>
+        </form>
+      </td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<form class="panel" method="post" action="{{ urls.add }}">
+  <h2>New user</h2>
+  <label>Name
+    <input class="input" name="name" required maxlength="64">
+  </label>
+  <label>Password
+    <input class="input" type="password" name="password" autocomplete="new-password" required>
+  </label>
+  <label>Roles
+    <select class="input" name="role" multiple>
+      {% for r in roles %}<option value="{{ r }}">{{ r }}</option>{% endfor %}
+    </select>
+  </label>
+  <div class="actions"><button class="btn btn-primary" type="submit">Add user</button></div>
+</form>
+{% endblock %}

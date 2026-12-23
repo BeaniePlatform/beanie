@@ -1,7 +1,31 @@
-[data-md-color-scheme="slate"] {
+[data-md-color-scheme="default"],
+[data-md-color-scheme="default"][data-md-color-accent] {
+  --md-accent-fg-color:              #18181b;
+  --md-accent-fg-color--transparent: rgba(24, 24, 27, 0.06);
+  --md-typeset-a-color:              #27272a;
+  --md-code-hl-color:                rgba(24, 24, 27, 0.22);
+  --md-code-hl-color--light:         rgba(24, 24, 27, 0.05);
+}
 
-  --md-primary-fg-color:        #2e303e; /* Panel */
-  --md-default-bg-color:        #2e303e; /* BG */
-  --md-typeset-a-color:         #8e91aa;
-  --md-accent-fg-color:         #658eda
+[data-md-color-scheme="slate"],
+[data-md-color-scheme="slate"][data-md-color-accent] {
+  --md-default-bg-color:             #09090b;
+  --md-primary-fg-color:             #141418;
+  --md-primary-fg-color--light:      #27272a;
+  --md-primary-fg-color--dark:       #09090b;
+  --md-accent-fg-color:              #f4f4f5;
+  --md-accent-fg-color--transparent: rgba(255, 255, 255, 0.08);
+  --md-typeset-a-color:              #e4e4e7;
+  --md-code-hl-color:                rgba(255, 255, 255, 0.25);
+  --md-code-hl-color--light:         rgba(255, 255, 255, 0.06);
+}
+
+.md-typeset a:not(.md-button):not(.headerlink):not(.md-content__button) {
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+  text-decoration-color: rgba(113, 113, 122, 0.45);
+}
+
+.md-typeset a:not(.md-button):not(.headerlink):not(.md-content__button):hover {
+  text-decoration-color: currentColor;
 }

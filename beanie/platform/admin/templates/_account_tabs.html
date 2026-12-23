@@ -1,0 +1,5 @@
+<div class="tabs">
+  <a class="tab{% if tab == 'users' %} active{% endif %}" href="{{ base }}admin/users">Users</a>
+  <a class="tab{% if tab == 'roles' %} active{% endif %}" href="{{ base }}admin/roles">Roles</a>
+</div>
+{% include "_notices.html" %}

@@ -1,0 +1,11 @@
+# Libraries of the `beanie-notebook` container image (scientific libraries plus
+# Beanie's runtime dependencies). `beanie` and `beanie-core` are installed from
+# local wheels in `wheels/`.
+click>=7
+matplotlib
+numpy
+pandas
+polars
+pydantic>=2.7,<3.0
+pymongo>=4.18.3,<5.0.0
+typing-extensions>=4.7

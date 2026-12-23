@@ -1,6 +1,1 @@
-from abc import ABC
-
-from beanie.odm.operators import BaseOperator
-
-
-class BaseFindOperator(BaseOperator, ABC): ...
+"""Old import paths of Beanie 2 under `beanie.odm.operators.find`."""

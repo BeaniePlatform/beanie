@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="title-row">
+  <h1 class="page-title">Keys</h1>
+  <div class="grow"></div>
+  <button class="btn btn-primary" type="button" id="add-key-open" data-dialog-open="key-add-dialog">+ Add key</button>
+</div>
+<p class="muted">Keys for the AI providers the assistant talks to. A key can come from the environment of the panel (read only), or be typed here and kept for this session only. A key is typed once and never shown again, only its last four characters.</p>
+
+{% if plain %}<div class="notice notice-danger" role="alert">This page is not on HTTPS. A key cannot be sent here.</div>{% endif %}
+{% if problem %}<div class="notice notice-danger" role="alert">{{ problem }}</div>{% endif %}
+{% if done %}<div class="notice notice-ok" role="status">{{ done }}</div>{% endif %}
+
+{% if rows %}
+<div class="scroll">
+<table class="table">
+  <thead><tr><th scope="col">Provider</th><th scope="col">Environment</th><th scope="col">This session</th><th scope="col">Used</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr></thead>
+  <tbody>
+  {% for row in rows %}
+  <tr>
+    <th scope="row">{{ row.provider }}</th>
+    <td>{% if row.env_name %}{{ row.env_name }} <span class="mono">{{ row.env_masked }}</span> <span class="muted">(read only)</span>{% else %}<span class="muted">none</span>{% endif %}</td>
+    <td>{% if row.session_masked %}<span class="mono">{{ row.session_masked }}</span>{% elif row.unreadable %}<span class="muted">cannot be opened: the secret of the panel changed. Type it again.</span>{% else %}<span class="muted">none</span>{% endif %}</td>
+    <td>{% if row.active == "session" %}this session{% elif row.active == "env" %}environment{% else %}<span class="muted">no key</span>{% endif %}</td>
+    <td>
+      {% if row.session_masked or row.unreadable %}
+      <form method="post" action="{{ base }}keys/delete" class="inline">
+        <input type="hidden" name="provider" value="{{ row.provider }}">
+        <button class="btn btn-quiet" type="submit" aria-label="Delete the session key of {{ row.provider }}">Delete</button>
+      </form>
+      {% endif %}
+    </td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% else %}
+<div class="panel keys-empty">
+  <p class="muted">No AI provider keys configured yet. Add a key to enable the Assistant.</p>
+</div>
+{% endif %}
+
+<dialog id="key-add-dialog" class="admin-dialog" aria-labelledby="key-add-title">
+  <form class="admin-dialog-body dialog-panel" method="post" action="{{ base }}keys/add">
+    <h2 class="section-title" id="key-add-title">Add or replace a key for this session</h2>
+    <label class="edit-block">Provider
+      <select class="input mono" id="key-provider" name="provider" required>
+        <option value="" disabled selected>Select provider&hellip;</option>
+        {% for provider in providers %}<option value="{{ provider }}">{{ provider }}</option>{% endfor %}
+      </select>
+    </label>
+    <label class="edit-block">Key <input class="input mono" id="key-secret" type="password" name="key" autocomplete="off" required></label>
+    <div class="dialog-actions">
+      <button class="btn btn-quiet" type="button" data-dialog-close>Cancel</button>
+      <button class="btn btn-primary" type="submit">Save the key</button>
+    </div>
+  </form>
+</dialog>
+
+<h2 class="section-title">What this protects</h2>
+<p class="muted small">A key typed here is kept for an hour without use, or until you log out. In a server or embedded panel it is stored in the database of the panel, encrypted with a key derived from the secret of the panel, so every process of the panel can use it; when the secret is changed and the old one is not kept as a previous secret, the key cannot be opened and you type it again. In the local mode it stays in the memory of the panel process. The key is never written to the edit log in the clear; the log only records that a key was added or removed, who did it, and the provider name. A person who controls the panel process, its memory or its secret can read it. A key in the environment is not changed by the panel: it is as safe as your environment, and it is the way to set a permanent key.</p>
+{% endblock %}

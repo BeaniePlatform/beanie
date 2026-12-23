@@ -1,0 +1,10 @@
+{
+ "beanie.compat.CollectionReport": "a result of Beanie that its own renderer takes back (the user only receives it, row 844 A); decided in the table of step 0",
+ "beanie.compat.KeyReport": "a result of Beanie that its own renderer takes back (the user only receives it, row 844 A); decided in the table of step 0",
+ "beanie.platform.introspection.SensitiveField": "a result of Beanie that its own renderer takes back (the user only receives it, row 844 A); decided in the table of step 0",
+ "beanie.platform.explore.Param": "BEANI-652 row 1099 A: existing experimental recipe dataclass exported from beanie.platform.explore; moves with query cluster (BEANI-1847)",
+ "beanie.platform.explore.Plan": "a result of Beanie (parse_explain) that its own assessor (assess) takes back (the user only receives it, row 844 A)",
+ "beanie.platform.explore.Query": "a result of Beanie (parse_query/read_code) that its own renderer (to_python) takes back (the user only receives it, row 844 A)",
+ "beanie.platform.explore.Recipe": "BEANI-652 row 1099 A: existing experimental recipe dataclass exported from beanie.platform.explore; moves with query cluster (BEANI-1847)",
+ "beanie.queries.RowError": "output-only frozen dataclass nested inside output-only ReadResult (the user only receives both, row 844 A)"
+}

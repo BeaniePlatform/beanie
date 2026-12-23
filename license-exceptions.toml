@@ -1,0 +1,36 @@
+# Exceptions to the license policy (license-policy.toml).
+#
+# Maintainer approval is required to sign an entry (approved_by). Changes to
+# this file without an approved signer fail review. An exception rests on the
+# actual TEXT of the license that was read (never by reputation or from memory).
+# An exception is for one package, a range of versions and ONE license: when
+# the license of the package changes, the exception stops working. AGPL-* and
+# SSPL-* can never be an exception. An exception works through the day of
+# review_by; from the next day the scanner fails until the entry is reviewed.
+# A package with no license text anywhere (not in the repository, not in the
+# sdist) fails; an exception for it requires maintainer approval after the
+# upstream author was contacted or the package was replaced.
+#
+# Fields (all required except remarks):
+#
+#   [[exception]]
+#   package = "python-telegram-bot"
+#   versions = ">=22,<23"            # a version specifier
+#   spdx = "LGPL-3.0-only"           # the license as the scanner reads it
+#                                    # ("UNKNOWN" for a package without one)
+#   where = "test extra; imported by the tests only, not shipped"
+#   reason = "dynamic import only, no copy in the wheel or the image"
+#   approved_by = "<approver>"       # must be in approvers in license-policy.toml
+#   date = "2026-12-02"              # when it was signed
+#   review_by = "2027-06-01"         # when it must be looked at again
+#   license_url = "https://github.com/OWNER/REPO/blob/TAG/LICENSE"
+#                                    # the file on a tag or a commit, https
+#   license_sha256 = "..."           # SHA256 of that file (64 hex digits)
+#   read_on = "2026-12-02"           # the day the text was read
+#   template_spdx = "LGPL-3.0-only"  # what the tool found by comparing the
+#                                    # text with the SPDX template
+#   matches_pypi = "yes"             # does it match the metadata on PyPI:
+#                                    # yes, no or unknown
+#   remarks = "..."                  # optional
+#
+# No exception is signed yet.

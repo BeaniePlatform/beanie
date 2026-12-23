@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block content %}
+<h1 class="page-title">{{ heading }}</h1>
+<div class="notice notice-danger" role="alert">
+  <span>{{ message }}</span>
+  {% if action_url %}<form method="post" action="{{ action_url }}" class="inline"><button class="btn btn-primary" type="submit">{{ action_text }}</button></form>{% endif %}
+  <a class="btn btn-secondary" href="{{ back or base }}">{{ back_text or "Back to the collections" }}</a>
+  {% if back and back != base %}<a class="btn btn-quiet" href="{{ base }}">All collections</a>{% endif %}
+</div>
+{% endblock %}

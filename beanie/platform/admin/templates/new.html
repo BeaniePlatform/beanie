@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="crumbs">
+  <a href="{{ back }}">{{ collection }}</a><span>/</span><span class="current-doc">New document</span>
+</div>
+{% include "_dialog_create.html" %}
+{% endblock %}

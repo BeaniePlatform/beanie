@@ -1,0 +1,150 @@
+<div class="chat-head">
+  <h2 class="chat-title">Assistant</h2>
+  <span class="spacer"></span>
+  {% if providers %}
+  <details class="adder adder-right chat-model">
+    <summary class="chat-pill"><span class="muted">{{ chat.provider }}</span> <span>{{ chat.model or "default" }}</span> <span class="muted" aria-hidden="true">&#9662;</span></summary>
+    <div class="adder-form drop">
+      <label>Provider
+        <select class="input" name="provider" form="chat-ask">
+          {% for p in providers %}<option value="{{ p }}"{% if p == chat.provider %} selected{% endif %}>{{ p }}</option>{% endfor %}
+        </select>
+      </label>
+      <label>Model <input class="input mono" name="model" form="chat-ask" value="{{ chat.model or '' }}" autocomplete="off" maxlength="100"></label>
+    </div>
+  </details>
+  {% endif %}
+  <form hx-post="{{ base }}assistant/new" hx-target="#chat-body" hx-swap="innerHTML" method="post" action="{{ base }}assistant/new">
+    <input type="hidden" name="chat" value="{{ chat.id }}">
+    <button class="btn btn-secondary btn-small" type="submit" aria-label="New conversation">New</button>
+  </form>
+  <button class="btn btn-quiet btn-small chat-close" type="button" data-chat-close aria-label="Close assistant" title="Close assistant">&times;</button>
+</div>
+<details class="adder chat-sessions"{% if chats | length > 1 %} open{% endif %}>
+  <summary class="chat-pill">Chats <span class="muted">({{ chats | length }})</span></summary>
+  <div class="adder-form">
+    {% if chats %}
+    <ul class="chat-list">
+      {% for item in chats %}
+      <li class="chat-item{% if item.id == chat.id %} chat-item-on{% endif %}">
+        <a class="chat-pick" href="{{ base }}assistant/panel?chat={{ item.id }}" hx-get="{{ base }}assistant/panel?chat={{ item.id }}" hx-target="#chat-body" hx-swap="innerHTML"{% if item.id == chat.id %} aria-current="true"{% endif %}>{{ item.title or "New chat" }}</a>
+        {% if item.waiting %}<span class="chat-badge chat-badge-warn">waiting</span>{% endif %}
+        <form class="chat-drop" hx-post="{{ base }}assistant/drop" hx-target="#chat-body" hx-swap="innerHTML" method="post" action="{{ base }}assistant/drop">
+          <input type="hidden" name="chat" value="{{ item.id }}">
+          <button class="btn btn-quiet btn-small" type="submit" aria-label="Drop the chat {{ item.title or 'New chat' }}">Drop</button>
+        </form>
+      </li>
+      {% endfor %}
+    </ul>
+    <form hx-post="{{ base }}assistant/clear" hx-target="#chat-body" hx-swap="innerHTML" method="post" action="{{ base }}assistant/clear">
+      <button class="btn btn-quiet btn-small" type="submit">Clear all chats</button>
+    </form>
+    {% else %}
+    <p class="muted small">No chat yet.</p>
+    {% endif %}
+    <p class="muted small">Chats are kept {{ where }} and are removed after {{ keeps }} without use.</p>
+  </div>
+</details>
+<div class="chat-context" id="chat-context" hx-get="{{ base }}assistant/context" hx-trigger="load, chat-refresh from:body" hx-swap="innerHTML"></div>
+{% if problem %}<div class="notice notice-danger chat-notice" role="alert">{{ problem }}</div>{% endif %}
+{% if needs_key %}
+<p class="notice notice-warn chat-notice" role="status">Select Ollama for local models, or <a href="{{ keys_url }}">add a cloud API key on the Keys page</a> (or set an environment variable such as ANTHROPIC_API_KEY).</p>
+{% endif %}
+{% if providers %}
+<div class="chat-turns" role="log" aria-live="polite" aria-label="Conversation">
+  {% for turn in turns %}
+  {% if turn.role == "user" %}
+  <div class="chat-turn chat-user"><div class="chat-text">{{ turn.text }}</div></div>
+  {% else %}
+  <div class="chat-turn chat-assistant">
+    {% for run in turn.runs %}
+    <div class="chat-run">
+      {% if run.kind == "change" %}
+      <span class="chat-badge{% if run.exact %} chat-badge-ok{% else %} chat-badge-warn{% endif %}">{{ "changed" if run.exact else "not changed" }}</span>
+      <span class="chat-run-text">{% if run.exact %}Changed {{ run.count | string | num }} document{{ "" if run.count == 1 else "s" }} in {{ run.collection }} ({{ run.step }}{% if run.way %}, {{ run.way }}{% endif %}) &middot; {{ run.seconds }} s{% else %}Not changed in {{ run.collection }} ({{ run.step }}{% if run.way %}, {{ run.way }}{% endif %}): {{ run.error }}{% endif %}</span>
+      <details class="chat-run-more"><summary>Show change</summary><pre class="code mono">{{ run.query }}</pre></details>
+      {% else %}
+      <span class="chat-badge{% if run.exact %} chat-badge-ok{% else %} chat-badge-warn{% endif %}">{{ "exact" if run.exact else "partial" }}</span>
+      <span class="chat-run-text">Ran a query on {{ run.collection }} &middot; {{ run.count | string | num }} document{{ "" if run.count == 1 else "s" }} &middot; {{ run.seconds }} s</span>
+      <details class="chat-run-more"><summary>Show query</summary><pre class="code mono">{{ run.query }}</pre></details>
+      {% endif %}
+    </div>
+    {% endfor %}
+    <div class="chat-bubble"><div class="chat-text">{{ turn.text }}</div></div>
+    {% if turn.actions %}<div class="chat-actions">{% for action in turn.actions %}<a class="btn btn-secondary btn-small" href="{{ action.url }}">{{ action.label }}</a>{% endfor %}</div>{% endif %}
+    {% if turn.usage %}<span class="muted small">{{ turn.usage }}</span>{% endif %}
+  </div>
+  {% endif %}
+  {% else %}
+  <p class="muted">Ask about the collection you are looking at, or about the whole database.</p>
+  {% endfor %}
+  {% if pending %}
+  <section class="chat-approval" aria-label="A change waits for your approval">
+    <strong class="chat-approval-title">{% if pending.of > 1 %}Change {{ pending.number }} of {{ pending.of }}: {% endif %}I need your approval to change {% if pending.summary.count is not none %}{{ pending.summary.count }} document{{ "" if pending.summary.count == 1 else "s" }}{% else %}documents{% endif %}</strong>
+    <dl class="chat-facts">
+      <dt>Step</dt><dd class="mono">{{ pending.summary.step }} in {{ pending.summary.collection }} </dd>
+      <dt>How</dt><dd>{{ pending.summary.way_label }}</dd>
+      {% if pending.summary.hard %}<dt>Permanent delete</dt><dd>yes (cannot be undone)</dd>{% endif %}
+      {% if pending.summary.filter %}<dt>Filter</dt><dd class="mono">{{ pending.summary.filter }}</dd>{% endif %}
+      {% if pending.summary["update"] %}<dt>Update</dt><dd class="mono">{{ pending.summary["update"] }}</dd>{% endif %}
+      {% if pending.summary.documents %}<dt>Documents</dt><dd>{{ pending.summary.documents }}{% if pending.summary.first_document %}, the first: <span class="mono">{{ pending.summary.first_document }}</span>{% endif %}{% if pending.summary.documents > 1 %} (and {{ pending.summary.documents - 1 }} more in full arguments){% endif %}</dd>{% endif %}
+      <dt>Several documents</dt><dd>{{ "yes" if pending.summary.many else "no" }}</dd>
+      {% if pending.summary.expected_count is not none %}<dt>Expected count</dt><dd>{{ pending.summary.expected_count }}</dd>{% endif %}
+    </dl>
+    {% if pending.summary.full_arguments %}
+    <details class="chat-run-more"><summary>Show full arguments{% if pending.summary.truncated %} (summary above is shortened){% endif %}</summary><pre class="code mono">{{ pending.summary.full_arguments }}</pre></details>
+    {% endif %}
+    {% if pending.diff %}
+    <div class="chat-diff-note small">Shown for {{ pending.diff_note }}.</div>
+    <div class="diff chat-diff">
+      {% for row in pending.diff %}
+      {% if row.op == "more" %}<div class="diff-row muted small">{{ row.name }}</div>
+      {% else %}
+      {% if row.op != "add" %}<div class="diff-row diff-old"><span>&minus;</span><span class="mono">{{ row.name }}: {{ row.old }}</span></div>{% endif %}
+      {% if row.op != "remove" %}<div class="diff-row diff-new"><span>+</span><span class="mono">{{ row.name }}: {{ row.new }}</span></div>{% endif %}
+      {% endif %}
+      {% endfor %}
+    </div>
+    {% endif %}
+    {% if pending.preview %}<span>{{ pending.preview }}</span>{% endif %}
+    <span class="small">This is the operation as it will run. The change is written to the edit log first.</span>
+    {% if not can_approve %}
+    <p class="notice notice-warn small">This change cannot be approved any more ({{ chat_why }}).</p>
+    {% endif %}
+    <div class="chat-decide">
+      {% if can_approve %}
+      <form hx-post="{{ base }}assistant/decide" hx-target="#chat-body" hx-swap="innerHTML" method="post" action="{{ base }}assistant/decide">
+        <input type="hidden" name="chat" value="{{ chat.id }}">
+        <input type="hidden" name="call" value="{{ pending.call_id }}">
+        <input type="hidden" name="verdict" value="approve">
+        <button class="btn btn-primary" type="submit">Approve and save</button>
+      </form>
+      {% endif %}
+      <form hx-post="{{ base }}assistant/decide" hx-target="#chat-body" hx-swap="innerHTML" method="post" action="{{ base }}assistant/decide">
+        <input type="hidden" name="chat" value="{{ chat.id }}">
+        <input type="hidden" name="call" value="{{ pending.call_id }}">
+        <input type="hidden" name="verdict" value="refuse">
+        <button class="btn btn-quiet" type="submit">Reject</button>
+      </form>
+    </div>
+  </section>
+  {% endif %}
+</div>
+<div class="chat-foot">
+  {% if not pending %}
+  <form class="chat-form" id="chat-ask" hx-post="{{ base }}assistant/ask" hx-target="#chat-body" hx-swap="innerHTML" hx-disabled-elt="find button, find textarea" method="post" action="{{ base }}assistant/ask">
+    <input type="hidden" name="chat" value="{{ chat.id }}">
+    <input type="hidden" name="page_url" value="" data-chat-page>
+    <input type="hidden" name="selected" value="" data-chat-selected>
+    <label class="visually-hidden" for="chat-text">Ask about this data</label>
+    <textarea class="input" id="chat-text" name="text" rows="2" maxlength="{{ max_prompt }}" required placeholder="Ask about this data"></textarea>
+    <button class="btn btn-primary" type="submit">Send</button>
+  </form>
+  {% endif %}
+  <form class="chat-modes" method="post" action="{{ base }}assistant/mode" hx-post="{{ base }}assistant/mode" hx-target="#chat-body" hx-swap="innerHTML" role="group" aria-label="What the assistant may do">
+    <input type="hidden" name="chat" value="{{ chat.id }}">
+    {% for m in modes %}<button class="chat-mode{% if m.on %} chat-mode-on{% endif %}" type="submit" name="mode" value="{{ m.name }}" aria-pressed="{{ 'true' if m.on else 'false' }}"{% if not m.allowed %} disabled title="{{ m.why }}"{% endif %}>{{ m.name | capitalize }}</button>{% endfor %}
+  </form>
+  <div class="chat-note">{{ mode_notes[chat.mode] }} What you ask and what the tools read from your data are sent to {{ chat.provider }}{% if chat.provider in keyless %} (the Ollama server you configured){% endif %}.</div>
+</div>
+{% endif %}

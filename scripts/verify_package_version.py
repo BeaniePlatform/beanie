@@ -7,6 +7,8 @@ import zipfile
 from email.parser import BytesParser
 from pathlib import Path
 
+ROOT = Path(__file__).resolve().parent.parent
+
 
 def get_module_version(module_path: Path) -> str:
     module = ast.parse(module_path.read_text(encoding="utf-8"))
@@ -46,7 +48,7 @@ def main() -> None:
     parser.add_argument("--expected")
     args = parser.parse_args()
 
-    module_version = get_module_version(Path("beanie/__init__.py"))
+    module_version = get_module_version(ROOT / "beanie" / "__init__.py")
     wheel_version = get_wheel_version(args.wheel)
     expected_version = args.expected or module_version
 

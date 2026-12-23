@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 420" role="img" width="940" height="420">
+<title>One container for each person</title>
+<desc>Each person gets one container. Inside it one supervisor runs a worker process for each notebook of that person. The containers of different people are never shared, and that wall is the security border. The limits are for a person: 5 cores in the container, memory, CPU, and 200 documents. These two limits are decided but not in the code yet.</desc>
+<style>
+:root { --bg: #ffffff; --box: #eef2f7; --ink: #1b2430; --line: #5b6b7d; --accent: #0b5cad; --planned: #fff4d6; }
+@media (prefers-color-scheme: dark) { :root { --bg: #14181f; --box: #232b36; --ink: #e8edf3; --line: #9aa8b8; --accent: #6fb1ff; --planned: #3a3220; } }
+text { fill: var(--ink); font-family: system-ui, sans-serif; font-size: 13px; }
+.small { font-size: 12px; }
+.title { font-weight: 600; }
+.bg { fill: var(--bg); }
+.box { fill: var(--box); stroke: var(--line); stroke-width: 1.5; }
+.plan { fill: var(--planned); stroke: var(--line); stroke-width: 1.5; }
+.ln { stroke: var(--line); stroke-width: 1.5; fill: none; }
+.key { stroke: var(--accent); stroke-width: 2.2; fill: none; }
+.dash { stroke: var(--line); stroke-width: 1.5; fill: none; }
+.hd { fill: var(--line); }
+.hk { fill: var(--accent); }
+</style>
+<rect class="bg" x="0" y="0" width="940" height="420"/>
+<text class="title" x="20" y="28" text-anchor="start">one container for each person</text>
+<rect class="plan" x="40" y="50" width="400" height="280" rx="8"/>
+<text class="title" x="240" y="76" text-anchor="middle">container of person A</text>
+<rect class="box" x="70" y="105" width="340" height="50" rx="8"/>
+<text class="title" x="240.0" y="134" text-anchor="middle">supervisor</text>
+<rect class="box" x="70" y="195" width="110" height="50" rx="8"/>
+<text class="title" x="125.0" y="216" text-anchor="middle">worker</text>
+<text class="small" x="125.0" y="232" text-anchor="middle">notebook 1</text>
+<path class="ln" d="M125 157 L125 193"/>
+<polygon class="hd" points="125,193 121.5,184.7 128.5,184.7"/>
+<rect class="box" x="185" y="195" width="110" height="50" rx="8"/>
+<text class="title" x="240.0" y="216" text-anchor="middle">worker</text>
+<text class="small" x="240.0" y="232" text-anchor="middle">notebook 2</text>
+<path class="ln" d="M240 157 L240 193"/>
+<polygon class="hd" points="240,193 236.5,184.7 243.5,184.7"/>
+<rect class="box" x="300" y="195" width="110" height="50" rx="8"/>
+<text class="title" x="355.0" y="216" text-anchor="middle">worker</text>
+<text class="small" x="355.0" y="232" text-anchor="middle">notebook 3</text>
+<path class="ln" d="M355 157 L355 193"/>
+<polygon class="hd" points="355,193 351.5,184.7 358.5,184.7"/>
+<text class="small" x="240" y="285" text-anchor="middle">limits for a person: 5 cores, memory, CPU</text>
+<text class="small" x="240" y="304" text-anchor="middle">200 documents</text>
+<rect class="plan" x="500" y="50" width="400" height="280" rx="8"/>
+<text class="title" x="700" y="76" text-anchor="middle">container of person B</text>
+<rect class="box" x="530" y="105" width="340" height="50" rx="8"/>
+<text class="title" x="700.0" y="134" text-anchor="middle">supervisor</text>
+<rect class="box" x="530" y="195" width="110" height="50" rx="8"/>
+<text class="title" x="585.0" y="216" text-anchor="middle">worker</text>
+<text class="small" x="585.0" y="232" text-anchor="middle">notebook 1</text>
+<path class="ln" d="M585 157 L585 193"/>
+<polygon class="hd" points="585,193 581.5,184.7 588.5,184.7"/>
+<rect class="box" x="645" y="195" width="110" height="50" rx="8"/>
+<text class="title" x="700.0" y="216" text-anchor="middle">worker</text>
+<text class="small" x="700.0" y="232" text-anchor="middle">notebook 2</text>
+<path class="ln" d="M700 157 L700 193"/>
+<polygon class="hd" points="700,193 696.5,184.7 703.5,184.7"/>
+<rect class="box" x="760" y="195" width="110" height="50" rx="8"/>
+<text class="title" x="815.0" y="216" text-anchor="middle">worker</text>
+<text class="small" x="815.0" y="232" text-anchor="middle">notebook 3</text>
+<path class="ln" d="M815 157 L815 193"/>
+<polygon class="hd" points="815,193 811.5,184.7 818.5,184.7"/>
+<text class="small" x="700" y="285" text-anchor="middle">limits for a person: 5 cores, memory, CPU</text>
+<text class="small" x="700" y="304" text-anchor="middle">200 documents</text>
+<path class="key" d="M470 40 L470 340"/>
+<text class="small title" x="470" y="365" text-anchor="middle">never shared: the wall between two people</text>
+<text class="small" x="470" y="390" text-anchor="middle">One container holds the notebooks of one person.</text>
+<text class="small" x="20" y="410" text-anchor="start">The two limits of a person (cores, documents) are decided, not in the code yet.</text>
+</svg>

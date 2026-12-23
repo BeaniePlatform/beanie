@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block session_pill %}{% endblock %}
+{% block layout %}
+<main class="login" id="main" tabindex="-1">
+  <form class="panel" method="post" action="{{ base }}login">
+    <h1>Log in</h1>
+    {% for problem in problems %}
+    <div class="notice notice-danger" role="alert">{{ problem }}</div>
+    {% endfor %}
+    <input type="hidden" name="next" value="{{ target }}">
+    <label>Name
+      <input class="input" name="username" autocomplete="username" autofocus required maxlength="64">
+    </label>
+    <label>Password
+      <input class="input" name="password" type="password" autocomplete="current-password" required>
+    </label>
+    <div class="actions">
+      <button class="btn btn-primary" type="submit">Log in</button>
+    </div>
+  </form>
+</main>
+{% endblock %}

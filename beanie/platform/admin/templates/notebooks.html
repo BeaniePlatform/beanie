@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="title-row">
+  <h1 class="page-title">Notebook</h1>
+</div>
+{% include "_notebook_warning.html" %}
+{% include "_notebook_readiness.html" %}
+{% if flash %}<div class="notice notice-danger" role="alert">{{ flash }}</div>{% endif %}
+{% if container %}
+<p class="muted">Write Python in cells, with top-level await. <code>chart</code> draws. Your notebooks are saved as you work; a result that may hold sensitive data is shown but not saved, and the cell says so. Export one to take it out.</p>
+{% else %}
+<p class="muted">Write Python in cells, with top-level await. Your models, <code>agg</code>, <code>chart</code> and <code>client</code> are ready in every cell. Your notebooks are saved as you work; a result that may hold sensitive data is shown but not saved, and the cell says so. Export one to take it out.</p>
+{% endif %}
+<form method="post" action="{{ create_url }}">
+  <button class="btn btn-primary" type="submit"{% if readiness and not readiness.ready %} disabled aria-disabled="true"{% endif %}>New notebook</button>
+</form>
+<form method="post" action="{{ import_url }}" enctype="multipart/form-data" class="nb-import-form">
+  <label class="nb-import-label">Import a notebook (.ipynb)
+    <input class="nb-file-input" type="file" name="file" accept=".ipynb" required>
+  </label>
+  <button class="btn btn-secondary" type="submit">Import</button>
+</form>
+<div class="panel">
+  {% for book in books %}
+  <div class="stat-row">
+    <a href="{{ base }}notebook/{{ book.id }}">{{ book.title }}</a>
+    {% set n = book.cells | length %}<span class="muted">{{ n }} cell{{ "" if n == 1 else "s" }}{% if book.started %}, running{% endif %}</span>
+    <form method="post" action="{{ base }}notebook/{{ book.id }}/delete" class="inline">
+      <button class="btn btn-quiet btn-danger-text" type="submit" aria-label="Delete the notebook {{ book.title }}">Delete</button>
+    </form>
+  </div>
+  {% else %}
+  {% if not broken %}<span class="muted">No notebooks yet.</span>{% endif %}
+  {% endfor %}
+  {% for item in broken %}
+  <div class="stat-row">
+    <span>{{ item.title }}</span>
+    <span class="muted">cannot be read</span>
+    <form method="post" action="{{ base }}notebook/{{ item.id }}/delete" class="inline">
+      <button class="btn btn-quiet btn-danger-text" type="submit" aria-label="Delete the notebook that cannot be read: {{ item.title }}">Delete</button>
+    </form>
+  </div>
+  {% endfor %}
+</div>
+{% if runner %}
+<div class="panel">
+  <h2>Containers</h2>
+  {% if not runner.ok %}
+  <div class="notice notice-danger" role="alert">{{ runner.problem }}</div>
+  {% else %}
+  <p class="muted">The notebook runner answers.</p>
+  {% for item in runner.failures %}
+  <div class="notice notice-danger" role="alert">
+    <strong>{{ item.title }} could not start.</strong>
+    {{ item.text }}
+    {{ item.advice }}
+  </div>
+  {% endfor %}
+  {% for item in runner.containers %}
+  <div class="stat-row">
+    <span>{{ item.title }}</span>
+    <span class="muted">{{ item.state }}{% if item.busy %}, a cell runs{% endif %}; ends after {{ item.idle_minutes }} min idle or {{ item.age_minutes }} min in all</span>
+  </div>
+  {% else %}
+  <span class="muted">No container is running. One starts with the first cell of a notebook.</span>
+  {% endfor %}
+  {% endif %}
+</div>
+{% endif %}
+{% endblock %}

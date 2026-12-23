@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="crumbs">
+  <a href="{{ back }}">{{ collection }}</a><span>/</span><span class="current-doc">{{ label }}</span>
+</div>
+<h1 class="visually-hidden">{{ label }} in {{ collection }}</h1>
+
+{% if done %}
+<div class="notice notice-ok" role="status">{{ done }}</div>
+<div class="actions"><a class="btn btn-primary" href="{{ back }}">Back to {{ collection }}</a></div>
+{% else %}
+{% include "_dialog_action.html" %}
+{% endif %}
+{% endblock %}

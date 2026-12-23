@@ -1,0 +1,197 @@
+name: Licenses
+
+# The licenses of what a user gets with each extra of Beanie, and of the tools
+# the project runs (the test, doc and ci extras). scripts/scan_licenses.py
+# reads the metadata of a clean environment and compares it with the policy
+# in license-policy.toml. The step FAILS on a
+# forbidden license, on UNKNOWN, and when the license of a package changed
+# since the report of the previous build; it warns on "needs a decision".
+# An exception is only an entry of license-exceptions.toml, signed by a
+# maintainer. The table of every run is kept as an artifact.
+#
+# Each environment holds only Beanie, beanie-core and the
+# extras of the group; the tool itself (and `packaging`) is installed outside
+# of it, so they are not in the list.
+
+on:
+  workflow_call:
+    inputs:
+      ref:
+        description: "The tag or commit to scan (empty: the commit of the run)"
+        required: false
+        default: ""
+        type: string
+      release:
+        description: "A release: a package whose license text was not read yet fails"
+        required: false
+        default: false
+        type: boolean
+  pull_request:
+    paths:
+      - pyproject.toml
+      - license-policy.toml
+      - license-exceptions.toml
+      - license-baseline.toml
+      - scripts/scan_licenses.py
+      - third_party/vendored.json
+      - tests/**/package.json
+      - beanie/**/static/**
+      - beanie/charts/fonts/**
+      - .github/workflows/licenses.yml
+  schedule:
+    - cron: "37 5 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+jobs:
+  runtime:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        group:
+          - name: core
+            extras: ""
+          - name: admin
+            extras: "[admin,admin-chat]"
+          - name: mcp
+            extras: "[mcp]"
+          - name: web-and-auth
+            extras: "[fastapi,auth-fastapi,auth-starlette,auth-jwt,auth-oauth,auth-google,auth-entra,auth-okta,auth-keycloak,auth-auth0,auth-passkeys,auth-compat,auth,queue]"
+          - name: cache
+            extras: "[cache-redis,cache-valkey,cache-memcached]"
+          - name: vector
+            extras: "[vector,vector-openai,vector-cohere,vector-voyageai,vector-google,vector-bedrock]"
+          - name: vector-local
+            extras: "[vector-sentence-transformers]"
+          - name: data
+            extras: "[pandas,polars,arrow,graphql,charts,notebook]"
+          - name: driver
+            extras: "[aws,encryption,snappy,zstd,gssapi,ocsp]"
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ inputs.ref }}
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.12"
+      - name: system libraries for the driver extras
+        if: ${{ matrix.group.name == 'driver' }}
+        run: sudo apt-get update && sudo apt-get install -y libkrb5-dev
+      - name: install the tool
+        run: pip install packaging
+      - name: make a clean environment with the group
+        run: |
+          python -m venv target
+          target/bin/pip install ./rust
+          target/bin/pip install ".${{ matrix.group.extras }}"
+      - name: scan the licenses (${{ matrix.group.name }})
+        run: >
+          python scripts/scan_licenses.py --python target/bin/python
+          --profile runtime ${{ inputs.release && '--release' || '' }}
+          --report-md licenses-runtime-${{ matrix.group.name }}.md
+          --report-json licenses-runtime-${{ matrix.group.name }}.json
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: ${{ always() }}
+        with:
+          name: licenses-runtime-${{ matrix.group.name }}
+          path: |
+            licenses-runtime-${{ matrix.group.name }}.md
+            licenses-runtime-${{ matrix.group.name }}.json
+
+  # The files of other people that the wheel of Beanie carries inside (htmx,
+  # fonts, icons): the record is third_party/vendored.json. A file of the package
+  # without a record, a changed file or a license that the policy does not
+  # allow fails. No environment is needed.
+  vendored:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ inputs.ref }}
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.12"
+      - name: install the tool
+        run: pip install packaging
+      - name: scan the files inside the wheel
+        run: >
+          python scripts/scan_licenses.py --only-vendored
+          --report-md licenses-vendored.md
+          --report-json licenses-vendored.json
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: ${{ always() }}
+        with:
+          name: licenses-vendored
+          path: |
+            licenses-vendored.md
+            licenses-vendored.json
+
+  # What we run as a program and do not ship: a copyleft utility only warns
+  # here, AGPL and SSPL still fail (profile "tools").
+  tools:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        group:
+          - name: test
+            extras: "[test]"
+          - name: doc
+            extras: "[doc]"
+          - name: ci
+            extras: "[ci]"
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ inputs.ref }}
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.12"
+      - name: install the tool
+        run: pip install packaging
+      - name: make a clean environment with the group
+        run: |
+          python -m venv target
+          target/bin/pip install ./rust
+          target/bin/pip install ".${{ matrix.group.extras }}"
+      - name: scan the licenses (${{ matrix.group.name }})
+        run: >
+          python scripts/scan_licenses.py --python target/bin/python
+          --profile tools
+          --report-md licenses-tools-${{ matrix.group.name }}.md
+          --report-json licenses-tools-${{ matrix.group.name }}.json
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: ${{ always() }}
+        with:
+          name: licenses-tools-${{ matrix.group.name }}
+          path: |
+            licenses-tools-${{ matrix.group.name }}.md
+            licenses-tools-${{ matrix.group.name }}.json
+
+  npm:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ inputs.ref }}
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.12"
+      - name: install the tool
+        run: pip install packaging
+      - name: scan npm test manifests
+        run: >
+          python scripts/scan_licenses.py
+          --npm tests/admin/js --npm tests/charts/js
+          --profile tools
+          --report-md licenses-npm.md
+          --report-json licenses-npm.json
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: ${{ always() }}
+        with:
+          name: licenses-npm
+          path: |
+            licenses-npm.md
+            licenses-npm.json

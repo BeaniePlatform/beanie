@@ -1,0 +1,51 @@
+Beanie
+Copyright 2021-2026 Roman Korolev
+
+Beanie 3 (this repository, excluding the third-party components and
+attributions listed below) is licensed under the Business Source
+License 1.1 (see LICENSE for the full text). Versions of Beanie
+before 3.0 were released under the Apache License, Version 2.0, and stay
+under it.
+
+The charts module (`beanie/charts/`) ships three font files, `Inter-Regular.ttf`,
+`Inter-SemiBold.ttf` and `Inter-Bold.ttf` (in `beanie/charts/fonts/`), and the
+same font in `beanie/charts/static/beanie-charts-font.js`. They are Inter 4.1
+(https://github.com/rsms/inter), Copyright (c) 2016 The Inter Project Authors,
+licensed under the SIL Open Font License, Version 1.1 (the full text is in
+`beanie/charts/fonts/Inter-OFL.txt`). The files are cut to a smaller set of
+characters (tools/make_chart_fonts.py); the glyphs are not changed. The font
+is not sold on its own.
+
+The optional extra `charts` installs the package resvg-py (MIT License,
+Copyright (C) 2024 baseplate-admin), a binding of resvg (Apache-2.0 OR MIT)
+and other Rust crates under permissive licenses (MIT, Apache-2.0, BSD, Zlib).
+They are installed from PyPI and are not part of Beanie; their license files
+are in their packages.
+
+Third-party files shipped in the beanie wheel keep their own licenses and are
+not covered by BUSL-1.1 (the list of the files, with their sources, versions and
+checksums, is `third_party/vendored.json`):
+
+- htmx 2.0.4 (`beanie/platform/admin/static/htmx.min.js`), 0BSD. Its license text has
+  no copyright line. License text: `beanie/platform/admin/static/htmx.LICENSE`.
+- Inter (`beanie/platform/admin/static/fonts/inter-latin.woff2`,
+  `beanie/charts/fonts/*.ttf`, `beanie/charts/static/beanie-charts-font.js`),
+  SIL Open Font License 1.1, Copyright (c) 2016 The Inter Project Authors
+  (https://github.com/rsms/inter). License text:
+  `beanie/platform/admin/static/fonts/Inter-OFL.txt` and
+  `beanie/charts/fonts/Inter-OFL.txt`. The fonts stay under the SIL Open Font
+  License in the wheel.
+- JetBrains Mono 2.211 (`beanie/platform/admin/static/fonts/jetbrains-mono-latin.woff2`),
+  SIL Open Font License 1.1, Copyright 2020 The JetBrains Mono Project Authors
+  (https://github.com/JetBrains/JetBrainsMono). License text:
+  `beanie/platform/admin/static/fonts/JetBrainsMono-OFL.txt`.
+- Lucide icons (inline SVG paths in `beanie/platform/admin/templates/_icons.html`), ISC
+  License, Copyright (c) 2026 Lucide Icons and Contributors, with portions
+  under the MIT License, Copyright (c) 2013-present Cole Bemis (Feather), for
+  the icons named in the license text. License text:
+  `beanie/platform/admin/static/icons/LICENSE.txt`.
+
+The Beanie logo (`beanie/platform/admin/static/beanie-icon.svg` and
+`beanie/platform/admin/static/beanie-favicon.svg`) is owned by Roman
+Korolev. The Beanie name and logo are not licensed for use as trademarks;
+BUSL-1.1 does not grant trademark rights.

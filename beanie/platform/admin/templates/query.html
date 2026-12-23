@@ -1,0 +1,373 @@
+{% extends "base.html" %}
+{% import "_icons.html" as icons %}
+{% import "_outline.html" as o with context %}
+{% block content %}
+{% if collection %}{% include "_tabs.html" %}{% endif %}
+
+{% for problem in problems %}
+<div class="notice notice-danger" role="alert">{{ problem }}</div>
+{% endfor %}
+
+<div class="query-layout">
+  <div class="query-main">
+    <div class="query-head">
+      {% if not collection %}
+      <h1 class="page-title">Query</h1>
+      <span class="muted query-sub">find, aggregate, explain, or run validated updates</span>
+      {% endif %}
+      <nav class="seg query-mode-seg" aria-label="Query mode">
+        <a class="seg-item{% if qmode == 'find' %} active{% endif %}" href="{{ mode_urls['find'] }}"{% if qmode == 'find' %} aria-current="page"{% endif %}>Find</a>
+        <a class="seg-item{% if qmode == 'aggregate' %} active{% endif %}" href="{{ mode_urls['aggregate'] }}"{% if qmode == 'aggregate' %} aria-current="page"{% endif %}>Aggregate</a>
+        {% if can_update %}<a class="seg-item{% if qmode == 'update' %} active{% endif %}" href="{{ mode_urls['update'] }}"{% if qmode == 'update' %} aria-current="page"{% endif %}>Update</a>{% endif %}
+      </nav>
+      <span class="spacer"></span>
+      {% if qmode != "update" %}
+      <details class="adder adder-right">
+        <summary class="btn">Saved queries {{ icons.icon("chevron-down") }}</summary>
+        <div class="adder-form drop menu">
+          {% for item in saved %}
+          <div class="saved">
+            <a href="{{ item.use }}">{{ item.name }}{% if item.owner %} <span class="muted small">{{ item.owner }}</span>{% endif %}{% if item.description %}<span class="muted small"> &mdash; {{ item.description }}</span>{% endif %}</a>
+            <form method="post" action="{{ delete_url }}">
+              <input type="hidden" name="name" value="{{ item.address }}">
+              <button class="btn btn-quiet btn-small" type="submit" aria-label="Delete saved query {{ item.name }}">Delete</button>
+            </form>
+          </div>
+          {% else %}
+          <span class="muted small">None yet. Name a query with Save as.</span>
+          {% endfor %}
+          <span class="muted small">{% if saved_persistent %}Saved queries are stored in the database.{% else %}Saved queries live in the memory of the panel and are gone when it stops.{% endif %}</span>
+        </div>
+      </details>
+      <details class="adder adder-right">
+        <summary class="btn">Save as&hellip;</summary>
+        <div class="adder-form drop">
+          <label>Name <input class="input" name="name" form="query-form" autocomplete="off" aria-label="Name to save the query under"></label>
+          <label>Description <input class="input" name="description" form="query-form" autocomplete="off" aria-label="Optional description for the saved query"></label>
+          <button class="btn btn-primary" type="submit" form="query-form" formmethod="post" formaction="{{ save_url }}">Save</button>
+        </div>
+      </details>
+      <button class="btn" type="submit" form="query-form" name="mode" value="plan">Explain</button>
+      <button class="btn btn-primary" type="submit" form="query-form" name="mode" value="run">Run <span class="kbd">Ctrl+Enter</span></button>
+      {% else %}
+      <button class="btn" type="submit" form="update-form" name="action" value="preview">Preview</button>
+      <button class="btn btn-primary" type="submit" form="update-form" name="action" value="run">Run update</button>
+      {% endif %}
+    </div>
+
+    {% if qmode == "update" %}
+    <form class="query-form" id="update-form" method="post" action="{{ update_url }}">
+      {% if not collection %}
+      <div class="query-collection-bar">
+        <label class="query-collection-label">
+          <span>Collection</span>
+          <select class="input mono" name="from" aria-label="Collection">
+            {% for name in collection_names %}
+            <option value="{{ name }}"{% if name == selected_collection %} selected{% endif %}>{{ name }}</option>
+            {% endfor %}
+          </select>
+        </label>
+      </div>
+      {% endif %}
+      <div class="query-cards query-update-cards">
+        <div class="query-card">
+          <div class="query-card-title">Filter</div>
+          <div class="query-editor-wrap code-editor-wrap" data-json-editor data-code-editor="json" data-code-context="find" data-completions="{{ find_completions_json }}">
+            <pre class="query-editor-highlight code-editor-highlight" aria-hidden="true">{{ highlighted_update_filter }}</pre>
+            <textarea class="query-editor query-editor-compact" name="filter" rows="6" spellcheck="false" aria-label="MongoDB filter JSON object">{{ update_filter }}</textarea>
+            <ul class="ac-menu" role="listbox" hidden></ul>
+          </div>
+          <div class="editor-issue" role="status" hidden></div>
+        </div>
+        <div class="query-card">
+          <div class="query-card-title">Update</div>
+          <div class="query-editor-wrap code-editor-wrap" data-json-editor data-code-editor="json" data-code-context="update" data-completions="{{ update_completions_json }}">
+            <pre class="query-editor-highlight code-editor-highlight" aria-hidden="true">{{ highlighted_update_text }}</pre>
+            <textarea class="query-editor query-editor-compact" name="update" rows="8" spellcheck="false" aria-label="MongoDB update operators JSON object">{{ update_text }}</textarea>
+            <ul class="ac-menu" role="listbox" hidden></ul>
+          </div>
+          <div class="editor-issue" role="status" hidden></div>
+        </div>
+      </div>
+      <div class="query-find-bar">
+        <label class="query-find-field query-find-sort">
+          <span class="muted small">Sort</span>
+          <input class="input mono" name="sort" value="{{ update_sort }}" placeholder='{"price": -1}' autocomplete="off" aria-label="Sort JSON">
+        </label>
+        <label class="query-find-field query-find-skip">
+          <span class="muted small">Skip</span>
+          <input class="input mono" type="number" name="skip" min="0" value="{{ update_skip }}" placeholder="0" aria-label="Skip">
+        </label>
+        <label class="query-find-field query-find-limit">
+          <span class="muted small">Limit</span>
+          <input class="input mono" type="number" name="limit" min="1" max="1000" value="{{ update_limit }}" placeholder="all" aria-label="Limit">
+        </label>
+      </div>
+      <div class="muted small">Runs atomically inside a MongoDB transaction and validates every modified document against the Beanie model; any validation failure rolls back all changes.</div>
+    </form>
+
+    {% if update_preview %}
+    <div class="update-preview">
+      <div class="update-preview-head">
+        <span class="pill pill-info">preview only</span>
+        <strong>{{ update_preview.matched | string | num }} matching documents</strong>
+        <span class="muted small">no documents were modified</span>
+      </div>
+      {% if update_preview.ids %}
+      <div class="update-id-list">
+        <span class="muted small">Sample IDs:</span>
+        {% for doc_id in update_preview.ids %}<span class="pill pill-neutral mono">{{ doc_id }}</span>{% endfor %}
+        {% if update_preview.more %}<span class="muted small">+{{ update_preview.more }} more</span>{% endif %}
+      </div>
+      {% endif %}
+      {% for warning in update_preview.warnings %}<div class="notice notice-warn">{{ warning }}</div>{% endfor %}
+    </div>
+    {% endif %}
+
+    {% if update_result %}
+    <div class="notice notice-ok update-result" role="status">
+      <strong>Updated {{ update_result.affected | string | num }} of {{ update_result.matched | string | num }} matched documents.</strong>
+      {% for note in update_result.notes %}<span class="muted small"> {{ note }}</span>{% endfor %}
+    </div>
+    {% for warning in update_result.warnings %}<div class="notice notice-warn">{{ warning }}</div>{% endfor %}
+    {% endif %}
+
+    {% else %}
+    <form class="query-form" id="query-form" method="get" action="">
+      <input type="hidden" name="qmode" value="{{ qmode }}">
+      <input type="hidden" name="view" value="{{ result_view }}">
+      {% if not collection %}
+      <div class="query-collection-bar">
+        <label class="query-collection-label">
+          <span>Collection</span>
+          <select class="input mono" name="from" aria-label="Collection">
+            {% for name in collection_names %}
+            <option value="{{ name }}"{% if name == selected_collection %} selected{% endif %}>{{ name }}</option>
+            {% endfor %}
+          </select>
+        </label>
+      </div>
+      {% endif %}
+      <div class="query-cards">
+        <div class="query-card">
+          <div class="query-card-title">{% if qmode == "find" %}Filter{% else %}Pipeline{% endif %}</div>
+          <div class="query-editor-wrap code-editor-wrap" data-json-editor data-code-editor="json" data-code-context="{{ qmode }}" data-completions="{{ query_completions_json }}">
+            <pre class="query-editor-highlight code-editor-highlight" aria-hidden="true">{{ highlighted_text }}</pre>
+            <textarea class="query-editor" name="q" rows="12" spellcheck="false" aria-label="{% if qmode == 'find' %}MongoDB filter JSON object{% else %}MongoDB aggregation pipeline JSON array{% endif %}">{{ text }}</textarea>
+            <ul class="ac-menu" role="listbox" hidden></ul>
+          </div>
+          <div class="editor-issue" role="status" hidden></div>
+        </div>
+      </div>
+      {% if qmode == "find" %}
+      <div class="query-find-bar">
+        <label class="query-find-field query-find-sort">
+          <span class="muted small">Sort</span>
+          <input class="input mono" name="sort" value="{{ sort_text }}" placeholder='{"placed_at": -1}' autocomplete="off" aria-label="Sort JSON">
+        </label>
+        <label class="query-find-field query-find-skip">
+          <span class="muted small">Skip</span>
+          <input class="input mono" type="number" name="skip" min="0" value="{{ skip_value }}" aria-label="Skip">
+        </label>
+        <label class="query-find-field query-find-limit">
+          <span class="muted small">Limit</span>
+          <input class="input mono" type="number" name="limit" min="1" max="1000" value="{{ limit_value }}" aria-label="Limit">
+        </label>
+      </div>
+      {% endif %}
+    </form>
+
+    {% if result %}
+    <div class="query-status">
+      {% if mode == "plan" %}<span class="pill pill-neutral">only explained, not run</span>
+      {% elif result.exact %}<span class="pill pill-ok">exact</span>
+      {% else %}<span class="pill pill-warn">sampled or cut</span>{% endif %}
+      {% if result.cost %}<span class="muted">{% if result.cost.scan == "index" %}{{ result.cost.documents | string | num }} documents read through <span class="mono">{{ result.cost.indexes | join(", ") }}</span>{% else %}{{ result.cost.documents | string | num }} documents, reads the whole collection{% endif %}{% if mode != "plan" %} &middot; {{ seconds }} s{% endif %} &middot; cost {% if result.cost.expensive %}<strong>high</strong>{% else %}low{% endif %}</span>{% endif %}
+      {% if mode != "plan" %}<span class="muted">{{ rows | length }} rows</span>
+      <span class="spacer"></span>
+      <nav class="seg" aria-label="How to show the results">
+        <a class="seg-item{% if result_view == 'list' %} active{% endif %}" href="{{ view_urls.list }}"{% if result_view == 'list' %} aria-current="page"{% endif %} title="List view">List</a>
+        <a class="seg-item{% if result_view == 'json' %} active{% endif %}" href="{{ view_urls.json }}"{% if result_view == 'json' %} aria-current="page"{% endif %} title="JSON view">JSON</a>
+        <a class="seg-item{% if result_view == 'table' %} active{% endif %}" href="{{ view_urls.table }}"{% if result_view == 'table' %} aria-current="page"{% endif %} title="Table view">Table</a>
+      </nav>{% endif %}
+    </div>
+    {% for warning in warnings %}<div class="notice notice-warn">{{ warning }}</div>{% endfor %}
+
+    {% if mode == "plan" and explain %}
+    <section class="explain-card" aria-label="Visual explain plan">
+      <div class="explain-kpis">
+        <div class="explain-kpi">
+          <span class="explain-kpi-label">Scan</span>
+          {% if explain.scan == "index" %}
+          <span class="pill pill-ok">IXSCAN</span>
+          {% elif result.cost and result.cost.expensive %}
+          <span class="pill pill-danger">COLLSCAN</span>
+          {% else %}
+          <span class="pill pill-warn">COLLSCAN</span>
+          {% endif %}
+        </div>
+        <div class="explain-kpi">
+          <span class="explain-kpi-label">Execution time</span>
+          <strong class="mono">{% if explain.execution_time_ms is not none %}{{ explain.execution_time_ms }} ms{% else %}&mdash;{% endif %}</strong>
+        </div>
+        <div class="explain-kpi">
+          <span class="explain-kpi-label">Examined / Returned</span>
+          <strong class="mono">{% if explain.docs_examined is not none %}{{ explain.docs_examined | string | num }} examined{% else %}&mdash;{% endif %} / {% if explain.n_returned is not none %}{{ explain.n_returned | string | num }} returned{% else %}&mdash;{% endif %}</strong>
+          {% if explain_efficiency %}<span class="pill pill-neutral">{{ explain_efficiency }}</span>{% endif %}
+        </div>
+        <div class="explain-kpi">
+          <span class="explain-kpi-label">Keys examined</span>
+          <strong class="mono">{% if explain.keys_examined is not none %}{{ explain.keys_examined | string | num }}{% else %}&mdash;{% endif %}</strong>
+        </div>
+        <div class="explain-kpi">
+          <span class="explain-kpi-label">Index used</span>
+          {% if explain.indexes %}
+          <span class="mono">{{ explain.indexes | join(", ") }}</span>
+          {% else %}
+          <span class="muted">None (full collection scan)</span>
+          {% endif %}
+        </div>
+        {% if explain.in_memory_sort %}
+        <div class="explain-kpi">
+          <span class="explain-kpi-label">Sort</span>
+          <span class="pill pill-warn">In-memory sort</span>
+        </div>
+        {% endif %}
+      </div>
+
+      {% if explain.stages %}
+      <div class="explain-flow">
+        <div class="explain-section-title">Stage flow</div>
+        <div class="explain-stages">
+          {% for stage in explain.stages %}
+          <div class="explain-stage">
+            <div class="explain-stage-name mono">{{ stage.name }}</div>
+            {% if stage.index_name %}<div class="explain-stage-meta mono">{{ stage.index_name }}</div>{% endif %}
+            <div class="explain-stage-stats muted small">
+              {% if stage.n_returned is not none %}<span>{{ stage.n_returned | string | num }} returned</span>{% endif %}
+              {% if stage.time_ms is not none %}<span>{{ stage.time_ms }} ms</span>{% endif %}
+            </div>
+          </div>
+          {% if not loop.last %}<span class="explain-arrow" aria-hidden="true">&rarr;</span>{% endif %}
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+
+      <details class="explain-raw">
+        <summary class="explain-raw-summary">Raw explain JSON</summary>
+        <div class="explain-raw-actions">
+          <button class="btn btn-small" type="button" data-copy="#explain-raw-json">Copy</button>
+        </div>
+        <pre id="explain-raw-json" class="model-code explain-raw-pre">{{ explain_raw_highlighted }}</pre>
+      </details>
+    </section>
+    {% endif %}
+
+    {% if chart %}{{ chart }}{% endif %}
+    {% if mode != "plan" %}
+    {% if result_view == "table" %}
+    <div class="schema-card query-answer">
+      <div class="query-answer-inner">
+      <div class="schema-head query-cols-{{ [columns | length, 1] | max }}">{% for column in columns %}<span>{{ column }}</span>{% endfor %}</div>
+      {% for row in rows %}
+      <div class="schema-row query-row query-cols-{{ [columns | length, 1] | max }}">
+        {% for cell in row.cells %}
+        {% if loop.index0 == bar_column %}
+        <span class="query-money"><span class="mono cell-{{ cell.kind }}">{{ cell.text }}</span><span class="bar-track"><span class="query-bar w-{{ row.bar }}"></span></span></span>
+        {% else %}
+        <span class="cell-{{ cell.kind }}{% if loop.first %} query-first{% else %} mono{% endif %}" title="{{ cell.full or cell.text }}">{{ cell.text }}</span>
+        {% endif %}
+        {% endfor %}
+      </div>
+      {% else %}
+      <div class="schema-row"><span class="muted">The query returned nothing.</span></div>
+      {% endfor %}
+      </div>
+    </div>
+    {% else %}
+    <div id="query-doc-list" class="doc-list">
+      {% for card in cards %}
+      <article class="doc-card">
+        {% if result_view == "list" %}
+        <div class="kv-root">{% for key, child in card.node.children %}{{ o.field(key, child, summary_of) }}{% endfor %}</div>
+        {% else %}
+        <div class="j-root">
+          <div class="j-line">{</div>
+          <div class="j-children">{% for key, child in card.node.children %}{{ o.json_field(key, child, not loop.last, summary_of, true) }}{% endfor %}</div>
+          <div class="j-line">}</div>
+        </div>
+        {% endif %}
+        {{ o.more(card.node) }}
+      </article>
+      {% else %}
+      <div class="schema-card"><div class="schema-row"><span class="muted">The query returned nothing.</span></div></div>
+      {% endfor %}
+    </div>
+    {% endif %}
+    {% endif %}
+    {% endif %}
+    {% endif %}
+  </div>
+
+  <aside class="query-side">
+    {% if side.common %}
+    <div class="side-card">
+      <div class="side-title-row">
+        <span class="side-title">Values of {{ side.common.field }}</span>
+        <details class="adder adder-right">
+          <summary class="link-button">change field</summary>
+          <form class="adder-form drop" method="get" action="">
+            {% if not collection and selected_collection %}<input type="hidden" name="from" value="{{ selected_collection }}">{% endif %}
+            <input type="hidden" name="qmode" value="{{ qmode }}">
+            <input type="hidden" name="view" value="{{ result_view }}">
+            <input type="hidden" name="q" value="{{ text }}">
+            {% if qmode == "find" %}
+            {% if sort_text %}<input type="hidden" name="sort" value="{{ sort_text }}">{% endif %}
+            {% if skip_value and skip_value != "0" %}<input type="hidden" name="skip" value="{{ skip_value }}">{% endif %}
+            {% if limit_value %}<input type="hidden" name="limit" value="{{ limit_value }}">{% endif %}
+            {% endif %}
+            <label>Field <input class="input mono" name="profile" value="{{ side.common.field }}" autocomplete="off" required></label>
+            <button class="btn btn-secondary" type="submit">Show</button>
+          </form>
+        </details>
+      </div>
+      {% for row in side.common.rows %}
+      <div class="value-row">
+        <div class="value-line"><span>{{ row.name }}</span><span class="mono muted">{{ row.share }}</span></div>
+        <div class="value-track"><div class="value-fill w-{{ row.width }}"></div></div>
+      </div>
+      {% endfor %}
+      <div class="muted small">{{ side.common.note }}</div>
+    </div>
+    {% endif %}
+    {% if side.spread %}
+    <div class="side-card">
+      <div class="side-title">Spread of {{ side.spread.field }}</div>
+      <div class="hist">{% for height in side.spread.bars %}<div class="hist-bar hp-{{ height }}"></div>{% endfor %}</div>
+      <div class="figures-row">{% for label, value in side.spread.figures %}<span>{{ label }}<br><strong class="mono">{{ value }}</strong></span>{% endfor %}</div>
+      <div class="muted small">{{ side.spread.note }}</div>
+    </div>
+    {% endif %}
+    {% if side.pick %}
+    <div class="side-card">
+      <div class="side-title">Profile of a field</div>
+      <form method="get" action="" class="profile-form">
+        {% if not collection and selected_collection %}<input type="hidden" name="from" value="{{ selected_collection }}">{% endif %}
+        <input type="hidden" name="qmode" value="{{ qmode }}">
+        <input type="hidden" name="view" value="{{ result_view }}">
+        <input type="hidden" name="q" value="{{ text }}">
+        {% if qmode == "find" %}
+        {% if sort_text %}<input type="hidden" name="sort" value="{{ sort_text }}">{% endif %}
+        {% if skip_value and skip_value != "0" %}<input type="hidden" name="skip" value="{{ skip_value }}">{% endif %}
+        {% if limit_value %}<input type="hidden" name="limit" value="{{ limit_value }}">{% endif %}
+        {% endif %}
+        <label>Pick a field <input class="input mono" name="profile" autocomplete="off" required></label>
+        <button class="btn btn-secondary" type="submit">Show</button>
+      </form>
+      <div class="muted small">How complete it is, its most common values and the spread of a number. The query decides the fields when it filters or sums one.</div>
+    </div>
+    {% endif %}
+  </aside>
+</div>
+{% endblock %}

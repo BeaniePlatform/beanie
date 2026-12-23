@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="title-row nb-head">
+  <h1 class="page-title">{{ nb.title }}</h1>
+  <span class="nb-kernel">Python {{ python }} &middot; Beanie {{ beanie_version }} &middot; {{ kernel }}</span>
+  <span class="spacer"></span>
+  <div class="nb-actions">
+    <details class="adder adder-right">
+      <summary class="btn btn-secondary">Notebooks</summary>
+      <div class="adder-form drop menu">
+        {% for book in books %}
+        <a class="nav-link{% if book.id == nb.id %} active{% endif %}" href="{{ base }}notebook/{{ book.id }}"><span class="nav-name">{{ book.title }}</span></a>
+        {% endfor %}
+        <form method="post" action="{{ create_url }}" class="nav-form"><button class="nav-link nav-new" type="submit"{% if readiness and not readiness.ready %} disabled aria-disabled="true"{% endif %}>+ New notebook</button></form>
+      </div>
+    </details>
+    <form method="post" action="{{ base }}notebook/{{ nb.id }}/cells" class="inline">
+      <input type="hidden" name="kind" value="code">
+      <button class="btn" type="submit">+ Code</button>
+    </form>
+    <form method="post" action="{{ base }}notebook/{{ nb.id }}/cells" class="inline">
+      <input type="hidden" name="kind" value="text">
+      <button class="btn" type="submit">+ Text</button>
+    </form>
+    <form method="post" action="{{ base }}notebook/{{ nb.id }}/restart" class="inline">
+      <button class="btn" type="submit">Restart</button>
+    </form>
+    <button class="btn btn-primary" id="run-all" type="button"{% if readiness and not readiness.ready %} disabled aria-disabled="true"{% endif %}>Run all</button>
+  </div>
+</div>
+{% include "_notebook_warning.html" %}
+{% include "_notebook_readiness.html" %}
+{% if flash %}<div class="notice notice-info" role="status">{{ flash }}</div>{% endif %}
+<div class="nb-extra">
+  <form method="post" action="{{ base }}notebook/{{ nb.id }}/stop" class="inline">
+    <button class="btn btn-secondary" type="submit">Stop the running cell</button>
+  </form>
+  <a class="btn btn-secondary" href="{{ export_url }}" hx-boost="false" download>Export .ipynb</a>
+  <form method="post" action="{{ base }}notebook/{{ nb.id }}/output" class="inline">
+    <label><input type="checkbox" name="keep" value="on"{% if nb.keep_output %} checked{% endif %}> Save the results of the cells</label>
+    <button class="btn btn-secondary" type="submit">Apply</button>
+  </form>
+</div>
+<details class="ref-drawer" id="nb-reference-drawer">
+  <summary class="ref-drawer-toggle">Ready in every cell</summary>
+  <div class="ref-drawer-body">
+    <div class="nb-ready mono">{% for name in ready_models %}{{ name }}
+{% endfor %}{% if not container %}agg      (Sum, Avg, Count ...)
+{% endif %}chart    (bar, barh, line, area, scatter, histogram, heatmap)
+client   (the pymongo client)</div>
+    {% if ready_models %}<div class="nav-note">Your models are imported and initialised for you.</div>{% elif not skipped_models %}<div class="nav-note">Your models are imported and initialised for you; their names show here after the first cell runs.</div>{% endif %}
+    {% if skipped_models %}<div class="nav-note">Skipped __main__ models ({{ skipped_models | join(", ") }}): move them to an importable module to use in notebooks.</div>{% endif %}
+  </div>
+</details>
+<div class="nb-cells" data-completions="{{ completions_json }}">
+{% for cell in nb.cells %}
+{% include "_cell.html" %}
+{% endfor %}
+</div>
+{% endblock %}

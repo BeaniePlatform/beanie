@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block content %}
+{% include "_tabs.html" %}
+
+{% for problem in problems %}
+<div class="notice notice-danger" role="alert">{{ problem }}</div>
+{% endfor %}
+
+<form class="adder-form" method="get" action="">
+  <label>Field
+    <input class="input mono" name="field" value="{{ field }}" list="fields" required autocomplete="off">
+  </label>
+  <datalist id="fields">{% for name in choices %}<option value="{{ name }}">{% endfor %}</datalist>
+  <button class="btn btn-primary" type="submit">Look at it</button>
+</form>
+
+{% if result %}
+{% if result.sampled %}
+<div class="notice notice-info">Computed from a random sample of {{ result.sample_size | string | num }} documents, because the collection is large.</div>
+{% endif %}
+
+<div class="grid">
+  <div class="card">
+    <div class="card-title">Completeness</div>
+    {% set bar_value = result.present_share %}{% set bar_label = "%.1f"|format(result.present_share) ~ " percent of the documents have it" %}
+    {% include "_bar.html" %}
+    <div class="muted small">{{ result.present | string | num }} of {{ result.total | string | num }} documents have it ({{ "%.1f"|format(result.present_share) }}%){% if result.nulls %}, {{ result.nulls | string | num }} of them null{% endif %}.</div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Types</div>
+    {% for kind in result.mix %}
+    <div class="stat-row">
+      <span class="mono">{{ kind.type }}</span>
+      {% set bar_value = kind.share %}{% set bar_label = "%.1f"|format(kind.share) ~ " percent" %}{% include "_bar.html" %}
+      <span class="mono muted">{{ "%.1f"|format(kind.share) }}%</span>
+    </div>
+    {% endfor %}
+  </div>
+
+  <div class="card">
+    <div class="card-title">Most common values</div>
+    {% for value in result.common %}
+    <div class="stat-row">
+      <span class="mono value-name" title="{{ value.cell.full }}">{{ value.cell.text }}</span>
+      {% set bar_value = value.share %}{% set bar_label = "%.1f"|format(value.share) ~ " percent" %}{% include "_bar.html" %}
+      <span class="mono muted">{{ "%.1f"|format(value.share) }}%</span>
+    </div>
+    {% endfor %}
+  </div>
+
+  {% if result.spread %}
+  <div class="card">
+    <div class="card-title">Spread</div>
+    <div class="figures">
+      <span>smallest<br><strong class="mono">{{ result.spread.min }}</strong></span>
+      {% for name, value in result.spread.percentiles %}<span>{{ name }}<br><strong class="mono">{{ value }}</strong></span>{% endfor %}
+      <span>average<br><strong class="mono">{{ result.spread.avg }}</strong></span>
+      <span>largest<br><strong class="mono">{{ result.spread.max }}</strong></span>
+    </div>
+    {% if result.spread.percentiles_missing %}<p class="muted small">The median and the percentiles need MongoDB 7.0 or newer; this server is older.</p>{% endif %}
+    {% if result.spread.histogram_chart %}{{ result.spread.histogram_chart }}{% endif %}
+  </div>
+  {% endif %}
+</div>
+{% endif %}
+{% endblock %}

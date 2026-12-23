@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="csrf-token" content="{{ csrf }}">
+<meta name="htmx-config" content='{"allowEval": false, "allowScriptTags": false, "selfRequestsOnly": true, "includeIndicatorStyles": false, "historyCacheSize": 0, "refreshOnHistoryMiss": true, "responseHandling": [{"code": "204", "swap": false}, {"code": "[23]..", "swap": true}, {"code": "[45]..", "swap": true, "error": false}]}'>
+<title>{% block title %}{{ title }}{% endblock %}</title>
+<link rel="icon" href="{{ base }}static/beanie-favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="{{ base }}static/admin.css?v={{ asset_v('admin.css') }}">
+<link rel="stylesheet" href="{{ base }}static/charts/beanie-charts.css">
+<script src="{{ base }}static/theme.js?v={{ asset_v('theme.js') }}"></script>
+<script src="{{ base }}static/htmx.min.js" defer></script>
+<script src="{{ base }}static/admin.js?v={{ asset_v('admin.js') }}" defer></script>
+<script src="{{ base }}static/query_ux.js?v={{ asset_v('query_ux.js') }}" defer></script>
+<script src="{{ base }}static/inline.js?v={{ asset_v('inline.js') }}" defer></script>
+<script src="{{ base }}static/charts/beanie-charts.js" defer></script>
+</head>
+<body hx-boost="true">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="topbar">
+  <a class="brand" href="{{ base }}">
+    <img src="{{ base }}static/beanie-icon.svg" alt="" width="22" height="23">
+    <span>beanie</span>
+  </a>
+  {% if database %}
+  <span class="db-chip"><span class="muted db-label">database</span> <strong class="db-name">{{ database }}</strong>{% if db_host %} <span class="db-host">{{ db_host }}</span>{% endif %}</span>
+  {% endif %}
+  <div class="topbar-mid">
+    {% if principal %}
+    <div class="search-wrap">
+      <form class="search" method="get" action="{{ base }}jump" role="search" hx-boost="false">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+        <input type="search" name="go" aria-label="Jump to a collection or paste a document id" placeholder="Jump to a collection or paste a document id" autocomplete="off" aria-autocomplete="list" aria-controls="search-suggest" aria-expanded="false">
+        <span class="search-key" aria-hidden="true">/</span>
+      </form>
+      <div class="search-suggest" id="search-suggest" role="listbox" hidden></div>
+      <div class="search-feedback" id="search-feedback" role="status" hidden></div>
+    </div>
+    {% endif %}
+  </div>
+  {% if principal and not principal.local and run == "server" %}
+  <details class="adder adder-right">
+    <summary class="user-pill"><span class="user-name">{{ principal.name }}</span>{% if principal.roles %}<span class="role-badge">{{ role_names }}</span>{% endif %}<span class="avatar avatar-sm">{{ principal.name[:1] | upper }}</span></summary>
+    <div class="adder-form drop menu">
+      <a href="{{ base }}account/tokens">My tokens</a>
+      <a href="{{ base }}account/password">Password</a>
+      {% if may_manage_users or may_manage_roles %}<a href="{{ base }}admin/{{ 'users' if may_manage_users else 'roles' }}">Users and roles</a>{% endif %}
+      {% if may_manage_tokens %}<a href="{{ base }}admin/tokens">Tokens</a>{% endif %}
+      <form method="post" action="{{ base }}logout" class="menu-form"><button class="menu-button" type="submit">Log out</button></form>
+    </div>
+  </details>
+  {% elif principal and not principal.local %}
+  {% set who %}{{ principal.name }} &middot; {{ role_names }}{% endset %}
+  <span class="session-pill" title="{{ who | striptags }}"><span class="dot"></span><span class="session-text">{{ who }}</span></span>
+  {% else %}
+  {% block session_pill %}
+  {% set who %}{{ run }} session &middot; {{ mode_label }}{% endset %}
+  <span class="session-pill" title="{{ who | striptags }}"><span class="dot"></span><span class="session-text">{{ who }}</span></span>
+  {% endblock %}
+  {% endif %}
+  {% if assistant_link %}<button class="btn btn-quiet" id="chat-toggle" type="button" aria-expanded="false" aria-controls="chat">Assistant</button>{% endif %}
+  <button class="btn btn-quiet theme-toggle" id="theme-toggle" type="button" aria-label="Switch to dark mode" title="Switch to dark mode">
+    <svg class="theme-icon theme-icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+    <svg class="theme-icon theme-icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+  </button>
+</header>
+{% block layout %}
+<div class="layout">
+  <nav class="sidebar" aria-label="Collections">
+    {% include "_nav.html" %}
+  </nav>
+  {% set second %}{% block secondary %}{% endblock %}{% endset %}
+  {% if second | trim %}
+  <aside class="sidebar2" id="side2" aria-label="Menu of this page">
+    <button class="side2-toggle" id="side2-toggle" type="button" aria-controls="side2-body" aria-expanded="true" aria-label="Hide the menu of this page" title="Hide or show this menu">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
+    </button>
+    <div class="side2-body" id="side2-body">{{ second }}</div>
+  </aside>
+  {% endif %}
+  <main class="content" id="main" tabindex="-1">
+    {% block content %}{% endblock %}
+  </main>
+  {% if assistant_link %}
+  <aside id="chat" class="chat" aria-label="Assistant" hx-preserve="true" hidden>
+    <div id="chat-body" class="chat-body" hx-get="{{ base }}assistant/panel" hx-trigger="chat-open" hx-swap="innerHTML"><p class="muted chat-loading">Loading...</p></div>
+  </aside>
+  {% endif %}
+</div>
+{% endblock %}
+<dialog id="admin-dialog" class="admin-dialog" aria-labelledby="admin-dialog-title">
+  <div id="admin-dialog-body" class="admin-dialog-body"></div>
+</dialog>
+<div id="toast-stack" class="toast-stack" aria-live="polite" aria-atomic="false"{% if flash %} data-toast-message="{{ flash }}" data-toast-kind="ok"{% elif done %} data-toast-message="{{ done }}" data-toast-kind="ok"{% endif %}></div>
+</body>
+</html>

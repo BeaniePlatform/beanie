@@ -1,0 +1,4 @@
+{% for problem in problems %}
+<div class="notice notice-danger" role="alert">{{ problem }}</div>
+{% endfor %}
+{% if flash %}<div class="notice" role="status">{{ flash }}</div>{% endif %}

@@ -1,0 +1,48 @@
+{#
+  A document the way Compass shows it. The list view writes `key: value` lines
+  and opens an object or an array with an arrow, with an indent and a guide
+  line; the JSON view writes the same as extended JSON that folds. Both are
+  made from `Node` trees, and every text is escaped.
+#}
+{% macro expander(node) %}{% if node.href %}<button class="peek-toggle" type="button" data-peek="{{ node.href }}/peek" aria-expanded="false" aria-label="Show the document it points to"></button>{% endif %}{% endmacro %}
+{% macro slot(node) %}{% if node.href %}<div class="peek" hidden></div>{% endif %}{% endmacro %}
+
+{% macro more(node) %}
+{% if node.more %}<p class="muted small">and {{ node.more }} more, open the document for the rest</p>{% endif %}
+{% endmacro %}
+
+{% macro attrs(key, edit) %}{% if edit and key in edit %} data-field="{{ key }}" data-old="{{ edit[key].old }}" data-widget="{{ edit[key].widget }}"{% if edit[key].nullable %} data-nullable{% endif %}{% if edit[key].null %} data-null{% endif %}{% if edit[key].unset %} data-unset="true"{% endif %}{% if edit[key].options %} data-options="{{ edit[key].options }}"{% endif %}{% if edit[key].inputmode %} data-inputmode="{{ edit[key].inputmode }}"{% endif %}{% if edit[key].lookup %} data-lookup="{{ edit[key].lookup }}"{% endif %} data-editable{% endif %}{% endmacro %}
+{% macro pencil(key, edit, as_span=false) %}{% if edit and key in edit %}{% if as_span %}<span class="inline-pencil" role="button" tabindex="0" data-inline-pencil aria-label="Edit {{ key }}" title="Edit {{ key }}"><svg class="icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></svg></span>{% else %}<button class="inline-pencil" type="button" data-inline-pencil aria-label="Edit {{ key }}" title="Edit {{ key }}"><svg class="icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></svg></button>{% endif %}{% endif %}{% endmacro %}
+{% macro mark(key, edit) %}{% if edit and key in edit %} data-value{% endif %}{% endmacro %}
+
+{% macro field(key, node, summary_of, id_href=none, edit=none, prefix="") %}
+{% set path = (prefix ~ "." ~ key) if prefix else key %}
+{% if node.kind == "scalar" %}
+<div class="kv"{{ attrs(path, edit) }}><span class="k">{{ key }}</span>{{ expander(node) }}{% if id_href and not prefix and key == "_id" %}<a class="v cell-{{ node.cell.kind }} id-open" href="{{ id_href }}" title="{{ node.cell.type }}: open the document">{{ node.cell.text }}</a>{% elif class_key and not prefix and key == class_key %}<span class="v cell-{{ node.cell.kind }}"{{ mark(path, edit) }} title="the class of the document"><span class="pill pill-info">{{ node.cell.text }}</span></span>{% elif node.href %}<a class="v cell-{{ node.cell.kind }} id-open" href="{{ node.href }}"{{ mark(path, edit) }} title="{{ node.cell.type }}: open the document {{ node.cell.full }}">{{ node.cell.text }}</a>{% else %}<span class="v cell-{{ node.cell.kind }}"{{ mark(path, edit) }} title="{{ node.cell.type }}{% if node.cell.full and node.cell.full != node.cell.text %}: {{ node.cell.full }}{% endif %}">{{ node.cell.text }}</span>{% endif %}{% if node.cut %}<span class="muted small"> deeper levels are not shown, open the document</span>{% endif %}{{ pencil(path, edit) }}</div>{{ slot(node) }}
+{% else %}
+<details class="kv-nest"{{ attrs(path, edit) }}>
+  <summary><span class="k">{{ key }}</span><span class="meta">{{ summary_of(node) }}</span>{{ pencil(path, edit, true) }}</summary>
+  <div class="kv-children"{{ mark(path, edit) }}>
+    {% for k, child in node.children %}{{ field(k, child, summary_of, none, edit, path) }}{% endfor %}
+    {% if node.more %}<p class="muted small">and {{ node.more }} more, open the document for the rest</p>{% endif %}
+  </div>
+</details>
+{% endif %}
+{% endmacro %}
+
+{% macro json_field(key, node, comma, summary_of, named, id_href=none, edit=none, prefix="") %}
+{% set path = (prefix ~ "." ~ key) if prefix else key %}
+{% if node.kind == "scalar" %}
+<div class="j-line"{{ attrs(path, edit) }}>{{ expander(node) }}{% if named %}<span class="j-key">{{ key | tojson }}</span>: {% endif %}{% if id_href and not prefix and key == "_id" %}<a class="v cell-{{ node.json.kind }} id-open" href="{{ id_href }}" title="{{ node.json.type }}: open the document">{{ node.json.text }}</a>{% elif node.href %}<a class="v cell-{{ node.json.kind }} id-open" href="{{ node.href }}"{{ mark(path, edit) }} title="{{ node.json.type }}: open the document">{{ node.json.text }}</a>{% else %}<span class="v cell-{{ node.json.kind }}"{{ mark(path, edit) }} title="{{ node.json.type }}{% if node.json.full and node.json.full != node.json.text %}: {{ node.json.full }}{% endif %}">{{ node.json.text }}</span>{% endif %}{% if comma %},{% endif %}{{ pencil(path, edit) }}</div>{{ slot(node) }}
+{% else %}
+<details class="j-nest"{{ attrs(path, edit) }}>
+  {% set js_summary = summary_of(node) %}
+  <summary><span class="j-open">{% if named %}<span class="j-key">{{ key | tojson }}</span>: {% endif %}{{ "{" if node.kind == "object" else "[" }}</span><span class="j-collapsed"> <span class="meta">{{ js_summary.split(" ", 1)[1] if " " in js_summary else js_summary }}</span> {{ "}" if node.kind == "object" else "]" }}{% if comma %},{% endif %}</span>{{ pencil(path, edit, true) }}</summary>
+  <div class="j-children"{{ mark(path, edit) }}>
+    {% for k, child in node.children %}{{ json_field(k, child, not loop.last, summary_of, node.kind == "object", none, edit, path) }}{% endfor %}
+    {% if node.more %}<div class="j-line muted small">and {{ node.more }} more, open the document for the rest</div>{% endif %}
+  </div>
+  <div class="j-line j-close">{{ "}" if node.kind == "object" else "]" }}{% if comma %},{% endif %}</div>
+</details>
+{% endif %}
+{% endmacro %}
