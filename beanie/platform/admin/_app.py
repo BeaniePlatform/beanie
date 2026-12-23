@@ -101,6 +101,7 @@ from beanie.platform.admin._common import (
     collection_rows,
     who,
 )
+from beanie.platform.admin._database_pages import add_database_routes
 from beanie.platform.admin._edit_pages import EditPages, add_edit_routes
 from beanie.platform.admin._features import (
     assistant_off,
@@ -1302,6 +1303,7 @@ def _add_feature_routes(
     install_assistant: Any,
 ) -> None:
     add_browse_routes(app, state, render)
+    add_database_routes(app, state, render)
     add_schema_routes(app, state, render)
     add_query_routes(app, state, render)
     add_edit_routes(app, state, render)

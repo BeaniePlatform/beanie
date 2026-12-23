@@ -39,13 +39,12 @@
 </details>
 {% endif %}
 {% if principal %}
-{% if notebook_link %}
 <div class="nav-divider"></div>
 <details class="nav-group" data-group="Tools" open>
 <summary class="nav-title">Tools</summary>
-<a class="nav-link{% if tab == 'notebook' %} active{% endif %}" href="{{ base }}notebook"><span class="nav-name">Notebook</span></a>
+<a class="nav-link{% if tab == 'database' %} active{% endif %}" href="{{ base }}database"><span class="nav-name">Database</span></a>
+{% if notebook_link %}<a class="nav-link{% if tab == 'notebook' %} active{% endif %}" href="{{ base }}notebook"><span class="nav-name">Notebook</span></a>{% endif %}
 </details>
-{% endif %}
 {% if assistant_link %}
 <div class="nav-divider"></div>
 <details class="nav-group" data-group="AI" open>
