@@ -5,6 +5,7 @@ authentication and an administrator account; skipped when unset."""
 
 from __future__ import annotations
 
+import contextlib
 import os
 import uuid
 from collections.abc import AsyncIterator, Mapping
@@ -21,6 +22,7 @@ from beanie._odm.privileges import probe
 from beanie._odm.utils.driver_errors import OperationFailureDriverError
 from beanie._rights import Right
 from beanie.exceptions import AccessError, PolicyError
+from beanie.platform.access import AccessRole, Collections
 from beanie.platform.access._accounts import SERVICE_COLLECTION, Accounts
 from beanie.platform.access._audit import MemoryAudit
 from beanie.platform.access._policy import Policy
@@ -112,6 +114,7 @@ async def world() -> AsyncIterator[str]:
                     "_users",
                     "_identifiers",
                     "_roles",
+                    "_roles_guard",
                     "_tokens",
                 )
             ),
@@ -151,12 +154,10 @@ async def _connect(
         _uri_for(user, world), serverSelectionTimeoutMS=5000
     )
     database = client[world]
-    try:
+    # a login that may not list collections cannot bind a model; the
+    # service still asks the server, which refuses in its own words
+    with contextlib.suppress(OperationFailureDriverError):
         await init_on(database, Order, skip_indexes=True)
-    except OperationFailureDriverError:
-        # a login that may not list collections cannot bind a model; the
-        # service still asks the server, which refuses in its own words
-        pass
     service = DataService(
         database,
         Policy(mode=mode, **policy),
@@ -217,7 +218,7 @@ async def test_a_user_who_cannot_delete_may_still_update(world: str) -> None:
             "orders", {"n": 1}, {"$set": {"seen": True}}, many=False
         )
         assert changed.affected == 1
-        with pytest.raises(PolicyError, match="(?i)delete"):
+        with pytest.raises(PolicyError, match=r"(?i)delete"):
             await service.delete("orders", {"n": 1}, many=False)
     finally:
         await client.close()
@@ -283,7 +284,7 @@ async def test_the_toolbox_answers_a_limited_user_without_crashing(
         orders = next(
             c for c in database["collections"] if c["name"] == "orders"
         )
-        assert orders["can"] == ["aggregate", "read"]
+        assert orders["can"] == ["aggregate", "export", "history", "read"]
         change = await box.call(
             "query", {"collection": "orders", "pipeline": [{"$count": "n"}]}
         )
@@ -342,9 +343,10 @@ async def test_accounts_need_the_right_to_write_the_service_collection(
             await accounts._start()
             await accounts.create_user("ann", ["viewer"])
 
-        with pytest.raises(OperationFailure) as caught:
+        with pytest.raises(AccessError) as caught:
             await _create_as_reader()
-        assert caught.value.code == 13
+        assert isinstance(caught.value.__cause__, OperationFailure)
+        assert caught.value.__cause__.code == 13
     finally:
         await client.close()
 
@@ -356,11 +358,21 @@ async def test_a_user_with_write_only_on_the_service_collection_can_run_it(
     try:
         accounts = Accounts(service.database)
         await accounts._start()
+        await accounts.create_role(
+            AccessRole(
+                name="editor",
+                mode=Mode.NO_DELETE,
+                collections=Collections.ALL,
+                rights=frozenset(
+                    {Right.READ, Right.QUERY, Right.CREATE, Right.EDIT}
+                ),
+            )
+        )
         await accounts.create_user("ann", ["editor"])
         secret, _ = await accounts.create_token("ann", "laptop")
         principal = await accounts.find_token(secret)
         assert principal is not None
-        assert principal.user.name == "ann"
+        assert principal.name == "ann"
         with pytest.raises(PolicyError):
             await service.insert("orders", [{"n": 9}])
         assert (await service.find("orders")).documents
