@@ -212,3 +212,53 @@ def test_the_sbom_workflow_can_be_called_with_a_ref():
     for job in flow["jobs"].values():
         checkout = step_of(job, "actions/checkout")
         assert checkout["with"]["ref"] == "${{ inputs.ref }}"
+
+
+def test_licenses_workflow_scans_multiple_python_versions():
+    flow = load("licenses.yml")
+    expected_versions = {"3.11", "3.12", "3.13", "3.14"}
+    for job_name in ("runtime", "tools"):
+        job = flow["jobs"][job_name]
+        matrix = job["strategy"]["matrix"]
+        versions = {str(v) for v in matrix.get("python-version", [])}
+        assert expected_versions <= versions, (
+            f"licenses.yml job {job_name!r} must scan {sorted(expected_versions)}, "
+            f"got {sorted(versions)}"
+        )
+        setup_py = step_of(job, "actions/setup-python")
+        assert setup_py["with"]["python-version"] == "${{ matrix.python-version }}"
+        upload = step_of(job, "actions/upload-artifact")
+        assert "matrix.python-version" in str(upload["with"]["name"])
+
+
+DEPRECATED_NODE20_SHAS = frozenset(
+    {
+        "11d5960a326750d5838078e36cf38b85af677262",  # actions/checkout v4
+        "a26af69be951a213d495a4c3e4e4022e16d87065",  # actions/setup-python v5
+        "49933ea5288caeca8642d1e84afbd3f7d6820020",  # actions/setup-node v4
+        "ea165f8d65b6e75b540449e92b4886f43607fa02",  # actions/upload-artifact v4
+        "d3f86a106a0bac45b974a628896c90dbdf5c8093",  # actions/download-artifact v4
+        "e8998f949152b193b063cb0ec769d69d929409be",  # actions/attest-build-provenance v2
+        "bd218ad0dbcb3e146bd073d1d9c6d78e08aa8a0b",  # actions/attest-sbom v2
+    }
+)
+
+
+def test_github_actions_do_not_pin_deprecated_node20_shas():
+    stale: list[tuple[str, str]] = []
+    for path in sorted(FLOWS.glob("*.yml")):
+        flow = yaml.safe_load(path.read_text(encoding="utf-8"))
+        assert isinstance(flow, dict)
+        for job in flow.get("jobs", {}).values():
+            if not isinstance(job, dict):
+                continue
+            for step in job.get("steps", []):
+                if not isinstance(step, dict):
+                    continue
+                step_uses = step.get("uses")
+                if not isinstance(step_uses, str) or "@" not in step_uses:
+                    continue
+                sha = step_uses.rsplit("@", 1)[1]
+                if sha in DEPRECATED_NODE20_SHAS:
+                    stale.append((path.name, step_uses))
+    assert not stale, f"deprecated Node 20 GitHub Actions pins: {stale}"
