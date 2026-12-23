@@ -170,16 +170,20 @@ def test_two_group_keys_with_one_name_are_refused():
             "Pass boundaries=[...] for fixed ranges, or auto=5 for about equal ranges.",
         ),
         (
-            lambda: Order.find()
-            .frame()
-            .pivot(index="status", on="status", value=agg.Sum("total")),
+            lambda: (
+                Order.find()
+                .frame()
+                .pivot(index="status", on="status", value=agg.Sum("total"))
+            ),
             "index and on must be different fields",
             "Use two different fields: index is the row key, on is the column to spread.",
         ),
         (
-            lambda: Order.find()
-            .frame()
-            .join(Product, left_on="status", how="outer"),
+            lambda: (
+                Order.find()
+                .frame()
+                .join(Product, left_on="status", how="outer")
+            ),
             "how must be 'inner' or 'left', got 'outer'",
             "Use how='inner' or how='left'.",
         ),

@@ -552,11 +552,9 @@ class EditPages:
                 )
                 toast["undo_label"] = "Undo"
             current_url = request.headers.get("HX-Current-URL", "")
-            if (
-                doc_id is not None
-                and urlparse(current_url).path.rstrip("/")
-                == link(request, self.where(collection, doc_id)).rstrip("/")
-            ):
+            if doc_id is not None and urlparse(current_url).path.rstrip(
+                "/"
+            ) == link(request, self.where(collection, doc_id)).rstrip("/"):
                 refresh: dict[str, Any] = (
                     {
                         "redirect_url": link(
@@ -1203,9 +1201,7 @@ class EditPages:
         try:
             added = await service.insert(collection, [document])
         except WRITE_ERRORS as problem:
-            shown = (
-                raw_json if mode == "json" else document_json(document)
-            )
+            shown = raw_json if mode == "json" else document_json(document)
             return await self.new_refused(
                 request,
                 collection,

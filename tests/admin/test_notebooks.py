@@ -676,10 +676,17 @@ async def test_a_login_the_server_does_not_accept_stops_the_start() -> None:
 
 
 def test_the_kind_of_a_table_cell_is_one_of_the_known_words() -> None:
-    for good in ("int", "dec", "id", "string", "date", "bool", "null", "neutral"):
-        assert (
-            clean_cell({"kind": good, "text": "1"}, LIMITS)["kind"] == good
-        )
+    for good in (
+        "int",
+        "dec",
+        "id",
+        "string",
+        "date",
+        "bool",
+        "null",
+        "neutral",
+    ):
+        assert clean_cell({"kind": good, "text": "1"}, LIMITS)["kind"] == good
     for bad in ("number", 'x" onmouseover="alert(1)', "cell-x", "a b", "<b>"):
         assert (
             clean_cell({"kind": bad, "text": "1"}, LIMITS)["kind"] == "neutral"

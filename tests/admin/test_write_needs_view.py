@@ -29,7 +29,8 @@ class Plate(Document):
 
 def _person(*rights: Right) -> Principal:
     return Principal(
-        name="ann", user_id="ann",
+        name="ann",
+        user_id="ann",
         roles=(
             AccessRole(
                 name="blind",

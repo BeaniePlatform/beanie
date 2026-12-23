@@ -123,7 +123,9 @@ async def _insert_shipment(db: AsyncDatabase[Any]) -> dict[str, Any]:
         "tags": ["urgent", "fragile"],
     }
     inserted = await db["nested_shipments"].insert_one(doc)
-    found = await db["nested_shipments"].find_one({"_id": inserted.inserted_id})
+    found = await db["nested_shipments"].find_one(
+        {"_id": inserted.inserted_id}
+    )
     assert found is not None
     return found
 
@@ -208,7 +210,9 @@ async def test_list_json_and_detail_views_offer_nested_sub_element_pencils(
             "FedEx",
         ]
         assert offered["shipping.expedited"]["data-widget"] == "bool", path
-        assert offered["shipping.shipped_at"]["data-widget"] == "datetime", path
+        assert offered["shipping.shipped_at"]["data-widget"] == "datetime", (
+            path
+        )
         assert "data-nullable" in offered["shipping.destination.apartment"]
         assert "data-null" in offered["shipping.destination.apartment"]
         assert offered["shipping.destination.city"]["data-old"] == "Rome", path

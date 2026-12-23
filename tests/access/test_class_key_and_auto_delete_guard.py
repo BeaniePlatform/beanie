@@ -328,9 +328,7 @@ async def test_normal_updates_on_inheritance_and_plain_models_succeed(
         VEHICLES, {"label": "civic"}, {"$set": {"doors": 2, "label": "kind"}}
     )
     assert sedan_query.affected == 1
-    sedan_obj = await editor.change(
-        VEHICLES, {"label": "kind"}, {"doors": 5}
-    )
+    sedan_obj = await editor.change(VEHICLES, {"label": "kind"}, {"doors": 5})
     assert sedan_obj.affected == 1
     sedan_row = await db[VEHICLES].find_one({"label": "kind"})
     assert sedan_row is not None

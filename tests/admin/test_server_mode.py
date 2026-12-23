@@ -754,7 +754,10 @@ async def test_admin_manages_users_roles_and_navigation(
 
     # Navigation and top-bar user pill
     ed_html = (await ed.get("/account/tokens")).text
-    assert ">Database query<" not in ed_html.split('class="sidebar"')[1].split("</nav>")[0]
+    assert (
+        ">Database query<"
+        not in ed_html.split('class="sidebar"')[1].split("</nav>")[0]
+    )
     side = ed_html.split('id="side2"')[1].split("</aside>")[0]
     assert re.findall(r'class="nav-title">([^<]+)<', side) == [
         "Account",

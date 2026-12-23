@@ -60,7 +60,9 @@ async def test_describe_huge_topic_and_collection_return_bounded_errors_quickly(
     start = time.perf_counter()
     topic_answer = await toolbox.call("describe", {"topic": "a" * 50_000})
     topic_elapsed = time.perf_counter() - start
-    assert topic_elapsed < 0.5, f"describe huge topic took {topic_elapsed:.3f}s"
+    assert topic_elapsed < 0.5, (
+        f"describe huge topic took {topic_elapsed:.3f}s"
+    )
     assert topic_answer["ok"] is False
     assert "unknown topic" in topic_answer["error"]
     assert len(topic_answer["error"]) <= MAX_PUBLIC_ERROR_LENGTH
@@ -191,7 +193,9 @@ async def test_catalog_resource_errors_are_bounded_and_scrubbed(
         with pytest.raises(exceptions.MCPError) as col_err:
             await client.read_resource("beanie://collection/" + "x" * 50_000)
         col_elapsed = time.perf_counter() - start
-        assert col_elapsed < 0.5, f"huge collection resource took {col_elapsed:.3f}s"
+        assert col_elapsed < 0.5, (
+            f"huge collection resource took {col_elapsed:.3f}s"
+        )
         col_msg = col_err.value.error.message
         assert "there is no collection" in col_msg
         assert len(col_msg) <= MAX_PUBLIC_ERROR_LENGTH

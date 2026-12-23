@@ -223,7 +223,9 @@ async def test_plain_subclass_explicit_opt_out_keeps_unoverridden_flags() -> (
         assert settings.validate_on_save is True
 
         # State management inherited, hard delete overridden.
-        item = await PartialOptOutChildRecord(title="temp", priority=1).insert()
+        item = await PartialOptOutChildRecord(
+            title="temp", priority=1
+        ).insert()
         item.title = "temp-2"
         assert item.beanie_state.is_changed is True
         await item.save()

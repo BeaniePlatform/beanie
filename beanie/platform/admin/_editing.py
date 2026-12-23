@@ -599,7 +599,9 @@ def _declared_from_types(
     ids: IdTypes,
 ) -> Declared:
     non_null = [
-        t for t in types if not (isinstance(t, Scalar) and t.bson_type == "null")
+        t
+        for t in types
+        if not (isinstance(t, Scalar) and t.bson_type == "null")
     ]
     kind: str | None = None
     if len(non_null) == 1 and isinstance(non_null[0], Scalar):
@@ -791,9 +793,7 @@ def apply_nested_changes(
         target: Any = result[top]
         for step in parts[1:-1]:
             target = (
-                target[int(step)]
-                if isinstance(target, list)
-                else target[step]
+                target[int(step)] if isinstance(target, list) else target[step]
             )
         leaf = parts[-1]
         if isinstance(target, list):
@@ -1238,7 +1238,9 @@ def parse_create_form(
                 FormError,
                 FilterError,
             ) as error:
-                message, _ = _reason_parts(error, None, declared.get(item.name))
+                message, _ = _reason_parts(
+                    error, None, declared.get(item.name)
+                )
                 full = (
                     with_hint(error)
                     if isinstance(error, FormError | AccessError | FilterError)

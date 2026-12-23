@@ -211,9 +211,9 @@ def set_link_fields(cls: type, fields: "dict[str, Any] | None") -> None:
     that is not is left alone)."""
     _put(
         cls,
-        lambda entry: None
-        if entry is None
-        else replace(entry, link_fields=fields),
+        lambda entry: (
+            None if entry is None else replace(entry, link_fields=fields)
+        ),
     )
 
 

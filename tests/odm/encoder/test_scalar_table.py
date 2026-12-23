@@ -171,7 +171,9 @@ SCALAR_ROWS: list[Any] = [
     ),
     pytest.param(
         bson.DBRef("c", A_UUID, database="other", note="k"),
-        bson.DBRef("c", bson.Binary.from_uuid(A_UUID), database="other", note="k"),
+        bson.DBRef(
+            "c", bson.Binary.from_uuid(A_UUID), database="other", note="k"
+        ),
         id="dbref-uuid-with-database-and-extra",
     ),
     pytest.param(

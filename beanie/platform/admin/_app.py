@@ -1087,10 +1087,9 @@ def _require_embedded_database(
                 "pass database_name= with uri=."
             ),
         )
-    if (
-        not (database_name and database_name.strip())
-        and not _uri_database_name(uri)
-    ):
+    if not (
+        database_name and database_name.strip()
+    ) and not _uri_database_name(uri):
         raise AdminSettingsError(
             "no database: no name was given and the connection string has none",
             hint=(

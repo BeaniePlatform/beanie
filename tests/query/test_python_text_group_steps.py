@@ -21,47 +21,56 @@ def code_of(stages):
 
 CASES = [
     (
-        lambda: NamedBuilder("orders")
-        .time_bucket("created", "day")
-        .agg(tally=agg.Count()),
+        lambda: (
+            NamedBuilder("orders")
+            .time_bucket("created", "day")
+            .agg(tally=agg.Count())
+        ),
         '.time_bucket("created", "day"',
     ),
     (
-        lambda: NamedBuilder("orders")
-        .time_bucket("created", "month", as_="period")
-        .agg(),
+        lambda: (
+            NamedBuilder("orders")
+            .time_bucket("created", "month", as_="period")
+            .agg()
+        ),
         'as_="period"',
     ),
     (
-        lambda: NamedBuilder("orders")
-        .time_bucket(
-            "created",
-            "month",
-            every=2,
-            as_="period",
-            timezone="Europe/Rome",
-            by="plan",
-        )
-        .agg(tally=agg.Count(), total=agg.Sum("amount")),
+        lambda: (
+            NamedBuilder("orders")
+            .time_bucket(
+                "created",
+                "month",
+                every=2,
+                as_="period",
+                timezone="Europe/Rome",
+                by="plan",
+            )
+            .agg(tally=agg.Count(), total=agg.Sum("amount"))
+        ),
         "every=2",
     ),
     (
-        lambda: NamedBuilder("orders")
-        .time_bucket("created", "day")
-        .agg()
-        .limit(3),
+        lambda: (
+            NamedBuilder("orders").time_bucket("created", "day").agg().limit(3)
+        ),
         ".limit(3)",
     ),
     (
-        lambda: NamedBuilder("orders")
-        .bucket("amount", boundaries=[0, 10, 100])
-        .agg(tally=agg.Count()),
+        lambda: (
+            NamedBuilder("orders")
+            .bucket("amount", boundaries=[0, 10, 100])
+            .agg(tally=agg.Count())
+        ),
         "boundaries=[0, 10, 100]",
     ),
     (
-        lambda: NamedBuilder("orders")
-        .bucket("amount", boundaries=[0, 10], default="score")
-        .agg(tally=agg.Sum("quantity")),
+        lambda: (
+            NamedBuilder("orders")
+            .bucket("amount", boundaries=[0, 10], default="score")
+            .agg(tally=agg.Sum("quantity"))
+        ),
         'default="score"',
     ),
     (

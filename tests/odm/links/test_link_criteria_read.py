@@ -55,9 +55,9 @@ READS = {
     "exists": lambda **kw: Order.find(criterion(), **kw).exists(),
     "find_one_exists": lambda **kw: Order.find_one(criterion(), **kw).exists(),
     "distinct": lambda **kw: Order.find(criterion(), **kw).distinct("status"),
-    "aggregate": lambda **kw: Order.find(criterion(), **kw)
-    .aggregate([{"$count": "n"}])
-    .to_list(),
+    "aggregate": lambda **kw: (
+        Order.find(criterion(), **kw).aggregate([{"$count": "n"}]).to_list()
+    ),
 }
 
 
@@ -90,9 +90,7 @@ async def test_a_read_with_a_link_criterion_and_no_fetch_links_is_refused(
         lambda: Order.find_one(criterion()).count(),
         lambda: Order.find_one(criterion()).exists(),
         lambda: Order.find(criterion()).distinct("status"),
-        lambda: (
-            Order.find(criterion()).aggregate([{"$count": "n"}]).to_list()
-        ),
+        lambda: Order.find(criterion()).aggregate([{"$count": "n"}]).to_list(),
     ):
         with pytest.raises(QueryError) as caught:
             await call()

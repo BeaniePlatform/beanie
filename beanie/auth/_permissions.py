@@ -137,9 +137,7 @@ class RoleBased:
             )
         return rule
 
-    def can(
-        self, subject: Any, right: StrEnum, obj: Any = _NO_OBJECT
-    ) -> bool:
+    def can(self, subject: Any, right: StrEnum, obj: Any = _NO_OBJECT) -> bool:
         self.registry.check(right)
         if not self._allowed(subject, right):
             return False

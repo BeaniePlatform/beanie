@@ -63,7 +63,8 @@ async def client(
     return await make_embedded_client(
         models=[Shop, Staff, ClosedRecord],
         person=Principal(
-            name="ann", user_id="ann",
+            name="ann",
+            user_id="ann",
             roles=(
                 AccessRole(
                     name="without-closed",

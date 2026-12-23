@@ -68,7 +68,8 @@ async def panel(
     return await make_embedded_client(
         models=[Holder, Deposit],
         person=Principal(
-            name="ann", user_id="ann",
+            name="ann",
+            user_id="ann",
             roles=(
                 AccessRole(
                     name="without-" + closed,

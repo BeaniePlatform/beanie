@@ -308,12 +308,16 @@ async def test_facet_pivot_unpivot_into_heatmap_and_multiples():
 
         base = QuarterMetric.find().frame()
         (faceted,) = await base.facet(
-            by_region=lambda f: f.group_by("region")
-            .agg(total=agg.Sum(QuarterMetric.amount))
-            .sort("region"),
-            by_channel=lambda f: f.group_by("channel")
-            .agg(total=agg.Sum(QuarterMetric.amount))
-            .sort("channel"),
+            by_region=lambda f: (
+                f.group_by("region")
+                .agg(total=agg.Sum(QuarterMetric.amount))
+                .sort("region")
+            ),
+            by_channel=lambda f: (
+                f.group_by("channel")
+                .agg(total=agg.Sum(QuarterMetric.amount))
+                .sort("channel")
+            ),
         ).to_list()
         assert faceted["by_region"] == [
             {"region": "EU", "total": 85.0},

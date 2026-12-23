@@ -265,9 +265,11 @@ def test_the_queue_is_checked_for_what_an_earlier_call_of_the_chain_gave(
     # projection, a server error at commit for a list sort, a response_type
     # dropped without a word)
     refused(
-        lambda: Pet.find_one(Pet.name == "a")
-        .update(Set({Pet.age: 1}), **argument)
-        .update(Set({Pet.age: 2}), bulk_writer=BulkWriter()),
+        lambda: (
+            Pet.find_one(Pet.name == "a")
+            .update(Set({Pet.age: 1}), **argument)
+            .update(Set({Pet.age: 2}), bulk_writer=BulkWriter())
+        ),
         match=next(iter(argument)),
         hint="bulk_writer",
     )

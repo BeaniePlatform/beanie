@@ -251,7 +251,9 @@ async def test_notebook_ready_models_and_completions_exclude_main_models(
     ready_block = drawer.split('class="nb-ready mono"')[1].split("</div>")[0]
     assert "Pet" in ready_block
     assert "MainOnlyItem" not in ready_block
-    assert "(bar, barh, line, area, scatter, histogram, heatmap)" in ready_block
+    assert (
+        "(bar, barh, line, area, scatter, histogram, heatmap)" in ready_block
+    )
     assert "Skipped __main__ models" in drawer
     assert "MainOnlyItem" in drawer
     assert "their names show here after the first cell runs" not in drawer

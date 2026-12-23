@@ -179,8 +179,12 @@ async def test_empty_db_frame_queries_and_charts_error_with_hint():
 
         for empty_input in (rows, grouped, pdf, pldf, arrow_tbl):
             for call in (
-                lambda data=empty_input: charts.line(data, x="category", y="total"),
-                lambda data=empty_input: charts.bar(data, x="category", y="total"),
+                lambda data=empty_input: charts.line(
+                    data, x="category", y="total"
+                ),
+                lambda data=empty_input: charts.bar(
+                    data, x="category", y="total"
+                ),
                 lambda data=empty_input: charts.histogram(data, x="total"),
             ):
                 with pytest.raises(ChartError) as caught:
@@ -250,16 +254,22 @@ async def test_unicode_and_long_labels_through_frame_into_funnel_and_bar():
         assert long_title not in funnel_svg
         root = ET.fromstring(funnel_svg)
         drawn_texts = [
-            el.text for el in root.iter() if el.tag.endswith("text") and el.text
+            el.text
+            for el in root.iter()
+            if el.tag.endswith("text") and el.text
         ]
         assert all(len(t) <= 120 for t in drawn_texts)
         assert not any(t == long_label for t in drawn_texts)
         assert any(t.startswith("L" * 20) for t in drawn_texts)
         assert any(t.startswith("T" * 100) for t in drawn_texts)
         # Accent matched the un-truncated step name
-        assert "bc-accent" in funnel_svg or "accent" in funnel_chart.html(id="u")
+        assert "bc-accent" in funnel_svg or "accent" in funnel_chart.html(
+            id="u"
+        )
 
-        bar_svg = charts.bar(rows, x="label", y="score", title=long_title).svg()
+        bar_svg = charts.bar(
+            rows, x="label", y="score", title=long_title
+        ).svg()
         for tok in ("東京", "Москва", "القاهرة", "🚀 launch"):
             assert tok in bar_svg
         assert long_title not in bar_svg
@@ -267,7 +277,10 @@ async def test_unicode_and_long_labels_through_frame_into_funnel_and_bar():
 
 async def test_concurrent_multi_db_frame_aggregations_and_writers_no_leakage():
     """FC-59: Concurrent writers and Frame aggregations across db_a and db_b never leak."""
-    async with init(PoolCounter) as db_a_handle, scratch_database("fc59_b") as db_b:
+    async with (
+        init(PoolCounter) as db_a_handle,
+        scratch_database("fc59_b") as db_b,
+    ):
         db_a = db_a_handle.database
         await add_database(db_b, document_models=[PoolCounter])
 
@@ -275,7 +288,9 @@ async def test_concurrent_multi_db_frame_aggregations_and_writers_no_leakage():
         async with Database(db_b):
             await PoolCounter(group="b", val=100).insert()
 
-        shared_base_a = Frame(PoolCounter).group_by("group").agg(total=agg.Sum("val"))
+        shared_base_a = (
+            Frame(PoolCounter).group_by("group").agg(total=agg.Sum("val"))
+        )
         async with Database(db_b):
             shared_base_b = (
                 Frame(PoolCounter).group_by("group").agg(total=agg.Sum("val"))

@@ -7,11 +7,11 @@ import pytest
 from pymongo import AsyncMongoClient, monitoring
 from pymongo.asynchronous.database import AsyncDatabase
 
+from beanie._odm.privileges import Privileges
 from beanie._probes import Probes
 from beanie.platform.access import RunMode
 from beanie.platform.access._accounts import Accounts
 from beanie.platform.access._audit import MemoryAudit
-from beanie._odm.privileges import Privileges
 from beanie.platform.explore._store import QueryStore
 from beanie.platform.mcp import McpConfig
 from beanie.platform.mcp._router import PrincipalRouter

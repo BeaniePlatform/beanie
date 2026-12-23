@@ -401,7 +401,9 @@ async def test_the_shown_python_quotes_a_path_stored_under_another_name(
     await init_on(scratch_db, Crate)
     await scratch_db["sc_crates"].insert_one({"left": "a", "right": "b"})
     client = await make_client(AdminConfig(key=KEY), models=[Crate])
-    page = await client.get(address("sc_crates", "filter|left|is|a") + "&view=python")
+    page = await client.get(
+        address("sc_crates", "filter|left|is|a") + "&view=python"
+    )
     assert not alerts(page.text), alerts(page.text)
     raw = re.search(
         r'<pre[^>]*id="analysis-python"[^>]*>(.*?)</pre>',

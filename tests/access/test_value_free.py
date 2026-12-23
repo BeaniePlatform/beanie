@@ -275,7 +275,11 @@ def test_const_inside_a_facet_and_with_a_dict_is_a_value() -> None:
                 "$facet": {
                     "a": [
                         {"$project": {"x": {"$const": HASH}}},
-                        {"$project": {"y": {"$const": {"h": HASH, "p": "$pw"}}}},
+                        {
+                            "$project": {
+                                "y": {"$const": {"h": HASH, "p": "$pw"}}
+                            }
+                        },
                     ]
                 }
             }

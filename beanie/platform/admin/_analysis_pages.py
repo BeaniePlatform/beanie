@@ -216,7 +216,11 @@ def _show_detail(show: str, x: str, y: str, value: str) -> str:
     if show == "histogram":
         return f"{label}: {x}" if x else label
     if show == "heatmap":
-        return f"{label}: {value} by {x} and {y}" if (x and y and value) else label
+        return (
+            f"{label}: {value} by {x} and {y}"
+            if (x and y and value)
+            else label
+        )
     if show == "scatter":
         return f"{label}: {y} vs {x}" if (x and y) else label
     return f"{label}: {y} by {x}" if (x and y) else label

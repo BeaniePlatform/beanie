@@ -276,7 +276,12 @@ def test_generate_warns_about_an_empty_collection_and_stops_on_a_view(
 ):
     database.create_collection("empty")
     empty = _run(
-        "generate", "models", *_connect(database.name), "-c", "empty", "--stdout"
+        "generate",
+        "models",
+        *_connect(database.name),
+        "-c",
+        "empty",
+        "--stdout",
     )
     assert empty.exit_code == 0
     assert "is empty, so its class has no fields" in empty.output
