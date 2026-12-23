@@ -54,7 +54,7 @@ jobs:
           core_wheel=$(ls dist/beanie_core-*.whl)
           python images/notebook-kernel/build.py --core-wheel "$core_wheel" --tag "$IMAGE"
       - name: scan the image
-        uses: aquasecurity/trivy-action@915b19bbe73b92a6cf82a1bc12b087c9a19a5fe2 # v0.28.0
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
           image-ref: ${{ env.IMAGE }}
           format: table
