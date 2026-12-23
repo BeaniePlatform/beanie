@@ -75,7 +75,8 @@ async def client(
         await scratch_db[name].insert_one({"v": 1})
     return await make_embedded_client(
         person=Principal(
-            name="ann", user_id="ann",
+            name="ann",
+            user_id="ann",
             roles=(
                 AccessRole(
                     name="not-denied",

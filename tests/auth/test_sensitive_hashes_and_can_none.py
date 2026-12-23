@@ -377,7 +377,9 @@ async def test_acan_raises_on_explicit_none_for_async_object_rule() -> None:
     editor.id = "editor-2"
 
     assert await auth.acan(editor, Right.EDIT) is True
-    assert await auth.acan(editor, Right.EDIT, DraftArticle("editor-2")) is True
+    assert (
+        await auth.acan(editor, Right.EDIT, DraftArticle("editor-2")) is True
+    )
     assert await auth.acan(editor, Right.EDIT, DraftArticle("other")) is False
 
     with pytest.raises(UsageError) as exc_info:

@@ -1456,16 +1456,19 @@ async def test_key_vault_concurrent_puts_never_exceed_max_providers(
     await accounts.create_user(
         "vaultuser", [ADMINISTRATOR.name], password=PASSWORD
     )
-    async with open_admin_client(
-        scratch_db,
-        config=SERVER,
-        models=[AssistNote],
-        signed_in=False,
-    ) as app_client, httpx2.AsyncClient(
-        transport=httpx2.ASGITransport(app=app_client.app),
-        base_url="http://testserver",
-        headers={"Host": LOCALHOST},
-    ) as client:
+    async with (
+        open_admin_client(
+            scratch_db,
+            config=SERVER,
+            models=[AssistNote],
+            signed_in=False,
+        ) as app_client,
+        httpx2.AsyncClient(
+            transport=httpx2.ASGITransport(app=app_client.app),
+            base_url="http://testserver",
+            headers={"Host": LOCALHOST},
+        ) as client,
+    ):
         signed = await client.post(
             "/login",
             data={"username": "vaultuser", "password": PASSWORD},

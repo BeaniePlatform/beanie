@@ -209,8 +209,7 @@ def describe_description() -> str:
         "here with topic 'models' (and model='<Name>' for field meanings, "
         "constraints, links, indexes, hooks, and run_hooks) alongside "
         "topic 'database' to see collections before writing queries or "
-        "changes. "
-        + " ".join(f"Topic '{t.name}' {t.use}." for t in TOPICS)
+        "changes. " + " ".join(f"Topic '{t.name}' {t.use}." for t in TOPICS)
     )
 
 

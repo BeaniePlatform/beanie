@@ -86,7 +86,10 @@ def _is_display_member(member: Member) -> bool:
 def _is_search_member(member: Member) -> bool:
     return any(
         isinstance(node, Choice)
-        or (isinstance(node, Plain) and node.scalar.bson_type == BsonType.STRING)
+        or (
+            isinstance(node, Plain)
+            and node.scalar.bson_type == BsonType.STRING
+        )
         for node in member.types
     )
 
@@ -112,15 +115,15 @@ def _infer_admin_spec(
     )
     visible = [m for m in ordered if not m.field.hints.sensitive]
 
-    display = tuple(
-        m.name.name for m in visible if _is_display_member(m)
-    )[:_MAX_LIST_DISPLAY]
-    search = tuple(
-        m.name.name for m in visible if _is_search_member(m)
-    )[:_MAX_SEARCH_FIELDS]
-    filters = tuple(
-        m.name.name for m in visible if _is_filter_member(m)
-    )[:_MAX_LIST_FILTER]
+    display = tuple(m.name.name for m in visible if _is_display_member(m))[
+        :_MAX_LIST_DISPLAY
+    ]
+    search = tuple(m.name.name for m in visible if _is_search_member(m))[
+        :_MAX_SEARCH_FIELDS
+    ]
+    filters = tuple(m.name.name for m in visible if _is_filter_member(m))[
+        :_MAX_LIST_FILTER
+    ]
 
     return _AdminSpec(
         model_name=model_name,
@@ -174,7 +177,9 @@ def _render_admin_source(
     lines.append("")
     lines.append("")
     if specs:
-        lines.append("ADMIN_REGISTRY: dict[type[Document], type[ModelAdmin]] = {")
+        lines.append(
+            "ADMIN_REGISTRY: dict[type[Document], type[ModelAdmin]] = {"
+        )
         for spec in specs:
             lines.append(f"    {spec.model_name}: {spec.admin_name},")
         lines.append("}")
@@ -244,7 +249,7 @@ def _render_app_source(database: str, options: AppOptions) -> str:
     lines.extend(
         [
             "    admin_app = create_admin_app(",
-            f'        AdminConfig(title={json.dumps(f"{safe_db} admin")}),',
+            f"        AdminConfig(title={json.dumps(f'{safe_db} admin')}),",
             "        uri=mongodb_uri,",
             "        database_name=database_name,",
             "        models=DOCUMENT_MODELS,",
@@ -261,7 +266,9 @@ def _render_app_source(database: str, options: AppOptions) -> str:
     )
 
     if options.include_auth:
-        lines.append("            all_models = [*DOCUMENT_MODELS, *auth.models]")
+        lines.append(
+            "            all_models = [*DOCUMENT_MODELS, *auth.models]"
+        )
         lines.append(
             "            await init_beanie("
             "database=client[database_name], document_models=all_models)"
@@ -299,7 +306,7 @@ def _render_app_source(database: str, options: AppOptions) -> str:
             "        finally:",
             "            await client.close()",
             "",
-            f'    application = FastAPI(title={json.dumps(safe_db)}, lifespan=lifespan)',
+            f"    application = FastAPI(title={json.dumps(safe_db)}, lifespan=lifespan)",
             '    application.mount("/admin", admin_app)',
         ]
     )

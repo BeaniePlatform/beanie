@@ -234,7 +234,9 @@ async def test_shape2_ux_fixes_in_chromium(
             await group_input.click()
             await group_list.wait_for(state="visible")
             await group_input.fill("region")
-            options = await group_list.locator(".combo-option").all_inner_texts()
+            options = await group_list.locator(
+                ".combo-option"
+            ).all_inner_texts()
             assert options == ["region"], (
                 f"Expected only ['region'] after typing 'region', got {options}"
             )
@@ -255,9 +257,7 @@ async def test_shape2_ux_fixes_in_chromium(
             await show_card.locator('select[name="show"]').select_option("bar")
             x_input = show_card.locator('input[name="x"]')
             await x_input.click()
-            x_list = show_card.locator(
-                '[data-show-axis="x"] .combo-list'
-            )
+            x_list = show_card.locator('[data-show-axis="x"] .combo-list')
             await x_list.wait_for(state="visible")
             x_opts = await x_list.locator(".combo-option").all_inner_texts()
             assert "region" in x_opts, (
@@ -293,7 +293,10 @@ async def test_shape2_ux_fixes_in_chromium(
             await filter_adder.locator("summary").click()
             await filter_adder.locator('input[name="field"]').fill("placed_at")
             val_input = filter_adder.locator('input[name="value"]')
-            assert await val_input.get_attribute("placeholder") == "YYYY-MM-DD or 2025"
+            assert (
+                await val_input.get_attribute("placeholder")
+                == "YYYY-MM-DD or 2025"
+            )
             assert await filter_adder.locator("input.date-pick").is_visible()
             await page.keyboard.press("Escape")
             await page.keyboard.press("Escape")
@@ -308,7 +311,9 @@ async def test_shape2_ux_fixes_in_chromium(
             await first_card.locator("[data-inline-save]").click()
             problem_box = total_row.locator(".inline-problem")
             await problem_box.wait_for(state="visible")
-            diff_box = await total_row.locator(".inline-changed").bounding_box()
+            diff_box = await total_row.locator(
+                ".inline-changed"
+            ).bounding_box()
             err_box = await problem_box.bounding_box()
             assert diff_box is not None
             assert err_box is not None
@@ -322,15 +327,21 @@ async def test_shape2_ux_fixes_in_chromium(
             # --- Bug 3: 404 document page has "Back to orders" linking to /c/orders
             await page.goto(f"{base_url}/c/orders/d/000000000000000000000000")
             await page.wait_for_load_state("networkidle")
-            back_link = page.locator('a.btn[href="/c/orders"]', has_text="Back to orders")
+            back_link = page.locator(
+                'a.btn[href="/c/orders"]', has_text="Back to orders"
+            )
             await back_link.wait_for(state="visible")
 
             # --- Bug 4: Query Find Sort input is single-line matching Limit height
             #     and .ac-menu never covers .editor-issue
             await page.goto(f"{base_url}/c/orders/query?qmode=find")
             await page.wait_for_load_state("networkidle")
-            sort_box = await page.locator('.query-find-sort input[name="sort"]').bounding_box()
-            limit_box = await page.locator('.query-find-limit input[name="limit"]').bounding_box()
+            sort_box = await page.locator(
+                '.query-find-sort input[name="sort"]'
+            ).bounding_box()
+            limit_box = await page.locator(
+                '.query-find-limit input[name="limit"]'
+            ).bounding_box()
             assert sort_box is not None
             assert limit_box is not None
             assert abs(sort_box["height"] - limit_box["height"]) <= 4, (
@@ -372,13 +383,24 @@ async def test_shape2_ux_fixes_in_chromium(
             )
             await page.reload()
             await page.wait_for_load_state("networkidle")
-            assert await toggle.get_attribute("aria-label") == "Switch to dark mode"
+            assert (
+                await toggle.get_attribute("aria-label")
+                == "Switch to dark mode"
+            )
             assert await toggle.get_attribute("title") == "Switch to dark mode"
             await toggle.click()
-            assert await toggle.get_attribute("aria-label") == "Switch to light mode"
-            assert await toggle.get_attribute("title") == "Switch to light mode"
+            assert (
+                await toggle.get_attribute("aria-label")
+                == "Switch to light mode"
+            )
+            assert (
+                await toggle.get_attribute("title") == "Switch to light mode"
+            )
             await toggle.click()
-            assert await toggle.get_attribute("aria-label") == "Switch to dark mode"
+            assert (
+                await toggle.get_attribute("aria-label")
+                == "Switch to dark mode"
+            )
             assert await toggle.get_attribute("title") == "Switch to dark mode"
 
             await browser.close()

@@ -76,12 +76,16 @@ def _security_entries(conn: Connection) -> list[Any]:
 def test_cli_token_create_defaults_to_90_days_and_supports_1y_and_never(
     conn: Connection,
 ) -> None:
-    assert _run(
-        role_group, conn, "create", "viewer", "--preset", "viewer"
-    ).exit_code == 0
-    assert _run(
-        user_group, conn, "create", "ann", "--role", "viewer"
-    ).exit_code == 0
+    assert (
+        _run(
+            role_group, conn, "create", "viewer", "--preset", "viewer"
+        ).exit_code
+        == 0
+    )
+    assert (
+        _run(user_group, conn, "create", "ann", "--role", "viewer").exit_code
+        == 0
+    )
 
     today = dt.datetime.now(dt.UTC).date()
 
@@ -123,12 +127,16 @@ def test_cli_token_create_defaults_to_90_days_and_supports_1y_and_never(
 def test_cli_token_create_writes_token_create_security_log_entry(
     conn: Connection,
 ) -> None:
-    assert _run(
-        role_group, conn, "create", "viewer", "--preset", "viewer"
-    ).exit_code == 0
-    assert _run(
-        user_group, conn, "create", "ann", "--role", "viewer"
-    ).exit_code == 0
+    assert (
+        _run(
+            role_group, conn, "create", "viewer", "--preset", "viewer"
+        ).exit_code
+        == 0
+    )
+    assert (
+        _run(user_group, conn, "create", "ann", "--role", "viewer").exit_code
+        == 0
+    )
 
     created = _run(token_group, conn, "create", "ann", "--name", "laptop")
     assert created.exit_code == 0, created.output

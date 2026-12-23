@@ -850,9 +850,8 @@ async def test_local_and_container_kernels_expose_client_global_and_omit_db(
             local_sink: list[Any] = []
             local_err = await run_cell(expr, namespace, local_sink, LIMITS)
             assert local_err is None, local_err
-            assert (
-                "(False, True, True, 'AsyncMongoClient', True)"
-                in str(local_sink)
+            assert "(False, True, True, 'AsyncMongoClient', True)" in str(
+                local_sink
             )
             ping_sink: list[Any] = []
             ping_err = await run_cell(

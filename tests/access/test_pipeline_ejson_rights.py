@@ -67,7 +67,9 @@ def _service(
     return DataService(db, policy, models=MODELS, audit=audit)
 
 
-def _orders_and_extra_roles(extra_rights: frozenset[Right]) -> list[AccessRole]:
+def _orders_and_extra_roles(
+    extra_rights: frozenset[Right],
+) -> list[AccessRole]:
     return [
         AccessRole(
             name="orders_reader",

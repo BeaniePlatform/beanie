@@ -221,7 +221,9 @@ async def test_lookup_objectid_document_label_search_fields_and_limit_clamping(
     ]
 
     # Malformed ObjectId query does not 500; returns empty items cleanly
-    malformed = await client.get("/c/tw_authors/lookup?q=not-a-valid-objectid!")
+    malformed = await client.get(
+        "/c/tw_authors/lookup?q=not-a-valid-objectid!"
+    )
     assert malformed.status_code == 200, malformed.text
     assert malformed.json()["items"] == []
 
@@ -400,11 +402,15 @@ async def test_lookup_enforces_auth_permissions_and_missing_collection(
     missing = await client.get("/c/no_such_collection/lookup")
     assert missing.status_code == 404
     assert missing.text.strip() != '{"detail":"Not Found"}'
-    assert "no_such_collection" in missing.text or "not found" in missing.text.lower()
+    assert (
+        "no_such_collection" in missing.text
+        or "not found" in missing.text.lower()
+    )
 
     # 404 when collection is outside user's selected scope (hides existence, no leak)
     out_of_scope = Principal(
-        name="regions_only", user_id="regions_only",
+        name="regions_only",
+        user_id="regions_only",
         roles=(
             AccessRole(
                 name="only_regions",
@@ -425,7 +431,8 @@ async def test_lookup_enforces_auth_permissions_and_missing_collection(
 
     # 403 when user has the collection in scope but lacks Right.READ (no leak)
     history_only = Principal(
-        name="history_reader", user_id="history_reader",
+        name="history_reader",
+        user_id="history_reader",
         roles=(
             AccessRole(
                 name="authors_history_only",
@@ -524,12 +531,18 @@ async def test_rendered_pages_emit_typed_widget_data_attributes(
         assert fields["tier"].get("data-options"), path
 
         assert fields["published_at"].get("data-widget") == "datetime", path
-        assert fields["author"].get("data-lookup") == "/c/tw_authors/lookup", path
-        assert fields["tenant"].get("data-lookup") == "/c/tw_tenants/lookup", path
+        assert fields["author"].get("data-lookup") == "/c/tw_authors/lookup", (
+            path
+        )
+        assert fields["tenant"].get("data-lookup") == "/c/tw_tenants/lookup", (
+            path
+        )
         assert (
             fields["category"].get("data-lookup") == "/c/tw_categories/lookup"
         ), path
-        assert fields["region"].get("data-lookup") == "/c/tw_regions/lookup", path
+        assert fields["region"].get("data-lookup") == "/c/tw_regions/lookup", (
+            path
+        )
 
         # DBRef pointing to an unregistered collection MUST NOT emit data-lookup
         assert not fields["external_ref"].get("data-lookup"), path
