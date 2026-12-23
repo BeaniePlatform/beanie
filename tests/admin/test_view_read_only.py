@@ -215,7 +215,9 @@ async def test_data_service_drops_write_rights_for_view_in_usable_and_rights(
         scratch_db,
         Policy(
             mode=Mode.FULL,
-            per_collection_mode=((Name("premium_items_view"), Mode.NO_DELETE),),
+            per_collection_mode=(
+                (Name("premium_items_view"), Mode.NO_DELETE),
+            ),
         ),
     )
     assert scoped_service.rights("premium_items_view") == READ_ONLY_RIGHTS
@@ -447,7 +449,9 @@ async def test_admin_direct_write_routes_on_view_are_refused_with_403(
 
     # Source collection is untouched.
     assert await scratch_db["catalog_items"].count_documents({}) == 3
-    still_gold = await scratch_db["catalog_items"].find_one({"_id": gold["_id"]})
+    still_gold = await scratch_db["catalog_items"].find_one(
+        {"_id": gold["_id"]}
+    )
     assert still_gold is not None
     assert still_gold["name"] == "Gold"
 

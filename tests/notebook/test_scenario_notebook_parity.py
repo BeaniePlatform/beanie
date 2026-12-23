@@ -138,7 +138,9 @@ async def test_six_cut_in_process_limits_produce_identical_truncation_in_local_a
                 )
             )
             for idx, (key, code) in enumerate(cells, start=1):
-                done = await run_worker_cell(parent, reader, idx, f"c{idx}", code)
+                done = await run_worker_cell(
+                    parent, reader, idx, f"c{idx}", code
+                )
                 container_results[key] = done.params
         finally:
             reader.close()
@@ -153,8 +155,13 @@ async def test_six_cut_in_process_limits_produce_identical_truncation_in_local_a
     assert "[text shown " in container_results["text"]["outputs"][0]["text"]
 
     # 2. max_stream
-    assert "[more output was cut:" in local_results["stream"].outputs[0]["text"]
-    assert "[more output was cut:" in container_results["stream"]["outputs"][0]["text"]
+    assert (
+        "[more output was cut:" in local_results["stream"].outputs[0]["text"]
+    )
+    assert (
+        "[more output was cut:"
+        in container_results["stream"]["outputs"][0]["text"]
+    )
 
     # 3. max_rows, max_columns, max_cell_text
     lt = find_table(local_results["table"].outputs)
@@ -305,12 +312,17 @@ async def test_setup_parity_across_local_container_and_standalone_environments(
             book.set_code(c.id, check_code)
             ran = await book.run(c.id)
             assert ran.status == "ok", (ran.error, ran.note)
-            assert "(True, True, True, 1, ('setup', True))" in ran.outputs[0]["text"]
+            assert (
+                "(True, True, True, 1, ('setup', True))"
+                in ran.outputs[0]["text"]
+            )
         finally:
             await notebooks.close()
 
         # 2. Standalone script environment
-        monkeypatch.setenv("BEANIE_NOTEBOOK_URI", dsn_with_database(notebook_db.name))
+        monkeypatch.setenv(
+            "BEANIE_NOTEBOOK_URI", dsn_with_database(notebook_db.name)
+        )
         monkeypatch.setenv("BEANIE_NOTEBOOK_MODELS", module_name)
         session = await setup()
         try:
@@ -337,7 +349,10 @@ async def test_setup_parity_across_local_container_and_standalone_environments(
     ) as (parent, reader):
         done = await run_worker_cell(parent, reader, 1, "c1", check_code)
         assert done.params["status"] == "ok", done.params
-        assert "(True, True, True, 1, ('setup', True))" in done.params["outputs"][0]["text"]
+        assert (
+            "(True, True, True, 1, ('setup', True))"
+            in done.params["outputs"][0]["text"]
+        )
 
 
 async def test_file_store_and_collection_store_share_identical_contract(
@@ -355,7 +370,15 @@ async def test_file_store_and_collection_store_share_identical_contract(
         "nbformat": 4,
         "nbformat_minor": 5,
         "metadata": {},
-        "cells": [{"cell_type": "code", "id": "c1", "source": "1 + 1", "metadata": {}, "outputs": []}],
+        "cells": [
+            {
+                "cell_type": "code",
+                "id": "c1",
+                "source": "1 + 1",
+                "metadata": {},
+                "outputs": [],
+            }
+        ],
     }
     huge_ipynb = {
         "nbformat": 4,

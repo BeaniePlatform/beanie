@@ -78,7 +78,9 @@ def test_changelog_3x_section_is_high_level_and_links_to_migration_guide() -> (
 ):
     text = CHANGELOG_PATH.read_text(encoding="utf-8")
     sections = re.split(r"\n(?=## \[)", text)
-    assert len(sections) >= 2, "changelog.md must have versioned ## [...] sections"
+    assert len(sections) >= 2, (
+        "changelog.md must have versioned ## [...] sections"
+    )
     top_release = sections[1]
     assert "migrating-from-2x.md" in top_release, (
         "Top 3.0.0 changelog section must link to migrating-from-2x.md"

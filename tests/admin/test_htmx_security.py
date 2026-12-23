@@ -253,19 +253,25 @@ async def test_stored_htmx_payload_export_returns_safe_download_headers(
 
     json_reply = await client.get("/c/ledger_records/export?format=json")
     assert json_reply.status_code == 200
-    assert json_reply.headers["content-type"].lower().startswith(
-        "application/json"
+    assert (
+        json_reply.headers["content-type"]
+        .lower()
+        .startswith("application/json")
     )
-    assert json_reply.headers["content-disposition"].lower().startswith(
-        "attachment"
+    assert (
+        json_reply.headers["content-disposition"]
+        .lower()
+        .startswith("attachment")
     )
     assert json_reply.headers["x-content-type-options"].lower() == "nosniff"
 
     csv_reply = await client.get("/c/ledger_records/export?format=csv")
     assert csv_reply.status_code == 200
     assert csv_reply.headers["content-type"].lower().startswith("text/csv")
-    assert csv_reply.headers["content-disposition"].lower().startswith(
-        "attachment"
+    assert (
+        csv_reply.headers["content-disposition"]
+        .lower()
+        .startswith("attachment")
     )
     assert csv_reply.headers["x-content-type-options"].lower() == "nosniff"
 

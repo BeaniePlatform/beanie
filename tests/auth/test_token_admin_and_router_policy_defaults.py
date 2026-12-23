@@ -52,9 +52,7 @@ async def auth_app() -> AsyncIterator[Auth[Member]]:
         hasher=PasswordHasher(scrypt_n=2**12),
         mfa=MFARealm.disabled(),
     )
-    async with init(
-        *auth.models, skip_indexes=True, skip_search_indexes=True
-    ):
+    async with init(*auth.models, skip_indexes=True, skip_search_indexes=True):
         yield auth
 
 

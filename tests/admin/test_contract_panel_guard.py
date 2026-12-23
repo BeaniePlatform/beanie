@@ -82,7 +82,8 @@ async def guarded_client(
     return await make_embedded_client(
         models=[ClosedRecord, OpenRecord],
         person=Principal(
-            name=OWNER, user_id=OWNER,
+            name=OWNER,
+            user_id=OWNER,
             roles=(
                 AccessRole(
                     name="without-closed",

@@ -67,7 +67,8 @@ async def own_query_on_a_closed_collection(
         on=ALL_COLLECTIONS,
     )
     client: SessionClient = await make_embedded_client(
-        models=[Parcel, Vault], person=Principal(name="ann", user_id="ann", roles=(NO_VAULT,))
+        models=[Parcel, Vault],
+        person=Principal(name="ann", user_id="ann", roles=(NO_VAULT,)),
     )
     return client
 

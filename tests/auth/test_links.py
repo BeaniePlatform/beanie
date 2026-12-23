@@ -263,7 +263,8 @@ async def test_a_magic_link_ends_with_the_next_login(
 
 def test_password_state_stamp_depends_on_the_signing_secret() -> None:
     user = Account.model_construct(
-        id=PydanticObjectId(), password_hash=Sensitive("synthetic stored state")
+        id=PydanticObjectId(),
+        password_hash=Sensitive("synthetic stored state"),
     )
     stamps: list[str] = []
     for secret in (SECRET, "test-key" * 5):

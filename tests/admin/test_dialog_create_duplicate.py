@@ -1003,9 +1003,9 @@ async def test_copy_and_create_work_with_uuid_str_and_int_ids(
         {"label": "new-uuid"}
     )
     assert uuid_row is not None
-    assert _triggers(uuid_saved)["admin:refresh-list"]["redirect_url"].startswith(
-        "/c/drawer_uuid_records/d/"
-    )
+    assert _triggers(uuid_saved)["admin:refresh-list"][
+        "redirect_url"
+    ].startswith("/c/drawer_uuid_records/d/")
 
     str_saved = await client.post(
         "/c/drawer_str_records/new/save",
@@ -1013,7 +1013,9 @@ async def test_copy_and_create_work_with_uuid_str_and_int_ids(
         headers=HTMX_DIALOG,
     )
     assert str_saved.status_code == 200, str_saved.text
-    str_row = await scratch_db["drawer_str_records"].find_one({"_id": "slug-99"})
+    str_row = await scratch_db["drawer_str_records"].find_one(
+        {"_id": "slug-99"}
+    )
     assert str_row is not None
     assert str_row["label"] == "new-str"
     assert (

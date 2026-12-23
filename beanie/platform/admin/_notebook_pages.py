@@ -63,10 +63,22 @@ WORST_CASE = "This is code execution with the rights of the panel."
 
 NOTEBOOK_MODEL_METHODS: tuple[dict[str, str], ...] = (
     {"label": "find", "kind": "fn", "detail": "(*args) -> FindMany"},
-    {"label": "find_one", "kind": "fn", "detail": "(*args) -> Document | None"},
-    {"label": "get", "kind": "fn", "detail": "(document_id) -> Document | None"},
+    {
+        "label": "find_one",
+        "kind": "fn",
+        "detail": "(*args) -> Document | None",
+    },
+    {
+        "label": "get",
+        "kind": "fn",
+        "detail": "(document_id) -> Document | None",
+    },
     {"label": "count", "kind": "fn", "detail": "() -> int"},
-    {"label": "aggregate", "kind": "fn", "detail": "(pipeline) -> AggregationQuery"},
+    {
+        "label": "aggregate",
+        "kind": "fn",
+        "detail": "(pipeline) -> AggregationQuery",
+    },
     {"label": "frame", "kind": "fn", "detail": "() -> Frame"},
     {"label": "insert", "kind": "fn", "detail": "() -> Document"},
     {"label": "group_by", "kind": "fn", "detail": "(*fields) -> GroupedFrame"},

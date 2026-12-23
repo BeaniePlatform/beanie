@@ -16,9 +16,7 @@ def test_there_is_no_strategy_for_plain_identity_headers():
     names = " ".join(dir(beanie.auth)).lower()
     assert "forwarded" not in names
     assert "identityheader" not in names
-    page = (REPO / "docs" / "auth" / "tokens.md").read_text(
-        encoding="utf-8"
-    )
+    page = (REPO / "docs" / "auth" / "tokens.md").read_text(encoding="utf-8")
     assert "There is no strategy for plain identity headers" in page
     assert "X-Forwarded-User" in page
 
@@ -26,9 +24,7 @@ def test_there_is_no_strategy_for_plain_identity_headers():
 def test_there_is_no_saml_in_the_core_and_the_docs_name_the_border():
     # AUTH-SSO-04 (decision 266)
     assert importlib.util.find_spec("beanie.auth.saml") is None
-    page = (REPO / "docs" / "auth" / "sso-oidc.md").read_text(
-        encoding="utf-8"
-    )
+    page = (REPO / "docs" / "auth" / "sso-oidc.md").read_text(encoding="utf-8")
     assert "SAML: use an OIDC broker" in page
 
 

@@ -208,9 +208,7 @@ def test_constructor_validation_error_hides_sensitive_value():
 
     assert_hidden(caught.value)
     assert "int_parsing" in str(caught.value)
-    assert "input_value='[redacted]', input_type=str" in str(
-        caught.value
-    )
+    assert "input_value='[redacted]', input_type=str" in str(caught.value)
 
 
 def test_validation_error_preserves_sensitive_invalid_kind_and_location():

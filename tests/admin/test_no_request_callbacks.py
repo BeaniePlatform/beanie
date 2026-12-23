@@ -106,7 +106,8 @@ async def client(
     return await make_embedded_client(
         models=[ClosedItem, OpenItem],
         person=Principal(
-            name="ann", user_id="ann",
+            name="ann",
+            user_id="ann",
             roles=(
                 AccessRole(
                     name="without-closed",
@@ -156,7 +157,8 @@ async def test_a_table_does_not_name_a_document_of_a_closed_collection(
     client = await make_embedded_client(
         models=[ClosedItem, PointItem],
         person=Principal(
-            name=OWNER, user_id=OWNER,
+            name=OWNER,
+            user_id=OWNER,
             roles=(
                 AccessRole(
                     name="without-closed",

@@ -66,9 +66,7 @@ def test_an_update_operator_inside_a_logical_operator_is_refused_too(
 
 def test_a_logical_operator_of_filter_operators_is_still_accepted(database):
     assert (
-        Item.find(
-            And(GT("score", 1), Or(GT("score", 5), Not(GT("score", 9))))
-        )
+        Item.find(And(GT("score", 1), Or(GT("score", 5), Not(GT("score", 9)))))
         is not None
     )
 

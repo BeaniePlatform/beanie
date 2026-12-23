@@ -325,7 +325,9 @@ async def test_three_migration_non_monotonic_backward_follows_reverse_applied_or
                 distance=2,
             )
         )
-        assert await _articles(database) == [{"title": "order", "region": "eu"}]
+        assert await _articles(database) == [
+            {"title": "order", "region": "eu"}
+        ]
         assert await _audit_entries(database) == [
             (THIRD, "forward"),
             (FIRST, "forward"),

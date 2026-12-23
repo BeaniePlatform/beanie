@@ -27,7 +27,9 @@ def _markdown_section(text: str, heading_prefix: str) -> str:
         if not in_fence and line.startswith(heading_prefix):
             start = idx
             break
-    assert start is not None, f"Heading starting with {heading_prefix!r} not found"
+    assert start is not None, (
+        f"Heading starting with {heading_prefix!r} not found"
+    )
     level = len(heading_prefix) - len(heading_prefix.lstrip("#"))
     end = len(lines)
     in_fence = False
@@ -125,7 +127,9 @@ def _table_rows(section: str) -> list[list[str]]:
 def test_up005_fetched_link_json_by_alias_key_change_is_documented() -> None:
     """UP-005: JSON dump with by_alias=True writes _id for fetched linked docs (2.2.0: id)."""
     guide = GUIDE_PATH.read_text(encoding="utf-8")
-    section = _markdown_section(guide, "### Dump of a document with links has one shape")
+    section = _markdown_section(
+        guide, "### Dump of a document with links has one shape"
+    )
     assert "**Silent**" in section
     assert re.search(
         r"by_alias=True.{0,120}`_id`.{0,80}2\.2\.0.{0,40}`id`",
@@ -155,7 +159,9 @@ def test_up200_soft_delete_docs_match_decisions_1135_and_1073() -> None:
     assert "new revision" in guide_section
 
 
-def test_up205_list_link_fetch_links_keeps_unfetched_link_is_documented() -> None:
+def test_up205_list_link_fetch_links_keeps_unfetched_link_is_documented() -> (
+    None
+):
     """UP-205: find/get with fetch_links=True keeps an unfetched Link for a gone list target."""
     guide = GUIDE_PATH.read_text(encoding="utf-8")
     links_section = _markdown_section(guide, "### Links and back links")
@@ -181,7 +187,9 @@ def test_up205_list_link_fetch_links_keeps_unfetched_link_is_documented() -> Non
     )
 
 
-def test_up211_optional_indexed_index_creation_has_breaking_migration_entry() -> None:
+def test_up211_optional_indexed_index_creation_has_breaking_migration_entry() -> (
+    None
+):
     """UP-211: Optional[Indexed(...)] / Indexed(...) | None index creation is documented."""
     guide = GUIDE_PATH.read_text(encoding="utf-8")
     assert "Optional[Indexed(" in guide
@@ -213,7 +221,9 @@ def test_up107_changed_view_stops_init_beanie_is_documented_in_guide() -> None:
     )
 
 
-def test_up004_beanie_odm_actions_moved_names_are_listed_in_migration_guide() -> None:
+def test_up004_beanie_odm_actions_moved_names_are_listed_in_migration_guide() -> (
+    None
+):
     """UP-004: All 11 non-shimmed beanie.odm.actions names are listed and importable from beanie.actions."""
     guide = GUIDE_PATH.read_text(encoding="utf-8")
     gone_section = _markdown_section(
@@ -224,7 +234,9 @@ def test_up004_beanie_odm_actions_moved_names_are_listed_in_migration_guide() ->
         for row in _table_rows(gone_section)
         if len(row) == 3 and row[0] == "`beanie.odm.actions`"
     ]
-    assert len(rows) == 1, f"Expected one row for beanie.odm.actions, got {rows!r}"
+    assert len(rows) == 1, (
+        f"Expected one row for beanie.odm.actions, got {rows!r}"
+    )
     names_col, details_col = rows[0][1], rows[0][2]
 
     expected_moved = (
@@ -250,7 +262,9 @@ def test_up004_beanie_odm_actions_moved_names_are_listed_in_migration_guide() ->
     assert re.search(
         r"`ActionRegistry`.*`wrap_with_actions`.*no replacement",
         details_col,
-    ), "Details column must state that ActionRegistry and wrap_with_actions have no replacement"
+    ), (
+        "Details column must state that ActionRegistry and wrap_with_actions have no replacement"
+    )
     assert re.search(
         r"import.*`beanie\.actions`|from `beanie\.actions`",
         details_col,
@@ -284,17 +298,20 @@ def test_up101_aggexpr_plus_field_change_is_documented() -> None:
     ]
     assert matching_rows, (
         "## 7. Expressions needs a table row documenting that '\"$\" + Model.field' "
-        "now builds an AggExpr instead of str, and advising f\"${Model.field}\" "
+        'now builds an AggExpr instead of str, and advising f"${Model.field}" '
         "or str(Model.field)"
     )
 
 
-def test_up002_soft_delete_write_erases_v2_mark_warning_is_documented() -> None:
+def test_up002_soft_delete_write_erases_v2_mark_warning_is_documented() -> (
+    None
+):
     """UP-002: Guide warns that save/replace drops 2.x deleted_at permanently without v2_compatibility."""
     guide = GUIDE_PATH.read_text(encoding="utf-8")
 
     stored_keys = _markdown_section(
-        guide, "### Stored keys of the revision and the soft delete mark get an underscore"
+        guide,
+        "### Stored keys of the revision and the soft delete mark get an underscore",
     )
     assert "save()" in stored_keys
     assert "replace()" in stored_keys
@@ -302,7 +319,9 @@ def test_up002_soft_delete_write_erases_v2_mark_warning_is_documented() -> None:
     assert any(
         word in stored_keys.lower()
         for word in ("permanent", "erases", "for good", "drops")
-    ), "Stored keys section must warn that save()/replace() permanently erases the 2.x deleted_at mark"
+    ), (
+        "Stored keys section must warn that save()/replace() permanently erases the 2.x deleted_at mark"
+    )
     assert "conflict" in stored_keys.lower()
 
     compat_section = _markdown_section(
@@ -313,7 +332,9 @@ def test_up002_soft_delete_write_erases_v2_mark_warning_is_documented() -> None:
     assert any(
         word in compat_section.lower()
         for word in ("permanent", "erases", "for good", "drops")
-    ), "beanie compat section must warn that running a 3.0 writer before upgrade permanently erases deleted_at"
+    ), (
+        "beanie compat section must warn that running a 3.0 writer before upgrade permanently erases deleted_at"
+    )
     assert "before the first 3.0 writer" in compat_section.lower() or (
         "before starting 3.0" in compat_section.lower()
     )

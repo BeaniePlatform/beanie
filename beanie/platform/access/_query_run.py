@@ -187,5 +187,7 @@ class QueryRunner:
             action="the query",
             way_out="or sample the data",
         )
-        stats = parse_explain_stats(explained.plan) if execution_stats else None
+        stats = (
+            parse_explain_stats(explained.plan) if execution_stats else None
+        )
         return cost, stats

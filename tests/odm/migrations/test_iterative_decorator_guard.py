@@ -42,7 +42,9 @@ def _assert_bare_decorator_error(
     assert "parentheses" in exc.beanie_hint.lower()
 
 
-def test_bare_iterative_migration_on_method_raises_at_decoration_time() -> None:
+def test_bare_iterative_migration_on_method_raises_at_decoration_time() -> (
+    None
+):
     bare_decorator: Any = iterative_migration
 
     with pytest.raises(MigrationDefinitionError) as caught:

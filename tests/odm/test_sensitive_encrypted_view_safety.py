@@ -175,7 +175,9 @@ def _build_sensitive_app() -> FastAPI:
         return {"length": str(len(body.token.reveal()))}
 
     @app.post("/encrypted-pin")
-    async def submit_encrypted_pin(body: EncryptedPinRequest) -> dict[str, bool]:
+    async def submit_encrypted_pin(
+        body: EncryptedPinRequest,
+    ) -> dict[str, bool]:
         pin_val: Any = body.pin
         assert isinstance(pin_val, Sensitive)
         return {"ok": pin_val.reveal() > 0}
@@ -183,7 +185,9 @@ def _build_sensitive_app() -> FastAPI:
     return app
 
 
-async def test_fastapi_returns_422_without_leaking_bad_sensitive_input() -> None:
+async def test_fastapi_returns_422_without_leaking_bad_sensitive_input() -> (
+    None
+):
     app = _build_sensitive_app()
     transport = httpx2.ASGITransport(app=app, raise_app_exceptions=False)
     async with httpx2.AsyncClient(
@@ -194,14 +198,14 @@ async def test_fastapi_returns_422_without_leaking_bad_sensitive_input() -> None
         assert ok.status_code == 200
         assert ok.json() == {"count": 2, "has_pin": True}
 
-        plain_bad = await client.post("/pin", json={"pin": 1234, "count": "bad"})
+        plain_bad = await client.post(
+            "/pin", json={"pin": 1234, "count": "bad"}
+        )
         assert plain_bad.status_code == 422
 
         # Bad Sensitive[int] input must return 422 JSON, never 500, and redact input.
         secret_input = "SECRET-BAD-PIN-991"
-        bad = await client.post(
-            "/pin", json={"pin": secret_input, "count": 2}
-        )
+        bad = await client.post("/pin", json={"pin": secret_input, "count": 2})
         assert bad.status_code == 422
         assert secret_input not in bad.text
         payload = bad.json()
@@ -239,7 +243,9 @@ async def test_fastapi_returns_422_for_mask_text_and_encrypted_field() -> None:
         assert enc_detail[0]["input"] == "[redacted]"
 
 
-def test_validation_error_errors_input_is_redacted_string_and_json_serializable() -> None:
+def test_validation_error_errors_input_is_redacted_string_and_json_serializable() -> (
+    None
+):
     secret_input = "SECRET-RAW-PIN-404"
     with pytest.raises(ValidationError) as caught:
         PinRequest.model_validate({"pin": secret_input})
@@ -260,7 +266,9 @@ def test_validation_error_errors_input_is_redacted_string_and_json_serializable(
     assert secret_input not in caught.value.json()
 
 
-def test_validation_error_for_mask_and_nested_list_has_redacted_string_input() -> None:
+def test_validation_error_for_mask_and_nested_list_has_redacted_string_input() -> (
+    None
+):
     with pytest.raises(ValidationError) as mask_caught:
         TokenRequest.model_validate({"token": "[redacted]"})
 
@@ -293,7 +301,9 @@ def test_validation_error_for_mask_and_nested_list_has_redacted_string_input() -
 
 
 @pytest.mark.crypto
-async def test_encrypted_field_assignment_stays_masked_before_and_after_save() -> None:
+async def test_encrypted_field_assignment_stays_masked_before_and_after_save() -> (
+    None
+):
     async with init(VaultAccount, keys=ENCRYPTION_KEYS):
         account = VaultAccount.model_validate(
             {
@@ -348,7 +358,9 @@ async def test_encrypted_field_assignment_is_masked_in_state_changes() -> None:
 
 
 @pytest.mark.crypto
-def test_encrypted_field_assignment_validates_metadata_and_handles_none_and_wrapped() -> None:
+def test_encrypted_field_assignment_validates_metadata_and_handles_none_and_wrapped() -> (
+    None
+):
     account = VaultAccount.model_validate(
         {
             "name": "ann",
@@ -451,10 +463,8 @@ async def test_view_over_sensitive_source_counts_as_sensitive() -> None:
         ).insert()
 
         # Confirm the real MongoDB view exposes the underlying sensitive field.
-        raw_view_row = (
-            await CustomerSummaryView.beanie_model.pymongo_collection().find_one(
-                {}
-            )
+        raw_view_row = await CustomerSummaryView.beanie_model.pymongo_collection().find_one(
+            {}
         )
         assert raw_view_row is not None
         assert raw_view_row["email"] == secret_email
@@ -473,7 +483,9 @@ async def test_view_over_sensitive_source_counts_as_sensitive() -> None:
         assert source_name not in index.non_sensitive()
 
 
-def test_view_sensitivity_follows_encrypted_linked_chained_and_unknown_sources() -> None:
+def test_view_sensitivity_follows_encrypted_linked_chained_and_unknown_sources() -> (
+    None
+):
     assert holds_sensitive(EncryptedSummaryView) is True
     assert holds_sensitive(OrderSummaryView) is True
     assert holds_sensitive(ChainedCustomerView) is True
@@ -612,7 +624,9 @@ def _assert_stored_cause_scrubbed(
     return cause
 
 
-async def test_stored_data_error_cause_scrubs_secrets_across_find_one_to_list_and_get() -> None:
+async def test_stored_data_error_cause_scrubs_secrets_across_find_one_to_list_and_get() -> (
+    None
+):
     secret_token = "SUPER-SECRET-TOKEN-999"
     secret_plain_age = "SECRET-PLAIN-AGE-888"
     valid_secret = "VALID-SECRET-111"
@@ -718,7 +732,9 @@ async def test_stored_data_error_cause_scrubs_secrets_across_find_one_to_list_an
         }
 
 
-async def test_stored_data_error_cause_scrubs_secrets_on_model_validator_and_extra_forbid() -> None:
+async def test_stored_data_error_cause_scrubs_secrets_on_model_validator_and_extra_forbid() -> (
+    None
+):
     valid_secret = "VALID-CHECKED-SECRET-111"
     validator_secret = "SUPER-SECRET-VALIDATOR-777"
     extra_secret = "SUPER-SECRET-EXTRA-666"
@@ -794,7 +810,9 @@ async def test_stored_data_error_cause_scrubs_secrets_on_model_validator_and_ext
         assert "Extra inputs are not permitted" in extra_errors[0]["msg"]
 
 
-async def test_stored_data_error_cause_scrubs_nested_model_and_container_errors() -> None:
+async def test_stored_data_error_cause_scrubs_nested_model_and_container_errors() -> (
+    None
+):
     nested_secret = "SUPER-SECRET-NESTED-555"
     bad_score = "RAW-BAD-SCORE-444"
 
@@ -833,7 +851,9 @@ async def test_stored_data_error_cause_scrubs_nested_model_and_container_errors(
         }
 
 
-async def test_stored_data_error_cause_scrubs_plain_document_and_async_for_cursor() -> None:
+async def test_stored_data_error_cause_scrubs_plain_document_and_async_for_cursor() -> (
+    None
+):
     plain_note = "PLAIN-ROW-NOTE-444"
     bad_age = "RAW-BAD-AGE-333"
 

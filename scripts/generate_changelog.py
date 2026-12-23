@@ -75,5 +75,7 @@ class ChangelogGenerator:
 
 
 if __name__ == "__main__":
-    generator = ChangelogGenerator("BeaniePlatform", "beanie", "2.0.0", "2.0.1")
+    generator = ChangelogGenerator(
+        "BeaniePlatform", "beanie", "2.0.0", "2.0.1"
+    )
     print(generator.generate_changelog())

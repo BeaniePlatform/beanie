@@ -54,14 +54,16 @@ async def database():
 
 async def test_the_nearest_rows_come_first_with_a_score(database):
     results = await eventually(
-        lambda: Shoe.vector_search(
-            [1.0, 0.0, 0.0],
-            path=Shoe.embedding,
-            limit=2,
-            num_candidates=10,
-        )
-        .project(ScoredShoe)
-        .to_list(),
+        lambda: (
+            Shoe.vector_search(
+                [1.0, 0.0, 0.0],
+                path=Shoe.embedding,
+                limit=2,
+                num_candidates=10,
+            )
+            .project(ScoredShoe)
+            .to_list()
+        ),
         lambda rows: len(rows) == 2,
         "the vector index did not see the documents",
     )
@@ -72,14 +74,16 @@ async def test_the_nearest_rows_come_first_with_a_score(database):
 
 async def test_a_find_filter_limits_the_rows_the_search_looks_at(database):
     filtered = await eventually(
-        lambda: Shoe.find(Shoe.category == "y")
-        .vector_search(
-            [1.0, 0.0, 0.0],
-            path=Shoe.embedding,
-            limit=5,
-            num_candidates=10,
-        )
-        .to_list(),
+        lambda: (
+            Shoe.find(Shoe.category == "y")
+            .vector_search(
+                [1.0, 0.0, 0.0],
+                path=Shoe.embedding,
+                limit=5,
+                num_candidates=10,
+            )
+            .to_list()
+        ),
         lambda rows: len(rows) == 1,
         "the vector index did not see the documents",
     )

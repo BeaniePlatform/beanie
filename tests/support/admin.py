@@ -171,7 +171,9 @@ async def open_embedded_client(
     cfg = config or AdminConfig(
         run=RunMode.EMBEDDED, secret=EMBEDDED_SECRET, **(config_options or {})
     )
-    who = person or Principal(name=OWNER, user_id=OWNER, roles=(ADMINISTRATOR,))
+    who = person or Principal(
+        name=OWNER, user_id=OWNER, roles=(ADMINISTRATOR,)
+    )
     resolver = auth if auth is not None else (lambda request: who)
     app = create_admin_app(cfg, database=db, auth=resolver, **options)
     merged_headers = {"Host": host, **(headers or {})}

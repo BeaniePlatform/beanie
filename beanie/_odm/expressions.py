@@ -257,9 +257,7 @@ def condition_expr(condition: Any) -> Any:
     return parts[0] if len(parts) == 1 else {"$and": parts}
 
 
-_WHEN_VALUE_HINT = (
-    "Pass a plain value, or use agg.Col('field') to compare with another field."
-)
+_WHEN_VALUE_HINT = "Pass a plain value, or use agg.Col('field') to compare with another field."
 
 
 def _field_condition(field: str, value: Any) -> list[Any]:
@@ -269,7 +267,12 @@ def _field_condition(field: str, value: Any) -> list[Any]:
         and all(str(k).startswith("$") for k in value)
     ):
         return [
-            {"$eq": [field, safe_value("A condition value", value, _WHEN_VALUE_HINT)]}
+            {
+                "$eq": [
+                    field,
+                    safe_value("A condition value", value, _WHEN_VALUE_HINT),
+                ]
+            }
         ]
     if "$options" in value and "$regex" not in value:
         raise QueryError(

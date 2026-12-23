@@ -353,7 +353,15 @@ async def test_the_query_row_holds_what_narrows_and_orders(
     title, toolbar = _bars(page)
     for text in ("Export", "New document"):
         assert text in title
-    for text in ("+ Filter", "Raw filter", "Sort", "Reset", "List", "JSON", "Table"):
+    for text in (
+        "+ Filter",
+        "Raw filter",
+        "Sort",
+        "Reset",
+        "List",
+        "JSON",
+        "Table",
+    ):
         assert text in toolbar
     assert "Reset" not in title
 
@@ -436,7 +444,9 @@ async def test_the_data_row_has_actions_on_the_left_and_view_on_the_right(
     shop: tuple[AdminClient, list[dict[str, Any]]],
 ) -> None:
     client, _ = shop
-    title, toolbar = _bars((await client.get("/c/orders?view=table&size=12")).text)
+    title, toolbar = _bars(
+        (await client.get("/c/orders?view=table&size=12")).text
+    )
     assert title.index("Export") < title.index("New document")
     assert re.search(r'class="btn btn-primary"[^>]*>New document', title)
     assert (

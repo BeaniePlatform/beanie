@@ -48,9 +48,7 @@ def test_security_md_exists_and_documents_private_reporting() -> None:
     lower = text.lower()
     emails = {m.group(0).lower() for m in EMAIL_RE.finditer(text)}
     assert "security@beanie.one" in emails
-    non_beanie_one = sorted(
-        e for e in emails if not e.endswith("@beanie.one")
-    )
+    non_beanie_one = sorted(e for e in emails if not e.endswith("@beanie.one"))
     assert non_beanie_one == [], (
         f"SECURITY.md must only use beanie.one emails, found: {non_beanie_one}"
     )
@@ -101,7 +99,10 @@ def test_rust_core_packages_matching_bsl_license() -> None:
         encoding="utf-8"
     )
     assert 'license = "BUSL-1.1"' in rust_pyproject
-    assert 'license-files = ["LICENSE", "THIRD-PARTY-NOTICES.txt"]' in rust_pyproject
+    assert (
+        'license-files = ["LICENSE", "THIRD-PARTY-NOTICES.txt"]'
+        in rust_pyproject
+    )
 
 
 def test_readme_reflects_100_percent_bsl_badge_and_beanie_one_contact() -> (
@@ -192,12 +193,23 @@ def test_notice_has_no_v3_apache_exception_for_docs_or_tests() -> None:
     # Historical v2 note and third-party attributions remain intact.
     assert "before 3.0" in normalized
     assert "Apache License, Version 2.0" in normalized
-    for third_party in ("htmx", "Inter", "JetBrains Mono", "Lucide", "resvg-py"):
+    for third_party in (
+        "htmx",
+        "Inter",
+        "JetBrains Mono",
+        "Lucide",
+        "resvg-py",
+    ):
         assert third_party in text
 
 
 def test_no_stale_apache_license_files_in_docs_or_tests() -> None:
-    for rel in ("docs/LICENSE", "docs/NOTICE", "tests/LICENSE", "tests/NOTICE"):
+    for rel in (
+        "docs/LICENSE",
+        "docs/NOTICE",
+        "tests/LICENSE",
+        "tests/NOTICE",
+    ):
         assert not (ROOT / rel).exists(), f"Stale Apache license file: {rel}"
 
 
@@ -224,18 +236,16 @@ def test_licensing_doc_has_no_docs_apache_exception_and_names_beanie_one() -> (
     )
 
     apache_lines = [
-        line.strip()
-        for line in text.splitlines()
-        if "apache" in line.lower()
+        line.strip() for line in text.splitlines() if "apache" in line.lower()
     ]
     assert apache_lines, (
         "docs/project/licensing.md should keep historical Beanie 2 Apache note"
     )
     for line in apache_lines:
         low = line.lower()
-        assert (
-            "beanie 2" in low or "`v2`" in low or "before 3.0" in low
-        ), f"Unexpected Apache mention in licensing.md: {line!r}"
+        assert "beanie 2" in low or "`v2`" in low or "before 3.0" in low, (
+            f"Unexpected Apache mention in licensing.md: {line!r}"
+        )
         assert not V3_EXEMPT_TERMS_RE.search(line), (
             f"licensing.md must not exempt docs/README/tests from BSL: "
             f"{line!r}"

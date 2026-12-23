@@ -39,7 +39,9 @@ KEYS = f"{SERVICE}_provider_keys"
 
 
 def person(name: str = "ann", session: str = "site-session-1") -> Principal:
-    return Principal(name=name, user_id=name, roles=(ADMINISTRATOR,), session=session)
+    return Principal(
+        name=name, user_id=name, roles=(ADMINISTRATOR,), session=session
+    )
 
 
 def config(secret: str | Secrets = OLD) -> AdminConfig:

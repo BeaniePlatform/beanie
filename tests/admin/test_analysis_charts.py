@@ -70,11 +70,17 @@ async def _seed(db: AsyncDatabase[Any]) -> None:
     await init_on(db, ChartSale)
     rows = [
         ChartSale(region="North", tier="Gold", day=1, units=10, revenue=120.0),
-        ChartSale(region="North", tier="Silver", day=2, units=15, revenue=180.0),
+        ChartSale(
+            region="North", tier="Silver", day=2, units=15, revenue=180.0
+        ),
         ChartSale(region="South", tier="Gold", day=3, units=20, revenue=250.0),
-        ChartSale(region="South", tier="Silver", day=4, units=12, revenue=140.0),
+        ChartSale(
+            region="South", tier="Silver", day=4, units=12, revenue=140.0
+        ),
         ChartSale(region="East", tier="Gold", day=5, units=25, revenue=310.0),
-        ChartSale(region="West", tier="Silver", day=6, units=18, revenue=210.0),
+        ChartSale(
+            region="West", tier="Silver", day=6, units=18, revenue=210.0
+        ),
     ]
     for row in rows:
         await row.insert()
@@ -268,9 +274,11 @@ async def test_playwright_analysis_show_as_charts_and_theme(
             )
             page.on(
                 "console",
-                lambda msg: console_errors.append(msg.text)
-                if msg.type == "error"
-                else None,
+                lambda msg: (
+                    console_errors.append(msg.text)
+                    if msg.type == "error"
+                    else None
+                ),
             )
             page.on("pageerror", lambda err: page_errors.append(str(err)))
 

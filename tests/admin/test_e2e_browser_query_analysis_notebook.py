@@ -115,9 +115,9 @@ def _attach_error_collectors(
     page_errors: list[str] = []
     page.on(
         "console",
-        lambda msg: console_errors.append(msg.text)
-        if msg.type == "error"
-        else None,
+        lambda msg: (
+            console_errors.append(msg.text) if msg.type == "error" else None
+        ),
     )
     page.on("pageerror", lambda err: page_errors.append(str(err)))
     return console_errors, page_errors
@@ -217,7 +217,8 @@ async def test_e2e_5_query_modes_explain_rollback_and_broken_json_recovery(
         console_errors, page_errors = _attach_error_collectors(page)
         try:
             await page.goto(
-                f"{base_url}/c/orders/query?key={KEY}", wait_until="networkidle"
+                f"{base_url}/c/orders/query?key={KEY}",
+                wait_until="networkidle",
             )
 
             # 1. Find mode: broken JSON -> live syntax issue banner & text preserved after Run
@@ -233,7 +234,10 @@ async def test_e2e_5_query_modes_explain_rollback_and_broken_json_recovery(
             await page.locator('.notice-danger[role="alert"]').first.wait_for(
                 state="visible"
             )
-            assert await page.locator('textarea[name="q"]').input_value() == broken
+            assert (
+                await page.locator('textarea[name="q"]').input_value()
+                == broken
+            )
 
             # 2. Fix JSON -> Run -> default List results -> switch to JSON and Table
             await page.locator('textarea[name="q"]').fill(
@@ -273,9 +277,9 @@ async def test_e2e_5_query_modes_explain_rollback_and_broken_json_recovery(
             assert "ms" in explain_text
             assert "examined" in explain_text
             assert "returned" in explain_text
-            await page.locator(".explain-stages .explain-stage").first.wait_for(
-                state="visible"
-            )
+            await page.locator(
+                ".explain-stages .explain-stage"
+            ).first.wait_for(state="visible")
 
             raw_details = page.locator("details.explain-raw")
             assert await raw_details.evaluate("el => el.open") is False
@@ -283,7 +287,9 @@ async def test_e2e_5_query_modes_explain_rollback_and_broken_json_recovery(
             await page.locator("#explain-raw-json").wait_for(state="visible")
 
             # 4. Switch to Aggregate -> autocomplete `$m` shows `$match` -> run `[{"$limit": 2}]`
-            await page.locator('.query-mode-seg a:has-text("Aggregate")').click()
+            await page.locator(
+                '.query-mode-seg a:has-text("Aggregate")'
+            ).click()
             await page.locator(
                 '.query-card-title:has-text("Pipeline")'
             ).wait_for(state="visible")
@@ -315,7 +321,9 @@ async def test_e2e_5_query_modes_explain_rollback_and_broken_json_recovery(
 
             await filter_area.fill('{"status": "pending"}')
             await update_area.fill('{"$set": {"total": "not-a-number"}}')
-            await page.locator('button[name="action"][value="preview"]').click()
+            await page.locator(
+                'button[name="action"][value="preview"]'
+            ).click()
             await page.wait_for_load_state("networkidle")
 
             preview = page.locator(".update-preview")
@@ -421,7 +429,9 @@ async def test_e2e_6_analysis_frame_builder_in_place_edit_charts_and_drawer(
             step0 = page.locator('.step-card[data-step-index="0"]')
             await step0.locator("summary.step-edit").click()
             await step0.locator('input[name="a3"]').fill("paid")
-            await step0.locator('button[type="submit"]', has_text="Save").click()
+            await step0.locator(
+                'button[type="submit"]', has_text="Save"
+            ).click()
             await page.wait_for_url(re.compile(r"paid"))
             await page.wait_for_load_state("networkidle")
             assert "SO-001" in await page.locator(".an-table").inner_text()
@@ -543,7 +553,9 @@ async def test_e2e_7_notebook_local_mode_overlay_and_error_recovery(
                 f"{base_url}/notebook?key={KEY}", wait_until="networkidle"
             )
             if "/notebook/" not in page.url:
-                await page.locator('.panel a[href*="/notebook/"]').first.click()
+                await page.locator(
+                    '.panel a[href*="/notebook/"]'
+                ).first.click()
                 await page.wait_for_load_state("networkidle")
 
             cell = page.locator(".nb-cell").first
@@ -569,12 +581,14 @@ async def test_e2e_7_notebook_local_mode_overlay_and_error_recovery(
             await cell.locator('button:has-text("Run")').click()
             err_out = page.locator(".nb-cell .nb-err, .nb-cell .nb-pre").first
             await err_out.wait_for(state="visible", timeout=15_000)
-            assert "ZeroDivisionError" in await page.locator(
-                ".nb-cell"
-            ).first.inner_text()
             assert (
-                await page.locator(".nb-cell textarea.nb-code")
-                .first.input_value()
+                "ZeroDivisionError"
+                in await page.locator(".nb-cell").first.inner_text()
+            )
+            assert (
+                await page.locator(
+                    ".nb-cell textarea.nb-code"
+                ).first.input_value()
             ).strip() == "1 / 0"
 
             # Replace with 1 + 1 -> Run -> verify 2 output
@@ -606,7 +620,9 @@ async def test_e2e_8_server_mode_rbac_and_unconfigured_notebook_guard(
 
     accounts = Accounts(scratch_db)
     await accounts._start(indexes=True)
-    await accounts.create_user("admin_user", [ADMINISTRATOR.name], password=PASSWORD)
+    await accounts.create_user(
+        "admin_user", [ADMINISTRATOR.name], password=PASSWORD
+    )
     ro_role = AccessRole(
         name="readonly_analysts",
         mode=Mode.READ_ONLY,
@@ -649,7 +665,9 @@ async def test_e2e_8_server_mode_rbac_and_unconfigured_notebook_guard(
             await page.goto(f"{base_url}/login", wait_until="networkidle")
             await page.locator('input[name="username"]').fill("reader_user")
             await page.locator('input[name="password"]').fill(PASSWORD)
-            await page.locator('button[type="submit"]:has-text("Log in")').click()
+            await page.locator(
+                'button[type="submit"]:has-text("Log in")'
+            ).click()
             await page.locator("nav.sidebar").wait_for(state="visible")
             assert "/login" not in page.url
 
