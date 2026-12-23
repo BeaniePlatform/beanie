@@ -83,16 +83,16 @@ class FixedKeyStrategy:
             user = await auth.find_user("name", "robot")
         if user is None:
             return Identified(
-                result=None,
+                principal=None,
                 reason=IdentifyReason.INVALID,
                 credential=credential,
-                challenge=None,
+                retry_after=None,
             )
         return Identified(
-            result=AuthResult(user=user, method="key"),
+            principal=AuthResult(user=user, method="key"),
             reason=None,
             credential=credential,
-            challenge=None,
+            retry_after=None,
         )
 
 

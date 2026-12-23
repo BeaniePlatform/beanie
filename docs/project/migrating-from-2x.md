@@ -44,7 +44,7 @@ This guide covers everything you need to upgrade a project from Beanie 2.2.0 to 
     ```python
     from pymongo import AsyncMongoClient
     from beanie import init_beanie
-    from beanie.views import ViewChange
+    from beanie.documents import ViewChange
 
     client = AsyncMongoClient("mongodb://localhost:27017")
     await init_beanie(
@@ -209,7 +209,7 @@ This guide covers everything you need to upgrade a project from Beanie 2.2.0 to 
     from beanie.exceptions import (
         BeanieError,
         DocumentNotFoundError,
-        RevisionIdChangedError,
+        RevisionConflictError,
         StoredDataError,
         UsageError,
         ViewChangedError,

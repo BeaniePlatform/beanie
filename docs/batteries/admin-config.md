@@ -60,13 +60,21 @@ A shared deployment is best set up in a file, not in a long command. Write a TOM
 
     ```python
     from datetime import timedelta
+    from beanie import Document
     from beanie.platform.access import RunMode
     from beanie.platform.admin import (
         AdminConfig,
         SessionSettings,
         create_admin_app,
     )
-    from myapp.models import Order, Product
+
+
+    class Product(Document):
+        name: str
+
+
+    class Order(Document):
+        total: float
 
     config = AdminConfig(
         run=RunMode.SERVER,

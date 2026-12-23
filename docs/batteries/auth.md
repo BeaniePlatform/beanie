@@ -87,8 +87,8 @@ auth = Auth(
     mfa=MFARealm.disabled(),
 )
 
-# once, when the program starts: the documents of Auth and your own
-await init_beanie(database=database, document_models=[*auth.models, Post])
+# once, when the program starts: the documents of Auth (plus any of your own)
+await init_beanie(database=database, document_models=[*auth.models])
 
 user = await auth.register(
     identifiers={"email": "ann@example.com", "username": "ann"},
