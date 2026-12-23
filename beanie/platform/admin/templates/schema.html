@@ -19,21 +19,25 @@
 {% endfor %}
 
 <div class="schema-split">
-  <div class="schema-card">
-    <div class="schema-head"><span>field</span><span>types</span><span>present</span><span>notes</span></div>
-    {% for row in rows %}
-    <div class="schema-row sd-{{ row.depth }}">
-      <span class="mono">{{ row.path }}</span>
-      <span class="schema-types">
-        <span class="seg-bar">{% for seg in row.segments %}<span class="seg {{ seg.css }} w-{{ [seg.width | float | round | int, 1] | max }}"></span>{% endfor %}</span>
-        <span class="schema-types-text" title="{{ row.types }}">{{ row.types }}</span>
-      </span>
-      <span class="mono present">{{ row.present }}</span>
-      <span class="schema-tags">{% for tag in row.tags %}<span class="tag tag-{{ tag.css }}">{{ tag.text }}</span>{% else %}<span class="muted">&ndash;</span>{% endfor %}</span>
+  <div class="schema-main">
+    <div class="schema-card schema-fields-card">
+      <div class="schema-head"><span>field</span><span>types</span><span>present</span><span>notes</span><span>values</span></div>
+      {% for row in rows %}
+      <div class="schema-row sd-{{ row.depth }}">
+        <span class="mono">{{ row.path }}</span>
+        <span class="schema-types">
+          <span class="seg-bar">{% for seg in row.segments %}<span class="seg {{ seg.css }} w-{{ [seg.width | float | round | int, 1] | max }}"></span>{% endfor %}</span>
+          <span class="schema-types-text" title="{{ row.types }}">{{ row.types }}</span>
+        </span>
+        <span class="mono present">{{ row.present }}</span>
+        <span class="schema-tags">{% for tag in row.tags %}<span class="tag tag-{{ tag.css }}">{{ tag.text }}</span>{% else %}<span class="muted">&ndash;</span>{% endfor %}</span>
+        <span class="schema-action"><a class="link-button schema-dist-trigger" href="{{ row.dist_url }}" hx-get="{{ row.dist_url }}" hx-target="#schema-field-drawer" hx-swap="innerHTML" hx-boost="false" aria-controls="schema-field-drawer">Distribution</a></span>
+      </div>
+      {% else %}
+      <div class="schema-row"><span class="muted">No fields were found.</span></div>
+      {% endfor %}
     </div>
-    {% else %}
-    <div class="schema-row"><span class="muted">No fields were found.</span></div>
-    {% endfor %}
+    <div class="schema-field-drawer" id="schema-field-drawer" aria-live="polite"></div>
   </div>
 
   <div class="schema-side">

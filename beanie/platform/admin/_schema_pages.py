@@ -39,7 +39,11 @@ from beanie.platform.admin._common import (
     opener,
     tab_links,
 )
-from beanie.platform.admin._field_stats import compute_stats
+from beanie.platform.admin._field_stats import (
+    FieldDistribution,
+    compute_field_distribution,
+    compute_stats,
+)
 from beanie.platform.introspection._codegen import generate_source
 from beanie.platform.introspection._ir import (
     CollectionSchema,
@@ -55,6 +59,20 @@ log = logging.getLogger("beanie.platform.admin")
 SHARE_SAMPLE = 5_000
 SHARE_FIELDS = 15
 SAFE_FIELD = re.compile(r"[A-Za-z0-9_.\-]+")
+MAX_FIELD_PATH_LEN = 256
+
+
+def is_valid_field_path(path: str) -> bool:
+    """Whether `path` is a safe dotted field path (non-empty, ASCII, no `$`,
+    no empty dot segments)."""
+    if (
+        not path
+        or len(path) > MAX_FIELD_PATH_LEN
+        or not SAFE_FIELD.fullmatch(path)
+    ):
+        return False
+    parts = path.split(".")
+    return all(part and not part.startswith("$") for part in parts)
 
 
 def model_code(schema: CollectionSchema, database: str) -> str:
@@ -402,6 +420,11 @@ class SchemaPages:
             code = model_code(schema, service.database.name)
             raw_indexes, _ = await self.index_rows(service, collection, schema)
             side_indexes = index_notes(raw_indexes)
+        dist_base = f"/c/{quote(collection, safe='')}/schema/field"
+        for entry in shown:
+            entry["dist_url"] = link(
+                request, dist_base, [("path", entry["path"])]
+            )
         return await self.render(
             request,
             "schema.html",
@@ -416,6 +439,54 @@ class SchemaPages:
             problems=problems,
             code=code,
             database=service.database.name,
+        )
+
+    # ------------------------------------------------- inline field distribution
+
+    async def field_distribution_page(
+        self, request: Request, collection: str, path: str = ""
+    ) -> Any:
+        service, refusal = await self.open_collection(request, collection)
+        if service is None:
+            return refusal
+        try:
+            service.declared(collection)
+        except AccessError as problem:
+            return await self.render(
+                request,
+                "_schema_field_drawer.html",
+                fragment=True,
+                status=403,
+                collection=collection,
+                field=path,
+                dist=None,
+                problem=describe_error(problem),
+            )
+        if not is_valid_field_path(path):
+            return await self.render(
+                request,
+                "_schema_field_drawer.html",
+                fragment=True,
+                status=400,
+                collection=collection,
+                field=path,
+                dist=None,
+                problem="Invalid field path.",
+            )
+        dist: FieldDistribution | None = None
+        problem_text: str | None = None
+        try:
+            dist = await compute_field_distribution(service, collection, path)
+        except (AccessError, PyMongoError) as problem:
+            problem_text = describe_error(problem)
+        return await self.render(
+            request,
+            "_schema_field_drawer.html",
+            fragment=True,
+            collection=collection,
+            field=path,
+            dist=dist,
+            problem=problem_text,
         )
 
     # --------------------------------------------------------------- indexes
@@ -506,6 +577,11 @@ def add_schema_routes(
         response_class=HTMLResponse,
         response_model=None,
     )(pages.schema_page)
+    app.get(
+        "/c/{collection}/schema/field",
+        response_class=HTMLResponse,
+        response_model=None,
+    )(pages.field_distribution_page)
     app.get(
         "/c/{collection}/indexes",
         response_class=HTMLResponse,
