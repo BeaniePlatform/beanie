@@ -44,6 +44,10 @@
     "kind": "async classmethod",
     "signature": "(field: beanie.fields.FieldRef | str, **options: Unpack[beanie.queries.ScopedAggregateOptions]) -> float | None"
    },
+   "beanie_config": {
+    "kind": "attribute",
+    "type": "NoneType"
+   },
    "beanie_family": {
     "kind": "attribute",
     "type": "NameGroup"
@@ -343,6 +347,16 @@
   },
   "signature": "(*, _id: beanie.fields.BeanieObjectId | None = None, beanie_revision_id: uuid.UUID | None = None) -> None"
  },
+ "beanie.DocumentConfig": {
+  "kind": "class",
+  "members": {
+   "model_config": {
+    "kind": "attribute",
+    "type": "dict"
+   }
+  },
+  "signature": "(*, name: str | None = None, use_cache: bool = False, cache_capacity: int = 32, cache_expiration_time: datetime.timedelta = datetime.timedelta(seconds=600), cache_backend: beanie.cache.CacheBackend | None = None, bson_encoders: collections.abc.Mapping[typing.Any, typing.Any] = <factory>, projection: collections.abc.Mapping[str, Any] | None = None, max_nesting_depths_per_field: collections.abc.Mapping[str, int] = <factory>, max_nesting_depth: Annotated[int, Strict(strict=True), Gt(gt=0)] = 3, max_linked_ids: Annotated[int, Strict(strict=True), Gt(gt=0)] = 500000, class_key: Annotated[str, StringConstraints(strip_whitespace=None, to_upper=None, to_lower=None, strict=None, min_length=1, max_length=None, pattern='^[^.$][^.]*$', ascii_only=None)] = '_class_id', class_value: str | None = None, is_root: bool = False, use_state_management: bool = False, state_management_replace_objects: bool = False, state_management_save_previous: bool = False, validate_on_save: bool = False, use_revision: bool = False, use_soft_delete: bool = False, revision_key: Annotated[str, StringConstraints(strip_whitespace=None, to_upper=None, to_lower=None, strict=None, min_length=1, max_length=None, pattern='^[^.$][^.]*$', ascii_only=None)] | None = None, deleted_key: Annotated[str, StringConstraints(strip_whitespace=None, to_upper=None, to_lower=None, strict=None, min_length=1, max_length=None, pattern='^[^.$][^.]*$', ascii_only=None)] | None = None, indexes: collections.abc.Sequence[pymongo.operations.IndexModel | str | tuple[str, typing.Any] | collections.abc.Sequence[tuple[str, typing.Any]]] = <factory>, merge_indexes: bool = False, timeseries: beanie.settings.TimeSeriesConfig | None = None, search_indexes: collections.abc.Sequence[beanie.fields.SearchIndex | beanie.fields.VectorIndex | beanie.fields.AutoEmbedIndex] = <factory>, auto_embed: bool = True, keep_nulls: bool = True, manage_schema: bool | None = None) -> None"
+ },
  "beanie.InitResult": {
   "kind": "class",
   "members": {
@@ -371,6 +385,10 @@
    "avg": {
     "kind": "async classmethod",
     "signature": "(field: beanie.fields.FieldRef | str, **options: Unpack[beanie.queries.ScopedAggregateOptions]) -> float | None"
+   },
+   "beanie_config": {
+    "kind": "attribute",
+    "type": "NoneType"
    },
    "beanie_links": {
     "kind": "attribute",
@@ -486,6 +504,16 @@
    }
   },
   "signature": "() -> None"
+ },
+ "beanie.ViewConfig": {
+  "kind": "class",
+  "members": {
+   "model_config": {
+    "kind": "attribute",
+    "type": "dict"
+   }
+  },
+  "signature": "(*, name: str | None = None, use_cache: bool = False, cache_capacity: int = 32, cache_expiration_time: datetime.timedelta = datetime.timedelta(seconds=600), cache_backend: beanie.cache.CacheBackend | None = None, bson_encoders: collections.abc.Mapping[typing.Any, typing.Any] = <factory>, projection: collections.abc.Mapping[str, Any] | None = None, max_nesting_depths_per_field: collections.abc.Mapping[str, int] = <factory>, max_nesting_depth: Annotated[int, Strict(strict=True), Gt(gt=0)] = 3, max_linked_ids: Annotated[int, Strict(strict=True), Gt(gt=0)] = 500000, source: str | type[beanie.documents.Document] | type[beanie.documents.View], pipeline: collections.abc.Sequence[collections.abc.Mapping[str, typing.Any]]) -> None"
  },
  "beanie.actions.ActionDirections": {
   "kind": "enum",
@@ -5309,6 +5337,10 @@
   "kind": "same as",
   "target": "beanie.Document"
  },
+ "beanie.documents.DocumentConfig": {
+  "kind": "same as",
+  "target": "beanie.DocumentConfig"
+ },
  "beanie.documents.DocumentState": {
   "kind": "class",
   "members": {
@@ -5446,6 +5478,10 @@
    }
   },
   "signature": "(*values)"
+ },
+ "beanie.documents.ViewConfig": {
+  "kind": "same as",
+  "target": "beanie.ViewConfig"
  },
  "beanie.embedding_worker.run_embedding_worker": {
   "kind": "async function",
@@ -9489,7 +9525,7 @@
     "signature": "(self, scope: 'Any', headers: 'Headers') -> 'Any'"
    }
   },
-  "signature": "(resolve: 'Resolver', secret: 'str | Secrets', sessions: 'Callable[[], Awaitable[PanelSessions]]', settings: 'SessionSettings | None' = None, *, login_url: 'str | None' = None) -> 'None'"
+  "signature": "(resolve: 'Resolver', secret: 'str | Secrets', sessions: 'Callable[[], Awaitable[PanelSessions]]', settings: 'SessionSettings | None' = None, *, tag: 'str', login_url: 'str | None' = None) -> 'None'"
  },
  "beanie.platform.admin.embedded.end_panel_session": {
   "kind": "same as",
@@ -9756,7 +9792,7 @@
  },
  "beanie.platform.explore.parse_explain": {
   "kind": "function",
-  "signature": "(explain: 'dict[str, Any]') -> 'Plan'"
+  "signature": "(explain: 'Mapping[str, Any]') -> 'Plan'"
  },
  "beanie.platform.explore.parse_query": {
   "kind": "function",

@@ -38,6 +38,8 @@ CORE_MODELS = [
     "beanie._odm.fields.vector.Vector",
     "beanie._odm.fields.vector.Embedded",
     "beanie._odm.fields.vector.VectorFilter",
+    "beanie.documents.DocumentConfig",
+    "beanie.documents.ViewConfig",
     "beanie.platform.mcp.McpConfig",
 ]
 

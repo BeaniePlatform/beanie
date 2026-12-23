@@ -2,8 +2,10 @@
  "beanie": [
   "Database",
   "Document",
+  "DocumentConfig",
   "InitResult",
   "View",
+  "ViewConfig",
   "init_beanie"
  ],
  "beanie.actions": [
@@ -291,12 +293,14 @@
  ],
  "beanie.documents": [
   "Document",
+  "DocumentConfig",
   "DocumentState",
   "Lifecycle",
   "MergeStrategy",
   "Origin",
   "View",
-  "ViewChange"
+  "ViewChange",
+  "ViewConfig"
  ],
  "beanie.embedding_worker": [
   "run_embedding_worker"

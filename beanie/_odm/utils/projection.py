@@ -3,8 +3,8 @@ from typing import TypeVar
 from pydantic import BaseModel
 
 from beanie._odm import binding
+from beanie._odm.settings.config import nearest_declared_settings
 from beanie._odm.utils.field_shapes import read_keys_of_field, stored_key
-from beanie._odm.utils.inner_class import inner_class
 
 ProjectionModelType = TypeVar("ProjectionModelType", bound=BaseModel)
 
@@ -20,9 +20,10 @@ def get_projection(
     if binding.family_of(model).inited:
         # A read of a class family gives the classes of all its members.
         return None
-    declared = inner_class(model, "Settings")
-    if declared is not None and hasattr(declared, "projection"):
-        return declared.projection
+    declared = nearest_declared_settings(model)
+    if "projection" in declared:
+        projection = declared["projection"]
+        return None if projection is None else dict(projection)
     if model.model_config.get("extra") == "allow":
         return None
     # a document class is stored under the alias; a model that only reads

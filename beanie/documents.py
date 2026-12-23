@@ -160,6 +160,7 @@ from beanie._odm.refresh import (
 )
 from beanie._odm.revision import RevisionChange
 from beanie._odm.row_gateway import RowGateway
+from beanie._odm.settings.config import DocumentConfig, ViewConfig
 from beanie._odm.state import (
     DocumentState,
     tracked_state,
@@ -447,6 +448,8 @@ class Document(
         populate_by_name=True,
         alias_generator=document_alias_generator,
     )
+
+    beanie_config: ClassVar[DocumentConfig | None] = None
 
     id: BeanieObjectId | None = Field(
         default=None, description="MongoDB document ObjectID"
@@ -2519,6 +2522,8 @@ class View(
 
     model_config = ConfigDict(ignored_types=(NameGroup,))
 
+    beanie_config: ClassVar[ViewConfig | None] = None
+
     @classmethod
     async def custom_init(cls) -> None:
         """A hook that `init_beanie` awaits once for this class, after the
@@ -2531,14 +2536,18 @@ class View(
     beanie_links: ClassVar[NameGroup[LinksGroup]] = NameGroup(LinksGroup)
 
 
+ViewConfig.model_rebuild(_types_namespace={"Document": Document, "View": View})
+
 __all__ = [
     "Document",
+    "DocumentConfig",
     "DocumentState",
     "Lifecycle",
     "MergeStrategy",
     "Origin",
     "View",
     "ViewChange",
+    "ViewConfig",
 ]
 
 

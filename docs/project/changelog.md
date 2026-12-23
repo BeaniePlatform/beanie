@@ -14,6 +14,7 @@ Beanie 3.0 is a major release that moves the ODM onto PyMongo's native async dri
 - **Explicit multi-database routing**: Added `Database` handles and `async with db:` context blocks for multi-tenant and multi-database applications.
 - **Field-level encryption & `Sensitive[T]`**: Added MongoDB Client-Side Field Level Encryption (CSFLE) and Queryable Encryption support alongside `Sensitive[T]` for automatic redaction in logs, `repr()`, JSON dumps, and HTTP responses.
 - **Atomic migrations & data compatibility CLI**: Added `_beanie_migrations_lock` atomic leasing for safe concurrent migration runs, plus `beanie compat check` and `beanie compat upgrade` to inspect and upgrade Beanie 2.x stored keys (`_deleted_at`, `_revision_id`).
+- **Typed model configuration (`DocumentConfig` / `ViewConfig`)**: Added `beanie_config = DocumentConfig(...)` on `Document` and `beanie_config = ViewConfig(...)` on `View` (exported from `beanie` and `beanie.documents`) for IDE autocomplete and static type checking. Legacy inner `class Settings:` remains supported in 3.0 with a `DeprecationWarning`.
 
 ### Platform & Analytics
 

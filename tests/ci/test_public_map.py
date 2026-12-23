@@ -31,7 +31,9 @@ REPO = REPOSITORY
 ROOT = {
     "Database",
     "Document",
+    "DocumentConfig",
     "View",
+    "ViewConfig",
     "init_beanie",
     "InitResult",
 }
@@ -140,12 +142,14 @@ MAP = {
     # private home (row 846 B)
     "beanie.documents": {
         "Document",
+        "DocumentConfig",
         "DocumentState",
         "Lifecycle",
         "MergeStrategy",
         "Origin",
         "View",
         "ViewChange",
+        "ViewConfig",
     },
     "beanie.bulk": {"BulkWriter", "WriterResult", "QueuedOperations"},
     "beanie.database": {
@@ -238,7 +242,13 @@ NEVER_RELEASED = {
 }
 
 # Defined in beanie.documents / beanie.database and re-exported by the root.
-ROOT_RE_EXPORTS = {"Database", "Document", "View"}
+ROOT_RE_EXPORTS = {
+    "Database",
+    "Document",
+    "DocumentConfig",
+    "View",
+    "ViewConfig",
+}
 
 HOMES = {
     name: (module, name)
