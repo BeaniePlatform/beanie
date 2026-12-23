@@ -2096,6 +2096,32 @@ await note.save(link_rule="write")
 
 What to do: pass WriteRules.WRITE, DeleteRules or RestoreRules members.
 
+### insert() no longer writes a stored linked document
+
+Who hits it: code that calls `insert()`, `create()`, `insert_one()` or `insert_many()` with `link_rule=WriteRules.WRITE` and expects a change of a stored linked document to be saved. **Silent**
+
+Old (2.2.0):
+
+```python
+author.name = "Alice B."  # author is stored
+await Post(author=author).insert(link_rule=WriteRules.WRITE)
+# the stored author is now "Alice B."
+```
+
+New (3.0):
+
+```python
+author.name = "Alice B."
+await Post(author=author).insert(link_rule=WriteRules.WRITE)
+# the stored author is unchanged, the post links it
+```
+
+A stored linked document also runs no actions on such an insert. New linked documents are inserted as before; one with an `_id` of your own that is not stored runs its Insert actions, not its Save actions.
+
+A stored back-linked document is not changed either, so it does not point to the new owner.
+
+What to do: call `await author.save()` to change a linked document. For a back link, set the link field on the child and call `save()` on it. `save()` and `replace()` with `link_rule=WriteRules.WRITE` still write linked documents.
+
 ### A wrong update() fails at the call
 
 Who hits it: code that builds a bad update and catches the driver error at await.
@@ -4797,7 +4823,7 @@ Similar methods take the same parameters now, and hooks, the bulk writer and `sy
 | a hook that was a bound method, a `functools.partial` or a callable object was skipped silently | every hook that is not a coroutine function is called like a plain function | check that a hook you registered this way is meant to run |
 | a function decorated with both `before_event` and `after_event` kept only the top mark | refused at decoration time with a Beanie error | write two functions |
 | `save_changes()` had no `skip_actions_on` | takes it, like the other write calls | nothing |
-| a new linked document written by a cascade ran Save and Update hooks | it runs only the Insert hooks, as a direct `insert()`; an existing linked document runs the Save hooks only (no Update hook), `replace(WRITE)` runs Replace, `delete(DELETE_LINKS)` runs Delete | hang the logic on the Insert hook too |
+| a new linked document written by a cascade ran Save and Update hooks | it runs only the Insert hooks, as a direct `insert()`; on `insert(WRITE)` an existing linked document runs none, on `save(WRITE)` it runs the Save hooks only (no Update hook), `replace(WRITE)` runs Replace, `delete(DELETE_LINKS)` runs Delete | hang the logic on the Insert hook too |
 | `insert_many(..., link_rule=WRITE)` wrote the linked documents before a failing embedding | the embedding error is raised before any write | nothing |
 
 ### Write calls, ids and revisions

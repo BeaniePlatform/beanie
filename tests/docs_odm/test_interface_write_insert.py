@@ -292,7 +292,7 @@ async def test_ok_link_rule_write(fresh):
     assert await Book.find_all().count() == 1
 
 
-async def test_ok_link_rule_write_saves_an_author_with_an_id(fresh):
+async def test_ok_link_rule_write_leaves_a_stored_author(fresh):
     class Book(Document):
         title: str
         author: Link[Author]
@@ -305,7 +305,7 @@ async def test_ok_link_rule_write_saves_an_author_with_an_id(fresh):
     author.name = "A changed"
     await Book(title="B", author=author).insert(link_rule=WriteRules.WRITE)
     stored = await Author.get(author.id)
-    assert stored.name == "A changed"  # a stored linked document is saved
+    assert stored.name == "A"  # a stored linked document is not written
 
 
 async def test_ok_link_rule_write_a_list_of_links(fresh):

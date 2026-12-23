@@ -500,6 +500,11 @@ def _queryable_owner(model: type) -> str | None:
     return None
 
 
+def has_queryable_fields(model: type) -> bool:
+    """Whether the collection of the model has Queryable Encryption fields."""
+    return _queryable_owner(model) is not None
+
+
 def _queryable_paths(model: type) -> dict[str, Place]:
     return {
         place.stored: place

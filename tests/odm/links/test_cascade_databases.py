@@ -5,6 +5,8 @@ import pytest
 from pydantic import Field
 
 from beanie import Document
+from beanie.actions import Insert, before_event
+from beanie.bulk import BulkWriter
 from beanie.database import Database, add_database
 from beanie.fields import Link, WriteRules
 from tests.support.database import init
@@ -12,8 +14,15 @@ from tests.support.database import init
 pytestmark = pytest.mark.feature
 
 
+INSERTED: list[str] = []
+
+
 class Part(Document):
     name: str = ""
+
+    @before_event(Insert)
+    def note_insert(self):
+        INSERTED.append(self.name)
 
 
 class Whole(Document):
@@ -88,3 +97,20 @@ async def test_linked_made_in_a_block_owner_outside_follows_the_call(two):
     # linked documents go where the owner goes, as with insert()
     assert await counts(main) == (2, 2)
     assert await counts(other) == (0, 0)
+
+
+async def test_a_queued_insert_looks_for_the_link_in_the_writer_database(two):
+    main, other = two
+    async with Database(other):
+        part = await Part(name="stored").insert()
+        writer = BulkWriter()
+    INSERTED.clear()
+
+    await Whole(part=Part(id=part.id, name="forged")).insert(
+        link_rule=WriteRules.WRITE, bulk_writer=writer
+    )
+    await writer.commit()
+
+    assert INSERTED == []
+    assert await counts(other) == (1, 1)
+    assert await counts(main) == (0, 0)

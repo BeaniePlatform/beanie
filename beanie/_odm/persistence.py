@@ -31,8 +31,8 @@ from beanie._odm.operators.find.comparison import id_filter
 from beanie._odm.operators.update.general import Set as SetOperator
 from beanie._odm.operators.update.general import Unset
 from beanie._odm.queries.scope import (
-    MARKED_ROW_RULE,
     deleted_key_of,
+    marked_error,
     row_is_marked,
 )
 from beanie._odm.queries.update import UpdateResponse
@@ -125,8 +125,12 @@ async def insert_row(
     session: AsyncClientSession | None = None,
     skip_links: bool = False,
     database: AsyncDatabase | None = None,
+    if_absent: bool,
     on_hook_error: HookErrorHandler | None = None,
-) -> "Document":
+) -> bool:
+    """The write of one `insert`. With `if_absent` (a linked document of a
+    cascade) a row with the `_id` of the document is left as it is; gives
+    whether the document was inserted."""
     change = RevisionChange.of([document])
     change.apply()
 
@@ -138,6 +142,8 @@ async def insert_row(
                 document,
                 CascadeKind.INSERT,
                 skip_links,
+                session=session,
+                database=database,
                 on_hook_error=on_hook_error,
             )
             await apply_groups(
@@ -152,10 +158,17 @@ async def insert_row(
             document,
             keep_nulls=document.beanie_model.settings.keep_nulls,
         )
-        await RowGateway(type(document), database).insert_one(
-            payload, session=session, document_id=document.id
-        )
-        written = True
+        if if_absent:
+            written = await RowGateway(
+                type(document), database
+            ).insert_if_absent(
+                payload, session=session, document_id=document.id
+            )
+        else:
+            await RowGateway(type(document), database).insert_one(
+                payload, session=session, document_id=document.id
+            )
+            written = True
     finally:
         if not written:
             # a write that failed puts the old revision id back
@@ -169,7 +182,7 @@ async def insert_row(
             database=database,
             on_hook_error=on_hook_error,
         )
-    return document
+    return written
 
 
 async def replace_row(
@@ -281,15 +294,6 @@ async def replace_row(
             on_hook_error=on_hook_error,
         )
     return document
-
-
-def marked_error(document: "Document") -> DocumentNotFoundError:
-    name = type(document).__name__
-    return DocumentNotFoundError(
-        f"the {name} {document.id} is not found: {MARKED_ROW_RULE}",
-        hint=f"Call restore() on the {name} to bring it back, or pass "
-        "with_deleted=True to write the marked row.",
-    )
 
 
 def revision_error(document: "Document") -> RevisionConflictError:
@@ -545,12 +549,8 @@ async def insert_before_update(
             hint="Run update(upsert=True) without the bulk_writer, or use save().",
         )
     if document.id is not None:
-        stored = await document.get_pymongo_collection(database).find_one(
-            id_filter(f"{type(document).__name__}.update()", document.id),
-            {"_id": 1},
-            session=session,
-        )
-        if stored is not None:
+        gateway = RowGateway(type(document), database)
+        if await gateway.stored_row(document.id, session=session) is not None:
             return
     try:
         await document.insert(
