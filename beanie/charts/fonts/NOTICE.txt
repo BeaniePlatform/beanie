@@ -1,0 +1,10 @@
+The files Inter-Regular.ttf, Inter-SemiBold.ttf and Inter-Bold.ttf are
+Inter 4.1 (https://github.com/rsms/inter), Copyright (c) 2016 The Inter
+Project Authors, licensed under the SIL Open Font License 1.1 (see
+Inter-OFL.txt). They were cut to Latin, Latin Extended, Greek, Cyrillic,
+punctuation, arrows, the minus sign and the euro with fonttools
+(tools/make_chart_fonts.py); the glyphs are not changed.
+
+Inter-Regular.woff2 (source) sha256 338239f6b590b8ced3bf857654d32da3fd3663294cd3003651ed57aa3abd7aa1
+Inter-SemiBold.woff2 (source) sha256 5013f48d77ab627b1db7c2415914284ef09abc3f60a8e0d0d8f3cd1bfebefb5e
+Inter-Bold.woff2 (source) sha256 98c66e49c299c5675426bf5562b1876c2b6b9bd8dc90a8922a49703ed4848813

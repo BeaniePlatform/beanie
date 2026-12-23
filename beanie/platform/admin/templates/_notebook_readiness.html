@@ -1,0 +1,9 @@
+{% if readiness and not readiness.ready %}
+<div class="notice notice-warn nb-setup-callout" role="alert">
+  <div class="nb-setup-callout-body">
+    <strong>Notebook setup required.</strong> {{ readiness.reason }}
+    {% if readiness.command %}<div class="nb-setup-cmd"><code class="mono">{{ readiness.command }}</code></div>{% endif %}
+    {% if readiness.hint %}<div class="muted small">{{ readiness.hint }}</div>{% endif %}
+  </div>
+</div>
+{% endif %}

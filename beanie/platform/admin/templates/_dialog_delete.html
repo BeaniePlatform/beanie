@@ -1,0 +1,79 @@
+{% for problem in problems %}
+<div class="notice notice-danger" role="alert">{{ problem }}</div>
+{% endfor %}
+
+<div class="panel review{% if in_dialog %} dialog-panel{% endif %}">
+  {% if hard and not choice %}
+  {% if in_dialog %}<h2 class="dialog-title" id="admin-dialog-title">{% else %}<h1 class="page-title">{% endif %}Delete permanently{% if count == 1 and sample %}: {{ sample[0][:12] }}{% else %} {{ count }} documents{% endif %}?{% if in_dialog %}</h2>{% else %}</h1>{% endif %}
+  <div class="notice notice-danger">This removes {{ "the document" if count == 1 else "the documents" }} from the database. This cannot be undone. The deletion is recorded in the edit log with {{ "the names of its fields" if count == 1 else "the shape of the filter, the count and the ids" }}, never the values, so the log is not a backup.</div>
+  {% elif choice %}
+  {% if in_dialog %}<h2 class="dialog-title" id="admin-dialog-title">{% else %}<h1 class="page-title">{% endif %}Delete {{ total }} document{% if total != 1 %}s{% endif %} from {{ collection }}?{% if in_dialog %}</h2>{% else %}</h1>{% endif %}
+  {% elif soft %}
+  {% if in_dialog %}<h2 class="dialog-title" id="admin-dialog-title">{% else %}<h1 class="page-title">{% endif %}Delete {{ count }} document{% if count != 1 %}s{% endif %} from {{ collection }}?{% if in_dialog %}</h2>{% else %}</h1>{% endif %}
+  <div class="notice notice-warn">{{ "The document is" if count == 1 else "The documents are" }} <strong>marked as deleted</strong> and {{ "stays" if count == 1 else "stay" }} in the database. The application and the lists do not see {{ "it" if count == 1 else "them" }}. You can see {{ "it" if count == 1 else "them" }} again with Show deleted. The deletion is recorded in the edit log.</div>
+  {% else %}
+  {% if in_dialog %}<h2 class="dialog-title" id="admin-dialog-title">{% else %}<h1 class="page-title">{% endif %}Delete {{ count }} document{% if count != 1 %}s{% endif %} from {{ collection }}?{% if in_dialog %}</h2>{% else %}</h1>{% endif %}
+  <div class="notice notice-warn">This cannot be undone. The deletion is recorded in the edit log.</div>
+  {% endif %}
+
+  {% if summary %}
+  <div class="doc-box mono">{% for key, text in summary %}<div>{{ key }} {{ text }}</div>{% endfor %}</div>
+  {% elif sample %}
+  <div>
+    {% for text in sample %}<div class="mono">{{ text }}</div>{% endfor %}
+    {% if more %}<div class="muted">and {{ more }} more</div>{% endif %}
+  </div>
+  {% endif %}
+
+  {% if can_confirm %}
+  <form method="post" action="{{ post_url }}"{% if in_dialog %} hx-post="{{ post_url }}" hx-target="#admin-dialog-body" hx-swap="innerHTML"{% endif %} class="actions" id="delete-form">
+    {% for name, value in keep %}<input type="hidden" name="{{ name }}" value="{{ value }}">{% endfor %}
+    {% if choice %}
+    <input type="hidden" name="expected_live" value="{{ live }}">
+    <input type="hidden" name="expected_total" value="{{ total }}">
+    {% else %}
+    <input type="hidden" name="expected_count" value="{{ count }}">
+    {% endif %}
+    {% if choice %}
+    <fieldset class="delete-choice">
+      <legend class="visually-hidden">What to do with the documents</legend>
+      <label class="delete-option">
+        <input type="radio" name="hard" value="0"{% if not hard %} checked{% endif %}>
+        <span><strong>Mark as deleted</strong> ({{ live }} live)<br>
+        <span class="muted">{{ "The document is" if live == 1 else "The documents are" }} marked as deleted and {{ "stays" if live == 1 else "stay" }} in the database. The application and the lists do not see {{ "it" if live == 1 else "them" }}. You can see {{ "it" if live == 1 else "them" }} again with Show deleted.</span></span>
+      </label>
+      <label class="delete-option">
+        <input type="radio" name="hard" value="1"{% if hard %} checked{% endif %}>
+        <span><strong class="delete-danger">Delete permanently</strong> ({{ total }} document{% if total != 1 %}s{% endif %})<br>
+        <span class="muted">This removes {{ "the document" if total == 1 else "the documents" }} from the database. This cannot be undone. A deleted document is removed too.</span></span>
+      </label>
+    </fieldset>
+    <label class="delete-confirm" id="delete-word-box">Type <strong class="mono">{{ word }}</strong> to confirm a permanent delete
+      <input class="input mono" name="confirm_word" autocomplete="off">
+    </label>
+    {% if live > 1 %}
+    <label class="delete-confirm" id="delete-count-box">Type <strong>{{ live }}</strong> to confirm marking
+      <input class="input mono" name="confirm_count" autocomplete="off" inputmode="numeric">
+    </label>
+    {% endif %}
+    {% elif count > 1 and not hard %}
+    <label>Type <strong>{{ count }}</strong> to confirm
+      <input class="input mono" name="confirm" autocomplete="off" inputmode="numeric" required>
+    </label>
+    {% elif hard %}
+    <label>Type <strong class="mono">{{ word }}</strong> to confirm
+      <input class="input mono" name="confirm" autocomplete="off" required>
+    </label>
+    {% endif %}
+    {% if in_dialog %}<button class="btn btn-secondary" type="button" data-dialog-close>Cancel</button>{% else %}<a class="btn btn-secondary" href="{{ back }}">Cancel</a>{% endif %}
+    {% if choice %}<button class="btn {{ 'btn-danger-solid' if hard else 'btn-primary' }}" type="submit" id="delete-submit" data-soft-label="Delete" data-hard-label="Delete permanently">{{ "Delete permanently" if hard else "Delete" }}</button>
+    {% elif hard %}<button class="btn btn-danger-solid" type="submit">Delete permanently</button>
+    {% elif soft %}<button class="btn btn-primary" type="submit">Delete</button>
+    {% else %}<button class="btn btn-danger" type="submit">Delete {{ count }} document{% if count != 1 %}s{% endif %}</button>{% endif %}
+  </form>
+  {% elif in_dialog %}
+  <div class="actions">
+    <button class="btn btn-secondary" type="button" data-dialog-close>Close</button>
+  </div>
+  {% endif %}
+</div>

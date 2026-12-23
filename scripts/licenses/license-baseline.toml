@@ -1,0 +1,4 @@
+# Packages whose license is only in a clear classifier: the text of the
+# license must be read within 30 days. A
+# warning on a branch, a failure in a release and when the term has ended.
+# Written by: python scripts/scan_licenses.py --write-baseline

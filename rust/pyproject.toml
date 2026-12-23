@@ -1,0 +1,20 @@
+[build-system]
+requires = ["maturin>=1.9,<2"]
+build-backend = "maturin"
+
+[project]
+name = "beanie-core"
+version = "0.9.9"
+description = "Native accelerator for Beanie (document encoding)"
+authors = [{name = "Roman Korolev", email = "roman@beanie.one"}]
+requires-python = ">=3.11"
+license = "BUSL-1.1"
+license-files = ["LICENSE", "THIRD-PARTY-NOTICES.txt"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Programming Language :: Rust",
+]
+
+[tool.maturin]
+python-source = "python"
+module-name = "beanie_core._native"

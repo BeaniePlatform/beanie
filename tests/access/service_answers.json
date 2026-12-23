@@ -1,0 +1,631 @@
+{
+ "aggregate_group": {
+  "answer": {
+   "count": 2,
+   "documents": [
+    {
+     "_id": "a",
+     "total": 16
+    },
+    {
+     "_id": "b",
+     "total": 12
+    }
+   ],
+   "limit": 20,
+   "notes": [],
+   "truncated": false,
+   "warnings": []
+  },
+  "journal": {
+   "detail": {
+    "pipeline": [
+     {
+      "$group": {
+       "_id": "$kind",
+       "total": {
+        "$sum": "$n"
+       }
+      }
+     },
+     {
+      "$sort": {
+       "_id": "..."
+      }
+     }
+    ],
+    "with_deleted": false
+   },
+   "error": null,
+   "ok": true,
+   "operation": "aggregate"
+  }
+ },
+ "aggregate_write_stage": {
+  "answer": {
+   "error": "PolicyError",
+   "message": "$out and $merge write to the database, so they are not allowed in a read Store a result with your application code; the change tool does not write the result of a pipeline."
+  },
+  "journal": {
+   "detail": {
+    "pipeline": [
+     {
+      "$out": "..."
+     }
+    ],
+    "with_deleted": false,
+    "writes": [
+     "x"
+    ]
+   },
+   "error": "$out and $merge write to the database, so they are not allowed in a read Store a result with your application code; the change tool does not write the result of a pipeline.",
+   "ok": false,
+   "operation": "aggregate"
+  }
+ },
+ "count": {
+  "answer": 4,
+  "journal": {
+   "detail": {
+    "filter": {
+     "kind": "..."
+    },
+    "with_deleted": false
+   },
+   "error": null,
+   "ok": true,
+   "operation": "count"
+  }
+ },
+ "delete_dry": {
+  "answer": {
+   "affected": 0,
+   "dry_run": true,
+   "ids": [
+    2,
+    4,
+    6
+   ],
+   "matched": 3,
+   "notes": [],
+   "operation": "delete",
+   "warnings": []
+  },
+  "journal": {
+   "detail": {
+    "dry_run": true,
+    "expected_count": null,
+    "filter": {
+     "kind": "..."
+    },
+    "hard": false,
+    "ids": [
+     2,
+     4,
+     6
+    ],
+    "ids_total": 3,
+    "many": true,
+    "way": "query"
+   },
+   "error": null,
+   "ok": true,
+   "operation": "delete"
+  }
+ },
+ "delete_hard": {
+  "answer": {
+   "affected": 1,
+   "dry_run": false,
+   "ids": [
+    7
+   ],
+   "matched": 1,
+   "notes": [
+    "hooks and model validation did not run (a write by query)"
+   ],
+   "operation": "delete",
+   "warnings": []
+  },
+  "journal": {
+   "detail": {
+    "dry_run": false,
+    "expected_count": null,
+    "filter": {
+     "n": "..."
+    },
+    "hard": true,
+    "ids": [
+     7
+    ],
+    "ids_total": 1,
+    "many": false,
+    "way": "query"
+   },
+   "error": null,
+   "ok": true,
+   "operation": "delete"
+  }
+ },
+ "distinct": {
+  "answer": {
+   "count": 2,
+   "documents": [
+    "a",
+    "b"
+   ],
+   "limit": 200,
+   "notes": [],
+   "truncated": false,
+   "warnings": []
+  },
+  "journal": {
+   "detail": {
+    "filter": null,
+    "key": "kind",
+    "with_deleted": false
+   },
+   "error": null,
+   "ok": true,
+   "operation": "distinct"
+  }
+ },
+ "explain": {
+  "answer": {
+   "documents": 7,
+   "indexes": [
+    "_id_"
+   ],
+   "plan_has_command": true
+  },
+  "journal": {
+   "detail": {
+    "pipeline": [
+     {
+      "$match": {
+       "n": "..."
+      }
+     }
+    ],
+    "with_deleted": false
+   },
+   "error": null,
+   "ok": true,
+   "operation": "explain"
+  }
+ },
+ "find_all": {
+  "answer": {
+   "count": 7,
+   "documents": [
+    {
+     "_id": 1,
+     "card": "4111-1",
+     "kind": "a",
+     "memo": "xxxxxxxxxx",
+     "n": 1
+    },
+    {
+     "_id": 2,
+     "card": "4111-2",
+     "kind": "b",
+     "memo": "xxxxxxxxxx",
+     "n": 2
+    },
+    {
+     "_id": 3,
+     "card": "4111-3",
+     "kind": "a",
+     "memo": "xxxxxxxxxx",
+     "n": 3
+    },
+    {
+     "_id": 4,
+     "card": "4111-4",
+     "kind": "b",
+     "memo": "xxxxxxxxxx",
+     "n": 4
+    },
+    {
+     "_id": 5,
+     "card": "4111-5",
+     "kind": "a",
+     "memo": "xxxxxxxxxx",
+     "n": 5
+    },
+    {
+     "_id": 6,
+     "card": "4111-6",
+     "kind": "b",
+     "memo": "xxxxxxxxxx",
+     "n": 6
+    },
+    {
+     "_id": 7,
+     "card": "4111-7",
+     "kind": "a",
+     "memo": "xxxxxxxxxx",
+     "n": 7
+    }
+   ],
+   "limit": 20,
+   "notes": [],
+   "truncated": false,
+   "warnings": []
+  },
+  "journal": {
+   "detail": {
+    "filter": null,
+    "skip": 0,
+    "with_deleted": false
+   },
+   "error": null,
+   "ok": true,
+   "operation": "find"
+  }
+ },
+ "find_filter_sort_limit": {
+  "answer": {
+   "count": 2,
+   "documents": [
+    {
+     "_id": 7,
+     "card": "4111-7",
+     "kind": "a",
+     "memo": "xxxxxxxxxx",
+     "n": 7
+    },
+    {
+     "_id": 5,
+     "card": "4111-5",
+     "kind": "a",
+     "memo": "xxxxxxxxxx",
+     "n": 5
+    }
+   ],
+   "limit": 2,
+   "notes": [],
+   "truncated": true,
+   "warnings": []
+  },
+  "journal": {
+   "detail": {
+    "filter": {
+     "kind": "..."
+    },
+    "limit": 2,
+    "skip": 0,
+    "sort": [
+     "n"
+    ],
+    "with_deleted": false
+   },
+   "error": null,
+   "ok": true,
+   "operation": "find"
+  }
+ },
+ "find_over_max_limit": {
+  "answer": {
+   "count": 3,
+   "documents": [
+    {
+     "_id": 1,
+     "card": "4111-1",
+     "kind": "a",
+     "memo": "xxxxxxxxxx",
+     "n": 1
+    },
+    {
+     "_id": 2,
+     "card": "4111-2",
+     "kind": "b",
+     "memo": "xxxxxxxxxx",
+     "n": 2
+    },
+    {
+     "_id": 3,
+     "card": "4111-3",
+     "kind": "a",
+     "memo": "xxxxxxxxxx",
+     "n": 3
+    }
+   ],
+   "limit": 3,
+   "notes": [
+    "limit 50 was reduced to the maximum of 3"
+   ],
+   "truncated": true,
+   "warnings": []
+  },
+  "journal": {
+   "detail": {
+    "filter": null,
+    "limit": 50,
+    "skip": 0,
+    "with_deleted": false
+   },
+   "error": null,
+   "ok": true,
+   "operation": "find"
+  }
+ },
+ "find_projection": {
+  "answer": {
+   "count": 1,
+   "documents": [
+    {
+     "_id": 1,
+     "kind": "a",
+     "n": 1
+    }
+   ],
+   "limit": 20,
+   "notes": [],
+   "truncated": false,
+   "warnings": []
+  },
+  "journal": {
+   "detail": {
+    "filter": {
+     "n": "..."
+    },
+    "projection": [
+     "kind",
+     "n"
+    ],
+    "skip": 0,
+    "with_deleted": false
+   },
+   "error": null,
+   "ok": true,
+   "operation": "find"
+  }
+ },
+ "find_skip": {
+  "answer": {
+   "count": 3,
+   "documents": [
+    {
+     "_id": 3,
+     "card": "4111-3",
+     "kind": "a",
+     "memo": "xxxxxxxxxx",
+     "n": 3
+    },
+    {
+     "_id": 4,
+     "card": "4111-4",
+     "kind": "b",
+     "memo": "xxxxxxxxxx",
+     "n": 4
+    },
+    {
+     "_id": 5,
+     "card": "4111-5",
+     "kind": "a",
+     "memo": "xxxxxxxxxx",
+     "n": 5
+    }
+   ],
+   "limit": 3,
+   "notes": [],
+   "truncated": true,
+   "warnings": []
+  },
+  "journal": {
+   "detail": {
+    "filter": {},
+    "limit": 3,
+    "skip": 2,
+    "sort": [
+     "n"
+    ],
+    "with_deleted": false
+   },
+   "error": null,
+   "ok": true,
+   "operation": "find"
+  }
+ },
+ "find_skip_at_the_maximum": {
+  "answer": {
+   "count": 1,
+   "documents": [
+    {
+     "_id": 3,
+     "card": "4111-3",
+     "kind": "a",
+     "memo": "xxxxxxxxxx",
+     "n": 3
+    }
+   ],
+   "limit": 1,
+   "notes": [],
+   "truncated": true,
+   "warnings": []
+  },
+  "journal": {
+   "detail": {
+    "filter": null,
+    "limit": 1,
+    "skip": 2,
+    "with_deleted": false
+   },
+   "error": null,
+   "ok": true,
+   "operation": "find"
+  }
+ },
+ "find_skip_too_far": {
+  "answer": {
+   "error": "PolicyError",
+   "message": "skip 5 is above the maximum of 2 Filter or sort on a field instead of paging deep."
+  },
+  "journal": {
+   "detail": {
+    "filter": null,
+    "skip": 5,
+    "with_deleted": false
+   },
+   "error": "skip 5 is above the maximum of 2 Filter or sort on a field instead of paging deep.",
+   "ok": false,
+   "operation": "find"
+  }
+ },
+ "insert_dry": {
+  "answer": {
+   "affected": 0,
+   "dry_run": true,
+   "ids": [],
+   "matched": 1,
+   "notes": [
+    "a plan runs no hook and writes nothing"
+   ],
+   "operation": "insert",
+   "warnings": []
+  },
+  "journal": {
+   "detail": {
+    "documents": 1,
+    "dry_run": true,
+    "fields": [
+     "_id",
+     "n"
+    ],
+    "ids": [],
+    "ids_total": 0,
+    "way": "object"
+   },
+   "error": null,
+   "ok": true,
+   "operation": "insert"
+  }
+ },
+ "update_dry": {
+  "answer": {
+   "affected": 0,
+   "dry_run": true,
+   "ids": [
+    1,
+    3,
+    5,
+    7
+   ],
+   "matched": 4,
+   "notes": [],
+   "operation": "update",
+   "warnings": []
+  },
+  "journal": {
+   "detail": {
+    "dry_run": true,
+    "expected_count": null,
+    "filter": {
+     "kind": "..."
+    },
+    "ids": [
+     1,
+     3,
+     5,
+     7
+    ],
+    "ids_total": 4,
+    "many": true,
+    "update": {
+     "$set": {
+      "memo": "..."
+     }
+    }
+   },
+   "error": null,
+   "ok": true,
+   "operation": "update"
+  }
+ },
+ "update_expected_wrong": {
+  "answer": {
+   "error": "ExpectedCountError",
+   "message": "expected 1 matching documents but the filter matches 4; nothing was changed Check the filter, or run it as a dry run first."
+  },
+  "journal": {
+   "detail": {
+    "dry_run": false,
+    "expected_count": 1,
+    "filter": {
+     "kind": "..."
+    },
+    "many": true,
+    "update": {
+     "$set": {
+      "memo": "..."
+     }
+    }
+   },
+   "error": "expected 1 matching documents but the filter matches 4; nothing was changed Check the filter, or run it as a dry run first.",
+   "ok": false,
+   "operation": "update"
+  }
+ },
+ "update_one_expected": {
+  "answer": {
+   "affected": 1,
+   "dry_run": false,
+   "ids": [
+    1
+   ],
+   "matched": 1,
+   "notes": [
+    "hooks and model validation did not run (a write by query)"
+   ],
+   "operation": "update",
+   "warnings": []
+  },
+  "journal": {
+   "detail": {
+    "dry_run": false,
+    "expected_count": 1,
+    "filter": {
+     "n": "..."
+    },
+    "ids": [
+     1
+    ],
+    "ids_total": 1,
+    "many": false,
+    "update": {
+     "$set": {
+      "memo": "..."
+     }
+    }
+   },
+   "error": null,
+   "ok": true,
+   "operation": "update"
+  }
+ },
+ "update_read_only": {
+  "answer": {
+   "error": "PolicyError",
+   "message": "Change is not among the rights you hold on 'orders' Your rights here: Export, History, Query, View. Ask for the missing right."
+  },
+  "journal": {
+   "detail": {
+    "dry_run": false,
+    "expected_count": null,
+    "filter": {
+     "n": "..."
+    },
+    "many": false,
+    "update": {
+     "$set": {
+      "memo": "..."
+     }
+    }
+   },
+   "error": "Change is not among the rights you hold on 'orders' Your rights here: Export, History, Query, View. Ask for the missing right.",
+   "ok": false,
+   "operation": "update"
+  }
+ }
+}

@@ -1,21 +1,38 @@
-from typing import Any
+from typing import Any, assert_type
 
-from tests.typing.models import ProjectionTest, Test
+from pydantic import BaseModel
 
-
-async def aggregate() -> list[dict[str, Any]]:
-    result = await Test.aggregate([]).to_list()
-    result_2 = await Test.find().aggregate([]).to_list()
-    return result or result_2
+from beanie import Document
 
 
-async def aggregate_with_projection() -> list[ProjectionTest]:
-    result = (
-        await Test.find()
-        .aggregate([], projection_model=ProjectionTest)
+class Article(Document):
+    title: str
+    body: str
+    slug: str
+
+
+class ArticleSummary(BaseModel):
+    title: str
+    views: int
+
+
+async def aggregate_raw_dicts() -> None:
+    direct = await Article.aggregate([]).to_list()
+    assert_type(direct, list[dict[str, Any]])
+
+    from_find = await Article.find().aggregate([]).to_list()
+    assert_type(from_find, list[dict[str, Any]])
+
+
+async def aggregate_projected() -> None:
+    direct = await Article.aggregate(
+        [], projection_model=ArticleSummary
+    ).to_list()
+    assert_type(direct, list[ArticleSummary])
+
+    from_find = (
+        await Article.find()
+        .aggregate([], projection_model=ArticleSummary)
         .to_list()
     )
-    result_2 = await Test.aggregate(
-        [], projection_model=ProjectionTest
-    ).to_list()
-    return result or result_2
+    assert_type(from_find, list[ArticleSummary])

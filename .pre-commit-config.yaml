@@ -9,6 +9,21 @@ repos:
     rev: v2.3.1
     hooks:
       - id: mypy
-        additional_dependencies:
-          - types-click
-        exclude: ^tests/
+        additional_dependencies: [ types-click ]
+        exclude: ^tests/(?!ci/)
+  - repo: local
+    hooks:
+      - id: no-internal-dirs
+        name: no planning/ or audit/ in the code repository
+        entry: bash scripts/check_no_internal_dirs.sh
+        language: system
+        pass_filenames: false
+        always_run: true
+        stages: [ pre-commit, pre-push ]
+      - id: vendored-licenses
+        name: check vendored files against third_party/vendored.json and scripts/licenses/license-policy.toml
+        entry: python3 scripts/scan_licenses.py --only-vendored
+        language: system
+        pass_filenames: false
+        always_run: true
+        stages: [ pre-commit, pre-push ]

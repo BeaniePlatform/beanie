@@ -1,0 +1,331 @@
+{% extends "base.html" %}
+{% import "_icons.html" as icons %}
+{% block content %}
+{% include "_tabs.html" %}
+
+{% for problem in problems %}
+<div class="notice notice-danger" role="alert">{{ problem }}</div>
+{% endfor %}
+
+<datalist id="columns">{% for name in chart_columns %}<option value="{{ name }}">{% endfor %}</datalist>
+<datalist id="fields">{% for name in fields %}<option value="{{ name }}">{% endfor %}</datalist>
+
+<div class="an-head">
+  <span class="muted">build a Frame step by step, see the result, the Python and the pipeline</span>
+  <span class="spacer"></span>
+  {% if notebook_link %}
+  <form method="post" action="{{ notebook_url }}">
+    <input type="hidden" name="title" value="{{ notebook_title }}">
+    <input type="hidden" name="code" value="{{ python }}">
+    <button class="btn" type="submit">Open in notebook</button>
+  </form>
+  {% endif %}
+  {% if steps %}
+  <details class="adder adder-right">
+    <summary class="btn">Save analysis</summary>
+    <form class="adder-form drop" method="post" action="{{ save_url }}">
+      {% for name, value in keep %}<input type="hidden" name="{{ name }}" value="{{ value }}">{% endfor %}
+      <label>Name <input class="input" name="name" autocomplete="off" aria-label="Name to save the analysis under" placeholder="letters, digits, . - _" pattern="[A-Za-z0-9._\-]{1,64}" required></label>
+      <button class="btn btn-primary" type="submit">Save</button>
+    </form>
+  </details>
+  {% endif %}
+  <a class="btn btn-primary" href="{{ view_urls.result }}">Run</a>
+</div>
+
+<details class="ref-drawer" id="analysis-fields-drawer">
+  <summary class="ref-drawer-toggle">Fields of {{ model_name }} <span class="muted small">({{ field_pills | length }})</span></summary>
+  <div class="ref-drawer-body">
+    <div class="ref-fields-grid">
+      {% for item in field_pills %}
+      <div class="field-row"><span class="mono">{{ item.name }}</span><span class="type type-{{ item.kind }}">{{ item.type }}</span></div>
+      {% endfor %}
+    </div>
+    <div class="nav-note">Fields and types come from your Beanie model, not from a sample of data.</div>
+  </div>
+</details>
+
+<div class="an-layout">
+  <div class="an-steps">
+    <div class="step-card">
+      <span class="step-n">1</span>
+      <div class="step-body">
+        <span class="step-title">Source</span>
+        <span class="step-detail">{{ model_name }}: every document of {{ collection }}</span>
+      </div>
+    </div>
+    {% for step in steps %}
+    <div class="step-card step-card-editable" data-step-index="{{ step.index }}" data-step-kind="{{ step.kind }}">
+      <span class="step-n">{{ loop.index + 1 }}</span>
+      <div class="step-body">
+        <span class="step-title">{{ step.title }}</span>
+        <span class="step-detail">{{ step.detail }}</span>
+        <details class="step-kind step-editor">
+          <summary class="step-edit" aria-label="Edit the step {{ step.label }}" title="Edit step">{{ icons.icon("pencil") }}</summary>
+          {% if step.kind == "filter" %}
+          <form class="adder-form" method="get" action="{{ path }}" data-field-ops="{{ field_ops_json }}" data-date-fields="{{ date_fields_json }}">
+            {% for name, value in keep %}<input type="hidden" name="{{ name }}" value="{{ value }}">{% endfor %}
+            {% if view != "result" %}<input type="hidden" name="view" value="{{ view }}">{% endif %}
+            {% if show != "table" %}<input type="hidden" name="show" value="{{ show }}">{% endif %}
+            {% if show_step.x %}<input type="hidden" name="x" value="{{ show_step.x }}">{% endif %}
+            {% if show_step.y %}<input type="hidden" name="y" value="{{ show_step.y }}">{% endif %}
+            {% if show_step.value %}<input type="hidden" name="value" value="{{ show_step.value }}">{% endif %}
+            <input type="hidden" name="edit" value="{{ step.index }}">
+            <input type="hidden" name="kind" value="filter">
+            <label>Field <span class="combo" data-combo data-combo-list="fields"><input class="input mono combo-input" name="a1" value="{{ step.args[0] }}" required autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false"><button class="combo-toggle" type="button" tabindex="-1" aria-label="Show field choices">&#9662;</button><ul class="combo-list" role="listbox" hidden></ul></span></label>
+            <label>Operator
+              <select class="input" name="a2" data-op-select>
+                {% for key, label in ops.items() %}<option value="{{ key }}"{% if key == step.args[1] %} selected{% endif %}>{{ label }}</option>{% endfor %}
+              </select>
+            </label>
+            <label>Value <span class="filter-val-wrap"><input class="input mono" name="a3" value="{{ step.args[2] }}" autocomplete="off"><input class="input date-pick" type="date" aria-label="Pick a date" tabindex="-1" hidden></span></label>
+            <div class="step-edit-actions">
+              <button class="btn btn-primary" type="submit">Save</button>
+              <button class="btn" type="button" data-step-cancel>Cancel</button>
+            </div>
+          </form>
+          {% elif step.kind == "join" %}
+          <form class="adder-form" method="get" action="{{ path }}" data-join-fields="{{ join_fields_json }}">
+            {% for name, value in keep %}<input type="hidden" name="{{ name }}" value="{{ value }}">{% endfor %}
+            {% if view != "result" %}<input type="hidden" name="view" value="{{ view }}">{% endif %}
+            {% if show != "table" %}<input type="hidden" name="show" value="{{ show }}">{% endif %}
+            {% if show_step.x %}<input type="hidden" name="x" value="{{ show_step.x }}">{% endif %}
+            {% if show_step.y %}<input type="hidden" name="y" value="{{ show_step.y }}">{% endif %}
+            {% if show_step.value %}<input type="hidden" name="value" value="{{ show_step.value }}">{% endif %}
+            <input type="hidden" name="edit" value="{{ step.index }}">
+            <input type="hidden" name="kind" value="join">
+            <label>Collection
+              <select class="input" name="a1" data-join-collection>
+                {% for name in collections %}<option value="{{ name }}"{% if name == step.args[0] %} selected{% endif %}>{{ name }}</option>{% endfor %}
+              </select>
+            </label>
+            <label>Field here <span class="combo" data-combo data-combo-list="fields"><input class="input mono combo-input" name="a2" value="{{ step.args[1] }}" required autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false"><button class="combo-toggle" type="button" tabindex="-1" aria-label="Show field choices">&#9662;</button><ul class="combo-list" role="listbox" hidden></ul></span></label>
+            <label>Field there <span class="combo" data-combo data-combo-role="join-there"><input class="input mono combo-input" name="a3" value="{{ step.args[2] }}" placeholder="_id" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false"><button class="combo-toggle" type="button" tabindex="-1" aria-label="Show target field choices">&#9662;</button><ul class="combo-list" role="listbox" hidden></ul></span></label>
+            <label>Keep
+              <select class="input" name="a4">
+                {% for how in joins %}<option value="{{ how }}"{% if how == step.args[3] %} selected{% endif %}>{{ "all rows" if how == "left" else "matching rows only" }}</option>{% endfor %}
+              </select>
+            </label>
+            <div class="step-edit-actions">
+              <button class="btn btn-primary" type="submit">Save</button>
+              <button class="btn" type="button" data-step-cancel>Cancel</button>
+            </div>
+          </form>
+          {% elif step.kind == "group" %}
+          <form class="adder-form" method="get" action="{{ path }}">
+            {% for name, value in keep %}<input type="hidden" name="{{ name }}" value="{{ value }}">{% endfor %}
+            {% if view != "result" %}<input type="hidden" name="view" value="{{ view }}">{% endif %}
+            {% if show != "table" %}<input type="hidden" name="show" value="{{ show }}">{% endif %}
+            {% if show_step.x %}<input type="hidden" name="x" value="{{ show_step.x }}">{% endif %}
+            {% if show_step.y %}<input type="hidden" name="y" value="{{ show_step.y }}">{% endif %}
+            {% if show_step.value %}<input type="hidden" name="value" value="{{ show_step.value }}">{% endif %}
+            <input type="hidden" name="edit" value="{{ step.index }}">
+            <input type="hidden" name="kind" value="group">
+            <label>Group by <span class="combo" data-combo data-combo-list="fields"><input class="input mono combo-input" name="a1" value="{{ step.args[0] }}" required placeholder="status" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false"><button class="combo-toggle" type="button" tabindex="-1" aria-label="Show field choices">&#9662;</button><ul class="combo-list" role="listbox" hidden></ul></span></label>
+            <label>Results <input class="input mono" name="a2" value="{{ step.args[1] }}" required placeholder="n=count, revenue=sum:total" autocomplete="off"></label>
+            <div class="step-edit-actions">
+              <button class="btn btn-primary" type="submit">Save</button>
+              <button class="btn" type="button" data-step-cancel>Cancel</button>
+            </div>
+          </form>
+          {% elif step.kind == "sort" %}
+          <form class="adder-form" method="get" action="{{ path }}">
+            {% for name, value in keep %}<input type="hidden" name="{{ name }}" value="{{ value }}">{% endfor %}
+            {% if view != "result" %}<input type="hidden" name="view" value="{{ view }}">{% endif %}
+            {% if show != "table" %}<input type="hidden" name="show" value="{{ show }}">{% endif %}
+            {% if show_step.x %}<input type="hidden" name="x" value="{{ show_step.x }}">{% endif %}
+            {% if show_step.y %}<input type="hidden" name="y" value="{{ show_step.y }}">{% endif %}
+            {% if show_step.value %}<input type="hidden" name="value" value="{{ show_step.value }}">{% endif %}
+            <input type="hidden" name="edit" value="{{ step.index }}">
+            <input type="hidden" name="kind" value="sort">
+            <label>Field <span class="combo" data-combo data-combo-list="fields"><input class="input mono combo-input" name="a1" value="{{ step.args[0] }}" required autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false"><button class="combo-toggle" type="button" tabindex="-1" aria-label="Show field choices">&#9662;</button><ul class="combo-list" role="listbox" hidden></ul></span></label>
+            <label>Order
+              <select class="input" name="a2">
+                <option value="asc"{% if step.args[1] == "asc" %} selected{% endif %}>up</option>
+                <option value="desc"{% if step.args[1] == "desc" %} selected{% endif %}>down</option>
+              </select>
+            </label>
+            <div class="step-edit-actions">
+              <button class="btn btn-primary" type="submit">Save</button>
+              <button class="btn" type="button" data-step-cancel>Cancel</button>
+            </div>
+          </form>
+          {% else %}
+          <form class="adder-form" method="get" action="{{ path }}">
+            {% for name, value in keep %}<input type="hidden" name="{{ name }}" value="{{ value }}">{% endfor %}
+            {% if view != "result" %}<input type="hidden" name="view" value="{{ view }}">{% endif %}
+            {% if show != "table" %}<input type="hidden" name="show" value="{{ show }}">{% endif %}
+            {% if show_step.x %}<input type="hidden" name="x" value="{{ show_step.x }}">{% endif %}
+            {% if show_step.y %}<input type="hidden" name="y" value="{{ show_step.y }}">{% endif %}
+            {% if show_step.value %}<input type="hidden" name="value" value="{{ show_step.value }}">{% endif %}
+            <input type="hidden" name="edit" value="{{ step.index }}">
+            <input type="hidden" name="kind" value="limit">
+            <label>Rows (1 to {{ max_limit }}) <input class="input mono" name="a1" value="{{ step.args[0] }}" required inputmode="numeric" autocomplete="off"></label>
+            <div class="step-edit-actions">
+              <button class="btn btn-primary" type="submit">Save</button>
+              <button class="btn" type="button" data-step-cancel>Cancel</button>
+            </div>
+          </form>
+          {% endif %}
+        </details>
+      </div>
+      <a class="step-x" href="{{ step.remove }}" aria-label="Remove the step {{ step.label }}">&times;</a>
+    </div>
+    {% endfor %}
+
+    <details class="step-add">
+      <summary>+ Add a step: filter, join, group, sort or limit</summary>
+      <div class="step-add-body">
+        <details class="step-kind">
+          <summary class="btn">Filter</summary>
+          <form class="adder-form" method="get" action="{{ path }}" data-field-ops="{{ field_ops_json }}" data-date-fields="{{ date_fields_json }}">
+            {% for name, value in keep %}<input type="hidden" name="{{ name }}" value="{{ value }}">{% endfor %}
+            <input type="hidden" name="add" value="filter">
+            <label>Field <span class="combo" data-combo data-combo-list="fields"><input class="input mono combo-input" name="a1" required autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false"><button class="combo-toggle" type="button" tabindex="-1" aria-label="Show field choices">&#9662;</button><ul class="combo-list" role="listbox" hidden></ul></span></label>
+            <label>Operator
+              <select class="input" name="a2" data-op-select>
+                {% for key, label in ops.items() %}<option value="{{ key }}">{{ label }}</option>{% endfor %}
+              </select>
+            </label>
+            <label>Value <span class="filter-val-wrap"><input class="input mono" name="a3" autocomplete="off"><input class="input date-pick" type="date" aria-label="Pick a date" tabindex="-1" hidden></span></label>
+            <button class="btn btn-primary" type="submit">Add</button>
+          </form>
+        </details>
+        <details class="step-kind">
+          <summary class="btn">Join</summary>
+          <form class="adder-form" method="get" action="{{ path }}" data-join-fields="{{ join_fields_json }}">
+            {% for name, value in keep %}<input type="hidden" name="{{ name }}" value="{{ value }}">{% endfor %}
+            <input type="hidden" name="add" value="join">
+            <label>Collection
+              <select class="input" name="a1" data-join-collection>
+                {% for name in collections %}<option value="{{ name }}">{{ name }}</option>{% endfor %}
+              </select>
+            </label>
+            <label>Field here <span class="combo" data-combo data-combo-list="fields"><input class="input mono combo-input" name="a2" required autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false"><button class="combo-toggle" type="button" tabindex="-1" aria-label="Show field choices">&#9662;</button><ul class="combo-list" role="listbox" hidden></ul></span></label>
+            <label>Field there <span class="combo" data-combo data-combo-role="join-there"><input class="input mono combo-input" name="a3" placeholder="_id" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false"><button class="combo-toggle" type="button" tabindex="-1" aria-label="Show target field choices">&#9662;</button><ul class="combo-list" role="listbox" hidden></ul></span></label>
+            <label>Keep
+              <select class="input" name="a4">
+                {% for how in joins %}<option value="{{ how }}">{{ "all rows" if how == "left" else "matching rows only" }}</option>{% endfor %}
+              </select>
+            </label>
+            <button class="btn btn-primary" type="submit">Add</button>
+          </form>
+        </details>
+        <details class="step-kind">
+          <summary class="btn">Group</summary>
+          <form class="adder-form" method="get" action="{{ path }}">
+            {% for name, value in keep %}<input type="hidden" name="{{ name }}" value="{{ value }}">{% endfor %}
+            <input type="hidden" name="add" value="group">
+            <label>Group by <span class="combo" data-combo data-combo-list="fields"><input class="input mono combo-input" name="a1" required placeholder="status" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false"><button class="combo-toggle" type="button" tabindex="-1" aria-label="Show field choices">&#9662;</button><ul class="combo-list" role="listbox" hidden></ul></span></label>
+            <label>Results <input class="input mono" name="a2" required placeholder="n=count, revenue=sum:total" autocomplete="off"></label>
+            <p class="muted small">Functions: {{ functions | join(", ") }}. Write a result as name=function:field.</p>
+            <button class="btn btn-primary" type="submit">Add</button>
+          </form>
+        </details>
+        <details class="step-kind">
+          <summary class="btn">Sort</summary>
+          <form class="adder-form" method="get" action="{{ path }}">
+            {% for name, value in keep %}<input type="hidden" name="{{ name }}" value="{{ value }}">{% endfor %}
+            <input type="hidden" name="add" value="sort">
+            <label>Field <span class="combo" data-combo data-combo-list="fields"><input class="input mono combo-input" name="a1" required autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false"><button class="combo-toggle" type="button" tabindex="-1" aria-label="Show field choices">&#9662;</button><ul class="combo-list" role="listbox" hidden></ul></span></label>
+            <label>Order
+              <select class="input" name="a2"><option value="asc">up</option><option value="desc">down</option></select>
+            </label>
+            <button class="btn btn-primary" type="submit">Add</button>
+          </form>
+        </details>
+        <details class="step-kind">
+          <summary class="btn">Limit</summary>
+          <form class="adder-form" method="get" action="{{ path }}">
+            {% for name, value in keep %}<input type="hidden" name="{{ name }}" value="{{ value }}">{% endfor %}
+            <input type="hidden" name="add" value="limit">
+            <label>Rows (1 to {{ max_limit }}) <input class="input mono" name="a1" required inputmode="numeric" autocomplete="off"></label>
+            <button class="btn btn-primary" type="submit">Add</button>
+          </form>
+        </details>
+      </div>
+    </details>
+
+    <div class="step-card step-card-editable step-card-show">
+      <span class="step-n">{{ steps | length + 2 }}</span>
+      <div class="step-body">
+        <span class="step-title">Show as</span>
+        <span class="step-detail">{{ show_step.detail }}</span>
+        <details class="step-kind step-editor">
+          <summary class="step-edit" aria-label="Edit show as" title="Edit show as">{{ icons.icon("pencil") }}</summary>
+          <form class="adder-form" method="get" action="{{ path }}" data-show-form>
+            {% for name, value in keep %}<input type="hidden" name="{{ name }}" value="{{ value }}">{% endfor %}
+            {% if view != "result" %}<input type="hidden" name="view" value="{{ view }}">{% endif %}
+            <label>Show
+              <select class="input" name="show" data-show-select>
+                {% for kind, label in show_options %}<option value="{{ kind }}"{% if kind == show %} selected{% endif %}>{{ label }}</option>{% endfor %}
+              </select>
+            </label>
+            <label data-show-axis="x"{% if show == "table" %} hidden{% endif %}>X <span class="combo" data-combo data-combo-list="columns"><input class="input mono combo-input" name="x" value="{{ show_step.x }}" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false"><button class="combo-toggle" type="button" tabindex="-1" aria-label="Show column choices">&#9662;</button><ul class="combo-list" role="listbox" hidden></ul></span></label>
+            <label data-show-axis="y"{% if show in ("table", "histogram") %} hidden{% endif %}>Y <span class="combo" data-combo data-combo-list="columns"><input class="input mono combo-input" name="y" value="{{ show_step.y }}" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false"><button class="combo-toggle" type="button" tabindex="-1" aria-label="Show column choices">&#9662;</button><ul class="combo-list" role="listbox" hidden></ul></span></label>
+            <label data-show-axis="value"{% if show != "heatmap" %} hidden{% endif %}>Value <span class="combo" data-combo data-combo-list="columns"><input class="input mono combo-input" name="value" value="{{ show_step.value }}" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false"><button class="combo-toggle" type="button" tabindex="-1" aria-label="Show column choices">&#9662;</button><ul class="combo-list" role="listbox" hidden></ul></span></label>
+            <p class="muted small">Pick columns from the result for the chart axes.</p>
+            <button class="btn btn-primary" type="submit">Apply</button>
+          </form>
+        </details>
+      </div>
+    </div>
+    {% if not steps %}<p class="muted small">No steps yet: the whole collection, as it is. Add a step.</p>{% endif %}
+  </div>
+
+  <div class="an-result">
+    <div class="an-tabs">
+      <nav class="tabs" aria-label="Views of the analysis">
+        <a class="tab{% if view == 'result' %} active{% endif %}" href="{{ view_urls.result }}">Result</a>
+        <a class="tab{% if view == 'python' %} active{% endif %}" href="{{ view_urls.python }}">Python</a>
+        <a class="tab{% if view == 'pipeline' %} active{% endif %}" href="{{ view_urls.pipeline }}">Pipeline</a>
+      </nav>
+    </div>
+
+    {% for note in notes %}<div class="notice notice-info">{{ note }}</div>{% endfor %}
+
+    {% if view == "python" %}
+    <div class="code-card">
+      <div class="code-card-head"><span>Python (Beanie Frame)</span><button class="link-button" type="button" data-copy="#analysis-python">Copy</button></div>
+      <pre class="code-card-body mono" id="analysis-python" data-highlight="python">{{ highlighted_python }}</pre>
+    </div>
+    {% elif view == "pipeline" %}
+    <div class="code-card">
+      <div class="code-card-head"><span>MongoDB pipeline</span><button class="link-button" type="button" data-copy="#analysis-pipeline">Copy</button></div>
+      <pre class="code-card-body mono" id="analysis-pipeline" data-highlight="json">{{ highlighted_pipeline }}</pre>
+    </div>
+    {% else %}
+    <div class="an-body">
+      {% if show == "table" %}
+      <div class="an-table">
+        <table class="table">
+          <thead><tr>{% for c in columns %}<th scope="col">{{ c }}</th>{% endfor %}</tr></thead>
+          <tbody>
+          {% for row in table %}
+            <tr>{% for cell in row %}<td class="cell cell-{{ cell.kind }}"{% if cell.full %} title="{{ cell.full }}"{% endif %}>{{ cell.text }}</td>{% endfor %}</tr>
+          {% else %}
+            <tr><td class="muted">No rows.</td></tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <div class="chart-card">
+        {% if chart %}
+        {{ chart }}
+        {% else %}
+        <span class="muted">{{ chart_error or "A chart needs a group step with a number to measure." }}</span>
+        {% endif %}
+      </div>
+      {% endif %}
+    </div>
+    {% if truncated %}<p class="muted">Only the first rows are shown. Add a limit or a filter to narrow the result.</p>{% endif %}
+
+    <div class="an-foot">
+      {% if exact %}<span class="pill pill-ok">exact</span>{% else %}<span class="pill pill-warn">cut</span>{% endif %}
+      <span>{{ row_count }} rows &middot; {% if cost %}{% if cost.scan == "index" %}{{ cost.documents | string | num }} documents read through <span class="mono">{{ cost.indexes | join(", ") }}</span>{% else %}{{ cost.documents | string | num }} documents read, reads the whole collection{% endif %} &middot; {% endif %}{{ seconds }} s &middot; every step is plain Frame: nothing here is hidden from your code</span>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

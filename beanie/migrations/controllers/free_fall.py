@@ -1,28 +1,13 @@
-from inspect import signature
-from typing import Any
+"""The path of Beanie 2 `beanie.migrations.controllers.free_fall`.
 
-from beanie.migrations.controllers.base import BaseMigrationController
-from beanie.odm.documents import Document
+It still works and warns. Use the new import named in the warning.
+"""
 
+from beanie._deprecation import warn_old_module
+from beanie.migrations import free_fall_migration
 
-def free_fall_migration(document_models: list[type[Document]]):
-    class FreeFallMigrationController(BaseMigrationController):
-        def __init__(self, function):
-            self.function = function
-            self.function_signature = signature(function)
-            self.document_models = document_models
+warn_old_module("beanie.migrations.controllers.free_fall")
 
-        def __call__(self, *args: Any, **kwargs: Any):
-            pass
-
-        @property
-        def models(self) -> list[type[Document]]:
-            return self.document_models
-
-        async def run(self, session):
-            function_kwargs = {"session": session}
-            if "self" in self.function_signature.parameters:
-                function_kwargs["self"] = None
-            await self.function(**function_kwargs)
-
-    return FreeFallMigrationController
+__all__ = [
+    "free_fall_migration",
+]

@@ -1,0 +1,5 @@
+{
+  "note": "BEANI-1929. `raw`: modules that still raise a raw ModuleNotFoundError when their library is missing; `own_guard`: modules that guard their imports in their own way (not with beanie._optional.missing). A name stands for the module and everything under it. Both lists are empty: they only grow back by a mistake, and the test of the exceptions says so.",
+  "raw": [],
+  "own_guard": []
+}

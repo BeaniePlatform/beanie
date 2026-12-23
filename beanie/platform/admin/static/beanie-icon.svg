@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 450 474" width="450" height="474">
+  <metadata>
+    <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dc="http://purl.org/dc/elements/1.1/">
+      <rdf:Description>
+        <dc:creator>Roman Korolev</dc:creator>
+        <dc:rights xml:lang="en">Copyright (c) Roman Korolev. The Beanie name and logo are not licensed for use as trademarks.</dc:rights>
+      </rdf:Description>
+    </rdf:RDF>
+  </metadata>
+  <defs>
+    <clipPath id="crown-clip">
+      <path d="M 225,11 C 263,11 283,44 292,78 C 342,96 373,146 379,206 L 38,334 C 19,294 14,248 36,202 C 18,164 6,130 13,100 C 20,73 48,67 84,68 C 154,68 176,11 225,11 Z"/>
+    </clipPath>
+    <clipPath id="cuff-clip">
+      <path d="M 39,334 C 122,268 250,213 379,206 C 404,204 418,215 426,239 C 434,265 440,289 442,307 C 444,328 430,342 402,357 C 324,398 208,444 96,464 C 72,468 60,461 48,443 C 34,421 24,396 19,374 C 15,356 23,345 39,334 Z"/>
+    </clipPath>
+  </defs>
+  <g id="beanie-icon">
+    <g id="crown">
+      <path fill="#DE2826" d="M 225,11 C 263,11 283,44 292,78 C 342,96 373,146 379,206 L 38,334 C 19,294 14,248 36,202 C 18,164 6,130 13,100 C 20,73 48,67 84,68 C 154,68 176,11 225,11 Z"/>
+      <g clip-path="url(#crown-clip)">
+        <path fill="#AC1E1B" d="M -10,50 L 56,68 C 32,82 26,108 35,132 C 45,156 75,165 102,165 C 74,189 63,213 71,232 C 80,251 112,254 156,236 L 160,290 L 38,340 L -10,340 Z"/>
+        <path fill="#AC1E1B" d="M 108,67 C 142,76 175,80 200,61 C 175,69 154,65 133,57 Z"/>
+        <path fill="#AC1E1B" d="M 28,323 C 122,253 250,198 385,195 L 390,214 C 254,218 128,272 34,344 Z"/>
+      </g>
+    </g>
+    <g id="cuff">
+      <path fill="#DE2826" d="M 39,334 C 122,268 250,213 379,206 C 404,204 418,215 426,239 C 434,265 440,289 442,307 C 444,328 430,342 402,357 C 324,398 208,444 96,464 C 72,468 60,461 48,443 C 34,421 24,396 19,374 C 15,356 23,345 39,334 Z"/>
+      <g clip-path="url(#cuff-clip)" fill="none" stroke="#AC1E1B" stroke-width="10.5" stroke-linecap="butt">
+        <path d="M 41,330 C 49,365 66,405 93,438"/>
+        <path d="M 81,300 C 90,336 106,376 130,412"/>
+        <path d="M 124,274 C 135,310 151,350 172,387"/>
+        <path d="M 171,251 C 184,287 198,326 215,364"/>
+        <path d="M 336,207 C 353,242 365,280 373,320"/>
+        <path d="M 378,203 C 394,237 405,273 411,312"/>
+      </g>
+      <path fill="#7E1614" d="M 80,442 C 76,433 116,401 228,358 C 330,319 412,306 419,315 C 424,323 374,361 264,403 C 156,445 84,451 80,442 Z"/>
+      <g id="badge" transform="translate(272,280) rotate(-18)">
+        <ellipse cx="0" cy="0" rx="39.0" ry="42.5" fill="#7E1614"/>
+        <ellipse cx="0" cy="0" rx="30.3" ry="33.0" fill="none" stroke="#CE2624" stroke-width="3.2" stroke-dasharray="10 7.1" stroke-linecap="round"/>
+      </g>
+    </g>
+  </g>
+</svg>

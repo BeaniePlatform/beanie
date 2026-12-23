@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="inside-head">
+  <a class="btn btn-secondary btn-small" href="{{ document_url }}">&larr; Back to document</a>
+  <nav class="crumbs" aria-label="Where you are in the document">
+    <a href="{{ collection_url }}">{{ collection }}</a><span aria-hidden="true">/</span>
+    <a class="mono" href="{{ document_url }}">{{ doc_id }}</a>
+    {% for step in steps %}<span aria-hidden="true">/</span>{% if loop.last %}<span class="current-doc mono" aria-current="page">{{ step.label }}</span>{% else %}<a class="mono" href="{{ step.url }}">{{ step.label }}</a>{% endif %}{% endfor %}
+  </nav>
+</div>
+<h1 class="page-title">{{ steps[-1].label if steps else collection }}</h1>
+
+{% if shape == "table" %}
+<div class="scroll">
+<table class="table">
+  <thead><tr><th scope="col">#</th>{% for c in columns %}<th scope="col">{{ c }}</th>{% endfor %}</tr></thead>
+  <tbody>
+  {% for row in rows %}
+    <tr>
+      <th scope="row">{% if row.url %}<a class="mono" href="{{ row.url }}">{{ row.index }}</a>{% else %}<span class="mono">{{ row.index }}</span>{% endif %}</th>
+      {% for item in row.cells %}
+      <td class="cell cell-{{ item.cell.kind }}"{% if item.cell.full %} title="{{ item.cell.full }}"{% endif %}>
+        {% if item.drill %}<a class="chip-in mono" href="{{ item.drill }}" aria-label="Look inside {{ columns[loop.index0] }}: {{ item.cell.text }}">{{ item.cell.text }}</a>{% else %}{{ item.cell.text }}{% endif %}
+      </td>
+      {% endfor %}
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% elif shape == "pairs" %}
+<div class="scroll">
+<table class="table">
+  <thead><tr><th scope="col">Field</th><th scope="col">Value</th></tr></thead>
+  <tbody>
+  {% for row in rows %}
+    <tr>
+      <th scope="row" class="mono">{{ row.key }}</th>
+      <td class="cell cell-{{ row.cell.cell.kind }}"{% if row.cell.cell.full %} title="{{ row.cell.cell.full }}"{% endif %}>
+        {% if row.cell.drill %}<a class="chip-in mono" href="{{ row.cell.drill }}" aria-label="Look inside {{ row.key }}: {{ row.cell.cell.text }}">{{ row.cell.cell.text }}</a>{% else %}{{ row.cell.cell.text }}{% endif %}
+      </td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% else %}
+<p class="cell cell-{{ value.cell.kind }}">{% if target %}<a class="mono" href="{{ target }}">{{ value.cell.text }}</a>{% else %}{{ value.cell.text }}{% endif %}</p>
+{% endif %}
+{% if more %}<p class="muted">and {{ more }} more, open the document for the rest</p>{% endif %}
+<p class="small"><a href="{{ document_url }}">Open the whole document</a></p>
+{% endblock %}

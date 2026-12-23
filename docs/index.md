@@ -1,116 +1,121 @@
-[![Beanie](https://raw.githubusercontent.com/roman-right/beanie/main/assets/logo/white_bg.svg)](https://github.com/roman-right/beanie)
+# Beanie
 
-[![shields badge](https://shields.io/badge/-docs-blue)](https://beanie-odm.dev)
-[![pypi](https://img.shields.io/pypi/v/beanie.svg)](https://pypi.python.org/pypi/beanie)
+Beanie is an **Application-Aware Data Platform**. It starts with an asynchronous [Pydantic](https://docs.pydantic.dev/) ODM and extends your models directly into analytics, an admin panel, an MCP server for AI assistants, notebooks, and authentication.
 
-## Overview
+## 5-minute path: ODM to Admin to MCP
 
-[Beanie](https://github.com/roman-right/beanie) - is an asynchronous Python object-document mapper (ODM) for MongoDB. Data models are based on [Pydantic](https://pydantic-docs.helpmanual.io/).
+Install Beanie Beta 1 (its native Rust extension [`beanie-core`](odm/native-core.md) installs automatically):
 
-When using Beanie each database collection has a corresponding `Document` that
-is used to interact with that collection. In addition to retrieving data,
-Beanie allows you to add, update, or delete documents from the collection as
-well.
+=== "pip"
 
-Beanie saves you time by removing boilerplate code, and it helps you focus on
-the parts of your app that actually matter.
+    ```shell
+    pip install --pre "beanie>=3.0.0b1"
+    ```
 
-Data and schema migrations are supported by Beanie out of the box.
+=== "uv"
 
-There is a synchronous version of Beanie ODM - [Bunnet](https://github.com/roman-right/bunnet)
+    ```shell
+    uv add --prerelease=allow "beanie>=3.0.0b1"
+    ```
 
-## Installation
+=== "poetry"
 
-### PIP
+    ```shell
+    poetry add --allow-prereleases "beanie>=3.0.0b1"
+    ```
 
-```shell
-pip install beanie
-```
+### 1. Define a model and query it (ODM)
 
-### Poetry
-
-```shell
-poetry add beanie
-```
-## Example
-
-```python
+```python title="models.py" hl_lines="11 12 17 20"
+from typing import Annotated
 import asyncio
-from typing import Optional
 
 from pymongo import AsyncMongoClient
-from pydantic import BaseModel
 
-from beanie import Document, Indexed, init_beanie
-
-
-class Category(BaseModel):
-    name: str
-    description: str
+from beanie import Document, init_beanie
+from beanie.fields import Indexed
 
 
 class Product(Document):
-    name: str                          # You can use normal types just like in pydantic
-    description: Optional[str] = None
-    price: Indexed(float)              # You can also specify that a field should correspond to an index
-    category: Category                 # You can include pydantic models as well
+    name: str
+    price: Annotated[float, Indexed()]  # (1)!
 
 
-# This is an asynchronous example, so we will access it from an async function
-async def example():
-    # Beanie uses PyMongo async client under the hood 
-    client = AsyncMongoClient("mongodb://user:pass@host:27017")
+async def main():
+    client = AsyncMongoClient("mongodb://localhost:27017")
+    await init_beanie(
+        database=client.shop, document_models=[Product]
+    )  # (2)!
 
-    # Initialize beanie with the Product document class
-    await init_beanie(database=client.db_name, document_models=[Product])
-
-    chocolate = Category(name="Chocolate", description="A preparation of roasted and ground cacao seeds.")
-    # Beanie documents work just like pydantic models
-    tonybar = Product(name="Tony's", price=5.95, category=chocolate)
-    # And can be inserted into the database
-    await tonybar.insert() 
-    
-    # You can find documents with pythonic syntax
-    product = await Product.find_one(Product.price < 10)
-    
-    # And update them
-    await product.set({Product.name:"Gold bar"})
+    await Product(name="Tony's", price=5.95).insert()
+    cheap = await Product.find(Product.price < 10).to_list()  # (3)!
+    print(cheap)
 
 
-if __name__ == "__main__":
-    asyncio.run(example())
+asyncio.run(main())
 ```
 
-## Links
+1. `Product` is a Pydantic model and a MongoDB collection at once. `Annotated[float, Indexed()]` creates an index on `price` during `init_beanie()`.
+2. `init_beanie()` connects your `Document` classes to `client.shop`, checks model rules, and ensures indexes.
+3. Typed field expressions like `Product.price < 10` compile to MongoDB queries and validate operand types before sending.
 
-### Documentation
+### 2. Open the Admin panel on the same models
 
-- **[Doc](https://beanie-odm.dev/)** - Tutorial, API documentation, and development guidelines.
+```shell title="Terminal"
+pip install --pre "beanie[admin]>=3.0.0b1"
+beanie admin --connection-string-env MONGODB_URI --models models
+```
 
-### Example Projects
+![Beanie Admin overview and collections list (light theme)](assets/screenshots/admin-overview-light.png#only-light)
+![Beanie Admin overview and collections list (dark theme)](assets/screenshots/admin-overview-dark.png#only-dark)
 
-- **[Activity Log & Notification Service](https://github.com/documentdb/documentdb-samples-gallery/tree/main/activity-log-fastapi-py)** - Real-time event ingestion with FastAPI, Beanie ODM, and DocumentDB (MongoDB-compatible), an async backend for high-volume activity events with aggregation statistics and WebSocket alerts by [Khelan Modi](https://github.com/knowkhelan)
-- **[fastapi-beanie-jwt](https://github.com/flyinactor91/fastapi-beanie-jwt)** - 
-  Sample FastAPI server with JWT auth and Beanie ODM by [Michael duPont](https://github.com/flyinactor91)
-- **[fastapi-cosmos-beanie](https://github.com/tonybaloney/ants-azure-demos/tree/master/fastapi-cosmos-beanie)** - FastAPI + Beanie ODM + Azure Cosmos Demo Application by [Anthony Shaw](https://github.com/tonybaloney)
-- **[LCCN Predictor](https://github.com/baoliay2008/lccn_predictor)** - Leetcode contest rating predictor (FastAPI + Beanie ODM + React) by [L. Bao](https://github.com/baoliay2008)
-- **[Shortify](https://github.com/IHosseini083/Shortify)** - URL shortener RESTful API (FastAPI + Beanie ODM + JWT & OAuth2) by [
-Iliya Hosseini](https://github.com/IHosseini083)
+### 3. Serve the same models to AI assistants (MCP)
 
-### Articles
+```shell title="Terminal"
+pip install --pre "beanie[mcp]>=3.0.0b1"
+beanie mcp --connection-string-env MONGODB_URI --models models
+```
 
-- **[Announcing Beanie - MongoDB ODM](https://dev.to/romanright/announcing-beanie-mongodb-odm-56e)**
-- **[Build a Cocktail API with Beanie and MongoDB](https://developer.mongodb.com/article/beanie-odm-fastapi-cocktails/)**
-- **[MongoDB indexes with Beanie](https://dev.to/romanright/mongodb-indexes-with-beanie-43e8)**
-- **[Beanie Projections. Reducing network and database load.](https://dev.to/romanright/beanie-projections-reducing-network-and-database-load-3bih)**
-- **[Beanie 1.0 - Query Builder](https://dev.to/romanright/announcing-beanie-1-0-mongodb-odm-with-query-builder-4mbl)**
-- **[Beanie 1.8 - Relations, Cache, Actions and more!](https://dev.to/romanright/announcing-beanie-odm-18-relations-cache-actions-and-more-24ef)**
+Already have an existing MongoDB database? Run `beanie generate app --connection-string-env MONGODB_URI --mcp --auth` to generate `models.py`, `admin.py`, and a runnable FastAPI `app.py` from your live collections.
 
-### Resources
+The [Quickstart](odm/quickstart.md) goes through the ODM step by step.
 
-- **[GitHub](https://github.com/roman-right/beanie)** - GitHub page of the
-  project
-- **[Changelog](https://beanie-odm.dev/changelog)** - list of all
-  the valuable changes
-- **[Discord](https://discord.gg/AwwTrbCASP)** - ask your questions, share
-  ideas or just say `Hello!!`
+## Platform parts
+
+You can use the ODM alone, or add the other parts as you need them. Every part reads the same `Document` classes.
+
+| Part | What it does | Where to start |
+|---|---|---|
+| **ODM** | Maps MongoDB collections to Pydantic classes for typed CRUD, links, indexes, views, time series, encryption, migrations, and search. | [Quickstart](odm/quickstart.md) |
+| **Frame & Charts** | Builds MongoDB aggregation pipelines with chained method calls (`filter`, `select`, `group_by`, `join`, `sort`), exports to Pandas/Polars/Arrow, and renders SVG/PNG charts. | [Frame](frame/index.md) |
+| **Admin** | A web panel to inspect, query, edit in place, and run notebooks on your database. Started with `beanie admin` or mounted in FastAPI. | [Admin panel](batteries/admin.md) |
+| **MCP server** | Serves your models and database to AI assistants and MCP clients. Read-only by default. Started with `beanie mcp`. | [MCP server](batteries/mcp.md) |
+| **Notebooks** | Interactive Python notebooks backed by your Beanie models inside the admin panel (in-process or isolated container) or Jupyter. | [The notebook](batteries/admin-notebook.md), [Jupyter](batteries/jupyter.md) |
+| **Auth & Access** | Pluggable authentication (sessions, JWT, OAuth/OIDC, passkeys, AWS ALB) and role-based access control shared by Admin and MCP. | [Auth](batteries/auth.md), [Roles](batteries/roles.md) |
+| **CLI & Introspection** | Inspects a live MongoDB database, generates `Document` models (`beanie generate models`) or a runnable app (`beanie generate app`), and diffs schemas. | [inspect, generate and diff](odm/inspect-generate-diff.md) |
+| **Batteries & Integrations** | Distributed query cache (Redis, Valkey, Memcached), MongoDB task queue, GraphQL, Click/Typer, and web framework helpers. | [Overview](batteries/index.md), [FastAPI](batteries/fastapi.md), [Starlette](batteries/starlette.md), [Litestar](batteries/litestar.md), [Flask](batteries/flask.md) |
+
+## Requirements and optional extras
+
+Beanie needs Python 3.11 to 3.15 and MongoDB 6.0 or newer. MongoDB 5.0 and older are not supported. Some features need a newer server, and their pages say which. For example, `describe(median=True)` of Frame, `agg.Median(approximate=True)` and `agg.Quantile` need MongoDB 7.0, and on 6.0 they raise the server's error (`describe()` without the median works on 6.0).
+
+Optional parts have their own extras, so you install only what you use (for example `pip install --pre "beanie[admin,mcp,cache-redis]>=3.0.0b1"`):
+
+| Extra | Adds |
+|---|---|
+| `beanie[admin]` | The admin panel (FastAPI, Starlette, Jinja2, Uvicorn, cryptography). |
+| `beanie[admin-chat]` | AI assistant inside the admin panel (`pydantic-ai-slim`); install it together with `beanie[admin]`. |
+| `beanie[mcp]` | The MCP server for AI assistants. |
+| `beanie[notebook]` | Containerized notebook runner (`docker`). |
+| `beanie[auth-jwt]`, `beanie[auth-oauth]`, `beanie[auth-passkeys]`, `beanie[auth-fastapi]`, `beanie[auth-starlette]`, `beanie[auth-google]`, `beanie[auth-entra]`, `beanie[auth-okta]`, `beanie[auth-keycloak]`, `beanie[auth-auth0]`, `beanie[auth-compat]` | Auth strategies, OIDC/OAuth providers, WebAuthn passkeys, framework adapters, and password hash migration. |
+| `beanie[pandas]`, `beanie[polars]`, `beanie[arrow]`, `beanie[charts]` | Frame DataFrame/Arrow exports and PNG chart rendering. |
+| `beanie[encryption]` | Client-Side Field Level Encryption and Queryable Encryption (`pymongo[encryption]`, `pymongocrypt`, `cryptography`). |
+| `beanie[cache-redis]`, `beanie[cache-valkey]`, `beanie[cache-memcached]` | A client for the shared query cache. |
+| `beanie[aws]`, `beanie[gssapi]`, `beanie[ocsp]`, `beanie[snappy]`, `beanie[zstd]` | The extras of the same names of PyMongo: AWS authentication, Kerberos (`gssapi` builds `pykerberos`, which needs the system package `libkrb5-dev` on Linux), OCSP, and snappy and zstd compression. |
+| `beanie[queue]`, `beanie[auth]` | Empty: the task queue and the auth core are part of Beanie and need nothing more. |
+| `beanie[fastapi]`, `beanie[graphql]` | FastAPI helpers and Strawberry GraphQL (`ObjectId` scalar and loader). |
+| `beanie[vector]` | Embeddings for vector search. Add a provider with `vector-openai`, `vector-cohere`, `vector-voyageai`, `vector-google`, `vector-bedrock`, or `vector-sentence-transformers`. |
+
+## License
+
+Beanie 3 is source-available under the **Business Source License 1.1 (BSL 1.1)**, issued by Beanie Platform LLC. Non-production use is free for everyone. Production use is free for organizations that, including their affiliates, have **both** less than USD 10,000,000 in annual gross revenue and fewer than 250 employees and contractors combined. Organizations meeting or exceeding either threshold require a commercial license for production use while BSL applies, unless separately authorized. Third-party components retain their respective licenses (see `NOTICE`). The `LICENSE` accompanying each release governs. Beanie 2.x and earlier Apache-licensed releases retain their existing **Apache License 2.0** terms; Beanie 3.x, including alpha, beta and release candidate versions, is distributed under BSL 1.1. See [Licensing](project/licensing.md) for the full terms.

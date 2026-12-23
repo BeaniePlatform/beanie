@@ -1,0 +1,14 @@
+{% import "_outline.html" as o %}
+{% if problem == "missing" %}
+<p class="muted peek-note">This document no longer exists.</p>
+{% elif problem %}
+<p class="muted peek-note">This document cannot be shown.</p>
+{% else %}
+<div class="peek-head">
+  <span class="peek-coll">{{ collection }}</span><span class="mono">{{ short }}&hellip;</span>{% if label %}<span class="ref-name">{{ label }}</span>{% endif %}
+  <span class="spacer"></span>
+  <a class="btn btn-quiet" href="{{ open_url }}">Open</a>
+</div>
+<div class="peek-body kv-root">{% for key, child in node.children %}{{ o.field(key, child, summary_of) }}{% endfor %}</div>
+{{ o.more(node) }}
+{% endif %}

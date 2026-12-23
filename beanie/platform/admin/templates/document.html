@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% import "_icons.html" as icons %}
+{% block content %}
+<div class="crumbs">
+  <a href="{{ collection_url }}">{{ collection }}</a><span>/</span>
+  <span class="mono current-doc">{{ doc_id }}</span>
+  {% if gone %}<span class="badge badge-danger">deleted</span>{% endif %}
+  <span class="spacer"></span>
+  <button class="btn" type="button" data-copy="#doc-json">Copy as JSON</button>
+  {% if gone %}
+  {% if can_delete %}<form method="post" action="{{ restore_url }}" hx-post="{{ restore_url }}" hx-swap="none" class="inline"><button class="btn" type="submit">Restore</button></form>{% endif %}
+  {% if can_delete %}<a class="btn btn-danger" href="{{ delete_url }}" hx-get="{{ delete_url }}" hx-target="#admin-dialog-body" hx-swap="innerHTML">{{ icons.icon("x") }} Delete</a>{% endif %}
+  {% else %}
+  {% if can_insert %}<a class="btn" href="{{ copy_url }}" hx-get="{{ copy_url }}" hx-target="#admin-dialog-body" hx-swap="innerHTML">Duplicate</a>{% endif %}
+  {% if can_delete %}<a class="btn btn-danger" href="{{ delete_url }}" hx-get="{{ delete_url }}" hx-target="#admin-dialog-body" hx-swap="innerHTML">Delete</a>{% endif %}
+  {% endif %}
+</div>
+<h1 class="visually-hidden">Document {{ doc_id }} of {{ collection }}</h1>
+
+{% if edit_note %}<div class="notice notice-info" role="status">{{ edit_note }}</div>{% endif %}
+{% if gone %}<div class="notice notice-danger notice-gone" role="status">{{ icons.icon("triangle-alert") }}<span><strong>This document was deleted on {{ deleted_at }} UTC.</strong> It is hidden from lists and from the application, and it is still in the database. You see it because Show deleted is on. A deleted document cannot be edited here. <strong>Restore</strong> brings it back. <strong>Delete</strong> removes it from the database for good and it cannot be brought back. Who deleted it is not stored with the document; if it was deleted in this panel, the History tab shows who.</span></div>{% endif %}
+
+<div class="tabs">
+  <a class="tab{% if view == 'fields' %} active{% endif %}" href="?view=fields{{ deleted_query }}">Fields</a>
+  <a class="tab{% if view == 'json' %} active{% endif %}" href="?view=json{{ deleted_query }}">JSON</a>
+  {% if can_history %}<a class="tab{% if view == 'history' %} active{% endif %}" href="?view=history{{ deleted_query }}">History{% if changes %} &middot; {{ changes }}{% endif %}</a>{% endif %}
+</div>
+
+<pre id="doc-json" hidden>{{ pretty }}</pre>
+
+{% if view == "json" %}
+<pre class="code mono">{{ pretty }}</pre>
+{% elif view == "history" %}
+<div class="doc">
+  {% if history_error %}
+  <div class="doc-row muted">The history cannot be read. {{ history_error }}</div>
+  {% endif %}
+  {% for entry in history %}
+  <div class="doc-row">
+    <span class="doc-key">{{ entry.at }}</span>
+    <span class="badge{% if entry.status_kind == 'ok' %} badge-ok{% elif entry.status_kind == 'bad' %} badge-danger{% endif %}">{{ entry.status }}</span>
+    <span class="doc-value">
+      <strong>{{ entry.user }}</strong> {{ entry.action }}{% if entry.via %} <span class="muted">via {{ entry.via }}{% if entry.token %} (token {{ entry.token }}){% endif %}</span>{% endif %}
+      {% for change in entry.changes %}
+      <div class="mono small">{{ change.name }} changed</div>
+      {% endfor %}
+    </span>
+  </div>
+  {% else %}
+  {% if not history_error %}<div class="doc-row muted">No changes were made through the panel yet.</div>{% endif %}
+  {% endfor %}
+</div>
+{% else %}
+{% if inline_url %}{% include "_inline_bar.html" %}{% endif %}
+<div class="doc-split"{% if inline_url %} data-inline="{{ inline_url }}"{% endif %}>
+<div class="doc" data-doc data-id="{{ doc_id }}">
+  {% for row in rows %}
+  {% if row.heading %}<div class="doc-heading">{{ row.heading }}</div>{% endif %}
+  <div class="doc-row fd fd-{{ row.depth }}{% if gone and row.key == deleted_key %} fd-deleted{% endif %}"{% if row.edit %} data-field="{{ row.path }}" data-old="{{ row.edit.old }}" data-widget="{{ row.edit.widget }}"{% if row.edit.nullable %} data-nullable{% endif %}{% if row.edit.null %} data-null{% endif %}{% if row.edit.options %} data-options="{{ row.edit.options }}"{% endif %}{% if row.edit.inputmode %} data-inputmode="{{ row.edit.inputmode }}"{% endif %}{% if row.edit.lookup %} data-lookup="{{ row.edit.lookup }}"{% endif %} data-editable{% endif %}>
+    <span class="doc-key mono">{{ row.key }}</span>
+    <span class="doc-type"><span class="type type-{{ row.cell.kind }}">{{ row.cell.type }}</span></span>
+    <span class="doc-value mono cell-{{ row.cell.kind }}"{% if row.edit %} data-value{% endif %}>
+      {% if row.href %}<button class="peek-toggle" type="button" data-peek="{{ row.href }}/peek" aria-expanded="false" aria-label="Show {{ row.target }} {{ row.cell.text[:10] }}"></button><a href="{{ row.href }}">{{ row.target }} / {{ row.cell.text[:10] }}&hellip;</a>{% if row.name %} <span class="ref-name">{{ row.name }}</span>{% endif %}
+      {% elif row.parts is not none %}{% if row.inside %}<a class="inside" href="{{ row.inside }}">{% endif %}{% for part in row.parts %}{% if not loop.first %} &middot; {% endif %}{{ part }}{% endfor %}{% if row.inside %}</a>{% endif %}{% if row.download %} <a class="inside" href="{{ row.download }}" hx-boost="false" download>Download</a>{% endif %}
+      {% elif row.count is not none %}{% if row.inside %}<a class="inside" href="{{ row.inside }}">{% endif %}{{ row.count }} item{{ "" if row.count == 1 else "s" }}{% if row.inside %}</a>{% endif %}
+      {% elif row.cell.kind == "date" %}{{ row.cell.text }} UTC
+      {% else %}{{ row.cell.text }}{% endif %}
+    </span>
+    {% if row.edit %}<button class="inline-pencil" type="button" data-inline-pencil aria-label="Edit {{ row.path }}" title="Edit {{ row.path }}">{{ icons.icon("pencil") }}</button>{% endif %}
+  </div>
+  {% if row.href %}<div class="peek" hidden></div>{% endif %}
+  {% endfor %}
+</div>
+<aside class="doc-side">
+  {% if gone %}
+  <div class="side-card">
+    <div class="side-title">What you can do</div>
+    <div class="side-text">Back to the list: <a href="{{ collection_url }}?deleted=1">{{ collection }}</a>. {% if can_delete %}Press <strong>Restore</strong> to bring the document back: <span class="mono">{{ deleted_key }}</span> is cleared.{% else %}To bring a document back you need the right to delete in this collection.{% endif %}</div>
+  </div>
+  {% endif %}
+  {% for owner in owners %}
+  <div class="side-card">
+    <div class="side-title">{{ owner.title }}</div>
+    <div class="side-person">
+      <span class="avatar" aria-hidden="true">{{ owner.initial }}</span>
+      <div class="side-who"><a class="side-name" href="{{ owner.href }}">{{ owner.name }}</a><span class="side-sub">{{ owner.target }} &middot; {{ owner.more }}</span></div>
+    </div>
+    <a class="side-link" href="{{ owner.all }}">Show all {{ owner.more }} of this {{ owner.noun }}</a>
+  </div>
+  {% endfor %}
+  {% if referrers %}
+  <div class="side-card side-card-tight">
+    <div class="side-title">Referenced by</div>
+    {% for ref in referrers %}
+    <div class="side-ref"><a href="{{ ref.href }}">{{ ref.name }}</a><span>{{ ref.text }}</span></div>
+    {% endfor %}
+  </div>
+  {% endif %}
+</aside>
+</div>
+{% endif %}
+{% endblock %}

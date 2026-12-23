@@ -1,0 +1,126 @@
+name: Audit
+
+# Known vulnerabilities in what a user gets with each extra of Beanie.
+#
+# The test jobs install the newest packages that fit pyproject.toml, so they
+# do not see an advisory about a package that an upper bound keeps old (for
+# example fastapi<0.130 keeping an old starlette). This workflow installs
+# each group of extras the way a user would, freezes the result and asks
+# pip-audit about every pinned package. It runs when pyproject.toml or the
+# lock file of the native package changes, and every Monday, because an
+# advisory can appear for a package that did not change.
+
+on:
+  pull_request:
+    paths:
+      - pyproject.toml
+      - rust/Cargo.toml
+      - rust/Cargo.lock
+      - rust/pyproject.toml
+      - .github/workflows/audit.yml
+  schedule:
+    - cron: "17 5 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+jobs:
+  pip-audit:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        group:
+          - name: core
+            extras: ""
+          - name: admin
+            extras: "[admin,admin-chat]"
+          - name: mcp
+            extras: "[mcp]"
+          - name: web-and-auth
+            extras: "[fastapi,auth-fastapi,auth-starlette,auth-jwt,auth-oauth,auth-google,auth-entra,auth-okta,auth-keycloak,auth-auth0,auth-passkeys,auth-compat,auth,queue]"
+          - name: cache
+            extras: "[cache-redis,cache-valkey,cache-memcached]"
+          - name: vector
+            extras: "[vector,vector-openai,vector-cohere,vector-voyageai,vector-google,vector-bedrock]"
+          - name: vector-local
+            extras: "[vector-sentence-transformers]"
+          - name: data
+            extras: "[pandas,polars,arrow,graphql,charts,notebook]"
+          - name: driver
+            extras: "[aws,encryption,snappy,zstd,gssapi,ocsp]"
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.12"
+      - name: system libraries for the driver extras
+        if: ${{ matrix.group.name == 'driver' }}
+        run: sudo apt-get update && sudo apt-get install -y libkrb5-dev
+      # Beanie needs the native package; built here from the repository
+      - name: install beanie-core
+        run: pip install ./rust
+      - name: install the extras of the group
+        run: pip install ".${{ matrix.group.extras }}"
+      # Beanie and beanie-core are not on PyPI, so they are left out; every
+      # other package is audited at the version a user would get.
+      - name: audit ${{ matrix.group.name }}
+        run: |
+          pip install pip-audit
+          pip freeze --exclude-editable | grep -v -i -E "^(beanie|beanie-core)==" > audit-requirements.txt
+          cat audit-requirements.txt
+          pip-audit --strict --no-deps --disable-pip -r audit-requirements.txt
+
+  # The job above audits the newest versions. A floor in pyproject.toml that
+  # still lets a vulnerable version in is seen only by looking at the LOWEST
+  # versions the file allows, so this job resolves them (uv, lowest-direct)
+  # and audits that list too (the floor of pymongo).
+  pip-audit-lowest:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        group:
+          - name: core
+            extras: ""
+          - name: driver
+            extras: "--extra aws --extra encryption --extra snappy --extra zstd"
+          - name: web-and-auth
+            extras: "--extra auth-auth0 --extra auth-okta"
+          - name: doc
+            extras: "--extra doc"
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.12"
+      - name: resolve the lowest versions pyproject.toml allows
+        run: |
+          pip install uv pip-audit
+          uv pip compile pyproject.toml ${{ matrix.group.extras }} \
+            --resolution lowest-direct --python-version 3.11 \
+            -o lowest-requirements.txt
+          cat lowest-requirements.txt
+      - name: audit the lowest versions (${{ matrix.group.name }})
+        run: pip-audit --strict --no-deps --disable-pip -r lowest-requirements.txt
+
+  cargo-audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: install cargo-audit
+        run: cargo install cargo-audit --locked
+      - name: audit the crates of beanie-core
+        run: cargo audit --file rust/Cargo.lock
+
+  ghsa-native-audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.12"
+      - name: install encryption extra for bundled native libs audit
+        run: pip install packaging ".[encryption]"
+      - name: audit bundled native libraries against GHSA
+        run: python scripts/audit_advisories.py --check-installed

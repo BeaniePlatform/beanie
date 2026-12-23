@@ -1,11 +1,12 @@
-from beanie.odm.operators.find.array import All, ElemMatch, Size
-from beanie.odm.operators.find.bitwise import (
+from beanie._moved import publish
+from beanie._odm.operators.find.array import All, ElemMatch, Size
+from beanie._odm.operators.find.bitwise import (
     BitsAllClear,
     BitsAllSet,
     BitsAnyClear,
     BitsAnySet,
 )
-from beanie.odm.operators.find.comparison import (
+from beanie._odm.operators.find.comparison import (
     GT,
     GTE,
     LT,
@@ -15,16 +16,15 @@ from beanie.odm.operators.find.comparison import (
     In,
     NotIn,
 )
-from beanie.odm.operators.find.element import Exists, Type
-from beanie.odm.operators.find.evaluation import (
+from beanie._odm.operators.find.element import Exists, Type
+from beanie._odm.operators.find.evaluation import (
     Expr,
     JsonSchema,
     Mod,
     RegEx,
     Text,
-    Where,
 )
-from beanie.odm.operators.find.geospatial import (
+from beanie._odm.operators.find.geospatial import (
     Box,
     GeoIntersects,
     GeoWithin,
@@ -32,16 +32,16 @@ from beanie.odm.operators.find.geospatial import (
     Near,
     NearSphere,
 )
-from beanie.odm.operators.find.logical import And, Nor, Not, Or
-from beanie.odm.operators.update.array import (
+from beanie._odm.operators.find.logical import And, Nor, Not, Or
+from beanie._odm.operators.update.array import (
     AddToSet,
     Pop,
     Pull,
     PullAll,
     Push,
 )
-from beanie.odm.operators.update.bitwise import Bit
-from beanie.odm.operators.update.general import (
+from beanie._odm.operators.update.bitwise import Bit
+from beanie._odm.operators.update.general import (
     CurrentDate,
     Inc,
     Max,
@@ -82,7 +82,6 @@ __all__ = [
     "Mod",
     "RegEx",
     "Text",
-    "Where",
     # Geospatial
     "GeoIntersects",
     "GeoWithinTypes",
@@ -115,3 +114,7 @@ __all__ = [
     "SetOnInsert",
     "Unset",
 ]
+
+
+# the code is in the private home of this module; the names say they live here
+publish(__name__, __all__)

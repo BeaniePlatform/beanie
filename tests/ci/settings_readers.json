@@ -1,0 +1,179 @@
+{
+  "about": "BEANI-2048: which reader of a model reads which setting of a Document (see test_settings_readers.py). 'no' is a known gap of that reader, not an approval of it; the closing of a gap is BEANI-2049 (one decided description of a model).",
+  "settings": {
+    "auto_embed": {
+      "from_models": "no",
+      "describe_models": "no",
+      "build_documents": "no",
+      "model_spec": "no"
+    },
+    "bson_encoders": {
+      "from_models": "no",
+      "describe_models": "no",
+      "build_documents": "no",
+      "model_spec": "no"
+    },
+    "cache_backend": {
+      "from_models": "no",
+      "describe_models": "no",
+      "build_documents": "no",
+      "model_spec": "no"
+    },
+    "cache_capacity": {
+      "from_models": "no",
+      "describe_models": "no",
+      "build_documents": "no",
+      "model_spec": "no"
+    },
+    "cache_expiration_time": {
+      "from_models": "no",
+      "describe_models": "no",
+      "build_documents": "no",
+      "model_spec": "no"
+    },
+    "class_key": {
+      "from_models": "yes",
+      "describe_models": "yes",
+      "build_documents": "no",
+      "model_spec": "yes"
+    },
+    "class_value": {
+      "from_models": "no",
+      "describe_models": "no",
+      "build_documents": "no",
+      "model_spec": "yes"
+    },
+    "deleted_key": {
+      "from_models": "yes",
+      "describe_models": "yes",
+      "build_documents": "no",
+      "model_spec": "yes"
+    },
+    "indexes": {
+      "from_models": "yes",
+      "describe_models": "no",
+      "build_documents": "yes",
+      "model_spec": "no"
+    },
+    "is_root": {
+      "from_models": "no",
+      "describe_models": "no",
+      "build_documents": "no",
+      "model_spec": "yes"
+    },
+    "keep_nulls": {
+      "from_models": "no",
+      "describe_models": "yes",
+      "build_documents": "yes",
+      "model_spec": "yes"
+    },
+    "manage_schema": {
+      "from_models": "yes",
+      "describe_models": "no",
+      "build_documents": "no",
+      "model_spec": "no"
+    },
+    "max_linked_ids": {
+      "from_models": "no",
+      "describe_models": "no",
+      "build_documents": "no",
+      "model_spec": "no"
+    },
+    "max_nesting_depth": {
+      "from_models": "no",
+      "describe_models": "no",
+      "build_documents": "no",
+      "model_spec": "no"
+    },
+    "max_nesting_depths_per_field": {
+      "from_models": "no",
+      "describe_models": "no",
+      "build_documents": "no",
+      "model_spec": "no"
+    },
+    "merge_indexes": {
+      "from_models": "yes",
+      "describe_models": "no",
+      "build_documents": "no",
+      "model_spec": "no"
+    },
+    "name": {
+      "from_models": "yes",
+      "describe_models": "yes",
+      "build_documents": "yes",
+      "model_spec": "yes"
+    },
+    "projection": {
+      "from_models": "no",
+      "describe_models": "no",
+      "build_documents": "no",
+      "model_spec": "no"
+    },
+    "revision_key": {
+      "from_models": "yes",
+      "describe_models": "yes",
+      "build_documents": "no",
+      "model_spec": "yes"
+    },
+    "search_indexes": {
+      "from_models": "no",
+      "describe_models": "no",
+      "build_documents": "no",
+      "model_spec": "no"
+    },
+    "state_management_replace_objects": {
+      "from_models": "no",
+      "describe_models": "no",
+      "build_documents": "no",
+      "model_spec": "no"
+    },
+    "state_management_save_previous": {
+      "from_models": "no",
+      "describe_models": "no",
+      "build_documents": "no",
+      "model_spec": "no"
+    },
+    "timeseries": {
+      "from_models": "yes",
+      "describe_models": "yes",
+      "build_documents": "no",
+      "model_spec": "yes"
+    },
+    "use_cache": {
+      "from_models": "no",
+      "describe_models": "yes",
+      "build_documents": "no",
+      "model_spec": "yes"
+    },
+    "use_revision": {
+      "from_models": "yes",
+      "describe_models": "yes",
+      "build_documents": "no",
+      "model_spec": "yes"
+    },
+    "use_soft_delete": {
+      "from_models": "yes",
+      "describe_models": "yes",
+      "build_documents": "no",
+      "model_spec": "yes"
+    },
+    "use_state_management": {
+      "from_models": "no",
+      "describe_models": "yes",
+      "build_documents": "no",
+      "model_spec": "yes"
+    },
+    "v2_compatibility": {
+      "from_models": "no",
+      "describe_models": "no",
+      "build_documents": "no",
+      "model_spec": "no"
+    },
+    "validate_on_save": {
+      "from_models": "no",
+      "describe_models": "yes",
+      "build_documents": "no",
+      "model_spec": "yes"
+    }
+  }
+}

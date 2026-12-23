@@ -1,0 +1,1060 @@
+{
+ "version": 1,
+ "entries": [
+  {
+   "kind": "move",
+   "old_module": "beanie",
+   "old_name": "MergeConflictError",
+   "new_module": "beanie.exceptions",
+   "new_name": "MergeConflictError",
+   "since": "3.0"
+  },
+  {
+   "kind": "move",
+   "old_module": "beanie",
+   "old_name": "PydanticObjectId",
+   "new_module": "beanie.fields",
+   "new_name": "PydanticObjectId",
+   "since": "3.0"
+  },
+  {
+   "kind": "move",
+   "old_module": "beanie",
+   "old_name": "BeanieObjectId",
+   "new_module": "beanie.fields",
+   "new_name": "BeanieObjectId",
+   "since": "3.0"
+  },
+  {
+   "kind": "move",
+   "old_module": "beanie",
+   "old_name": "Indexed",
+   "new_module": "beanie.fields",
+   "new_name": "Indexed",
+   "since": "3.0"
+  },
+  {
+   "kind": "move",
+   "old_module": "beanie",
+   "old_name": "Link",
+   "new_module": "beanie.fields",
+   "new_name": "Link",
+   "since": "3.0"
+  },
+  {
+   "kind": "move",
+   "old_module": "beanie",
+   "old_name": "BackLink",
+   "new_module": "beanie.fields",
+   "new_name": "BackLink",
+   "since": "3.0"
+  },
+  {
+   "kind": "move",
+   "old_module": "beanie",
+   "old_name": "WriteRules",
+   "new_module": "beanie.fields",
+   "new_name": "WriteRules",
+   "since": "3.0"
+  },
+  {
+   "kind": "move",
+   "old_module": "beanie",
+   "old_name": "DeleteRules",
+   "new_module": "beanie.fields",
+   "new_name": "DeleteRules",
+   "since": "3.0"
+  },
+  {
+   "kind": "move",
+   "old_module": "beanie",
+   "old_name": "DecimalAnnotation",
+   "new_module": "beanie.fields",
+   "new_name": "DecimalAnnotation",
+   "since": "3.0"
+  },
+  {
+   "kind": "move",
+   "old_module": "beanie",
+   "old_name": "BsonBinary",
+   "new_module": "beanie.fields",
+   "new_name": "BsonBinary",
+   "since": "3.0"
+  },
+  {
+   "kind": "move",
+   "old_module": "beanie",
+   "old_name": "before_event",
+   "new_module": "beanie.actions",
+   "new_name": "before_event",
+   "since": "3.0"
+  },
+  {
+   "kind": "move",
+   "old_module": "beanie",
+   "old_name": "after_event",
+   "new_module": "beanie.actions",
+   "new_name": "after_event",
+   "since": "3.0"
+  },
+  {
+   "kind": "move",
+   "old_module": "beanie",
+   "old_name": "Insert",
+   "new_module": "beanie.actions",
+   "new_name": "Insert",
+   "since": "3.0"
+  },
+  {
+   "kind": "move",
+   "old_module": "beanie",
+   "old_name": "Replace",
+   "new_module": "beanie.actions",
+   "new_name": "Replace",
+   "since": "3.0"
+  },
+  {
+   "kind": "move",
+   "old_module": "beanie",
+   "old_name": "Save",
+   "new_module": "beanie.actions",
+   "new_name": "Save",
+   "since": "3.0"
+  },
+  {
+   "kind": "move",
+   "old_module": "beanie",
+   "old_name": "SaveChanges",
+   "new_module": "beanie.actions",
+   "new_name": "SaveChanges",
+   "since": "3.0"
+  },
+  {
+   "kind": "move",
+   "old_module": "beanie",
+   "old_name": "ValidateOnSave",
+   "new_module": "beanie.actions",
+   "new_name": "ValidateOnSave",
+   "since": "3.0"
+  },
+  {
+   "kind": "move",
+   "old_module": "beanie",
+   "old_name": "Delete",
+   "new_module": "beanie.actions",
+   "new_name": "Delete",
+   "since": "3.0"
+  },
+  {
+   "kind": "move",
+   "old_module": "beanie",
+   "old_name": "Update",
+   "new_module": "beanie.actions",
+   "new_name": "Update",
+   "since": "3.0"
+  },
+  {
+   "kind": "move",
+   "old_module": "beanie",
+   "old_name": "Before",
+   "new_module": "beanie.actions",
+   "new_name": "Before",
+   "since": "3.0"
+  },
+  {
+   "kind": "move",
+   "old_module": "beanie",
+   "old_name": "After",
+   "new_module": "beanie.actions",
+   "new_name": "After",
+   "since": "3.0"
+  },
+  {
+   "kind": "move",
+   "old_module": "beanie",
+   "old_name": "MergeStrategy",
+   "new_module": "beanie.documents",
+   "new_name": "MergeStrategy",
+   "since": "3.0"
+  },
+  {
+   "kind": "move",
+   "old_module": "beanie",
+   "old_name": "iterative_migration",
+   "new_module": "beanie.migrations",
+   "new_name": "iterative_migration",
+   "since": "3.0"
+  },
+  {
+   "kind": "move",
+   "old_module": "beanie",
+   "old_name": "free_fall_migration",
+   "new_module": "beanie.migrations",
+   "new_name": "free_fall_migration",
+   "since": "3.0"
+  },
+  {
+   "kind": "move",
+   "old_module": "beanie",
+   "old_name": "TimeSeriesConfig",
+   "new_module": "beanie.settings",
+   "new_name": "TimeSeriesConfig",
+   "since": "3.0"
+  },
+  {
+   "kind": "move",
+   "old_module": "beanie",
+   "old_name": "Granularity",
+   "new_module": "beanie.settings",
+   "new_name": "Granularity",
+   "since": "3.0"
+  },
+  {
+   "kind": "move",
+   "old_module": "beanie",
+   "old_name": "SortDirection",
+   "new_module": "beanie.queries",
+   "new_name": "SortDirection",
+   "since": "3.0"
+  },
+  {
+   "kind": "move",
+   "old_module": "beanie",
+   "old_name": "UpdateResponse",
+   "new_module": "beanie.queries",
+   "new_name": "UpdateResponse",
+   "since": "3.0"
+  },
+  {
+   "kind": "move",
+   "old_module": "beanie",
+   "old_name": "BulkWriter",
+   "new_module": "beanie.bulk",
+   "new_name": "BulkWriter",
+   "since": "3.0"
+  },
+  {
+   "kind": "move",
+   "old_module": "beanie.migrations.controllers.free_fall",
+   "old_name": "free_fall_migration",
+   "new_module": "beanie.migrations",
+   "new_name": "free_fall_migration",
+   "since": "3.0"
+  },
+  {
+   "kind": "move",
+   "old_module": "beanie.migrations.controllers.iterative",
+   "old_name": "iterative_migration",
+   "new_module": "beanie.migrations",
+   "new_name": "iterative_migration",
+   "since": "3.0"
+  },
+  {
+   "kind": "move",
+   "old_module": "beanie.odm.actions",
+   "old_name": "after_event",
+   "new_module": "beanie.actions",
+   "new_name": "after_event",
+   "since": "3.0"
+  },
+  {
+   "kind": "move",
+   "old_module": "beanie.odm.actions",
+   "old_name": "before_event",
+   "new_module": "beanie.actions",
+   "new_name": "before_event",
+   "since": "3.0"
+  },
+  {
+   "kind": "move",
+   "old_module": "beanie.odm.actions",
+   "old_name": "register_action",
+   "new_module": "beanie.actions",
+   "new_name": "register_action",
+   "since": "3.0"
+  },
+  {
+   "kind": "move",
+   "old_module": "beanie.odm.bulk",
+   "old_name": "BulkWriter",
+   "new_module": "beanie.bulk",
+   "new_name": "BulkWriter",
+   "since": "3.0"
+  },
+  {
+   "kind": "move",
+   "old_module": "beanie.odm.custom_types",
+   "old_name": "DecimalAnnotation",
+   "new_module": "beanie.fields",
+   "new_name": "DecimalAnnotation",
+   "since": "3.0"
+  },
+  {
+   "kind": "move",
+   "old_module": "beanie.odm.documents",
+   "old_name": "Document",
+   "new_module": "beanie",
+   "new_name": "Document",
+   "since": "3.0"
+  },
+  {
+   "kind": "move",
+   "old_module": "beanie.odm.documents",
+   "old_name": "MergeStrategy",
+   "new_module": "beanie.documents",
+   "new_name": "MergeStrategy",
+   "since": "3.0"
+  },
+  {
+   "kind": "move",
+   "old_module": "beanie.odm.enums",
+   "old_name": "SortDirection",
+   "new_module": "beanie.queries",
+   "new_name": "SortDirection",
+   "since": "3.0"
+  },
+  {
+   "kind": "move",
+   "old_module": "beanie.odm.fields",
+   "old_name": "BackLink",
+   "new_module": "beanie.fields",
+   "new_name": "BackLink",
+   "since": "3.0"
+  },
+  {
+   "kind": "move",
+   "old_module": "beanie.odm.fields",
+   "old_name": "BeanieObjectId",
+   "new_module": "beanie.fields",
+   "new_name": "BeanieObjectId",
+   "since": "3.0"
+  },
+  {
+   "kind": "move",
+   "old_module": "beanie.odm.fields",
+   "old_name": "DeleteRules",
+   "new_module": "beanie.fields",
+   "new_name": "DeleteRules",
+   "since": "3.0"
+  },
+  {
+   "kind": "move",
+   "old_module": "beanie.odm.fields",
+   "old_name": "IndexModelField",
+   "new_module": "beanie.fields",
+   "new_name": "IndexModelField",
+   "since": "3.0"
+  },
+  {
+   "kind": "move",
+   "old_module": "beanie.odm.fields",
+   "old_name": "Indexed",
+   "new_module": "beanie.fields",
+   "new_name": "Indexed",
+   "since": "3.0"
+  },
+  {
+   "kind": "move",
+   "old_module": "beanie.odm.fields",
+   "old_name": "Link",
+   "new_module": "beanie.fields",
+   "new_name": "Link",
+   "since": "3.0"
+  },
+  {
+   "kind": "move",
+   "old_module": "beanie.odm.fields",
+   "old_name": "PydanticObjectId",
+   "new_module": "beanie.fields",
+   "new_name": "PydanticObjectId",
+   "since": "3.0"
+  },
+  {
+   "kind": "move",
+   "old_module": "beanie.odm.fields",
+   "old_name": "WriteRules",
+   "new_module": "beanie.fields",
+   "new_name": "WriteRules",
+   "since": "3.0"
+  },
+  {
+   "kind": "move",
+   "old_module": "beanie.odm.operators.find.array",
+   "old_name": "All",
+   "new_module": "beanie.operators",
+   "new_name": "All",
+   "since": "3.0"
+  },
+  {
+   "kind": "move",
+   "old_module": "beanie.odm.operators.find.array",
+   "old_name": "ElemMatch",
+   "new_module": "beanie.operators",
+   "new_name": "ElemMatch",
+   "since": "3.0"
+  },
+  {
+   "kind": "move",
+   "old_module": "beanie.odm.operators.find.array",
+   "old_name": "Size",
+   "new_module": "beanie.operators",
+   "new_name": "Size",
+   "since": "3.0"
+  },
+  {
+   "kind": "move",
+   "old_module": "beanie.odm.operators.find.bitwise",
+   "old_name": "BitsAllClear",
+   "new_module": "beanie.operators",
+   "new_name": "BitsAllClear",
+   "since": "3.0"
+  },
+  {
+   "kind": "move",
+   "old_module": "beanie.odm.operators.find.bitwise",
+   "old_name": "BitsAllSet",
+   "new_module": "beanie.operators",
+   "new_name": "BitsAllSet",
+   "since": "3.0"
+  },
+  {
+   "kind": "move",
+   "old_module": "beanie.odm.operators.find.bitwise",
+   "old_name": "BitsAnyClear",
+   "new_module": "beanie.operators",
+   "new_name": "BitsAnyClear",
+   "since": "3.0"
+  },
+  {
+   "kind": "move",
+   "old_module": "beanie.odm.operators.find.bitwise",
+   "old_name": "BitsAnySet",
+   "new_module": "beanie.operators",
+   "new_name": "BitsAnySet",
+   "since": "3.0"
+  },
+  {
+   "kind": "move",
+   "old_module": "beanie.odm.operators.find.comparison",
+   "old_name": "Eq",
+   "new_module": "beanie.operators",
+   "new_name": "Eq",
+   "since": "3.0"
+  },
+  {
+   "kind": "move",
+   "old_module": "beanie.odm.operators.find.comparison",
+   "old_name": "GT",
+   "new_module": "beanie.operators",
+   "new_name": "GT",
+   "since": "3.0"
+  },
+  {
+   "kind": "move",
+   "old_module": "beanie.odm.operators.find.comparison",
+   "old_name": "GTE",
+   "new_module": "beanie.operators",
+   "new_name": "GTE",
+   "since": "3.0"
+  },
+  {
+   "kind": "move",
+   "old_module": "beanie.odm.operators.find.comparison",
+   "old_name": "In",
+   "new_module": "beanie.operators",
+   "new_name": "In",
+   "since": "3.0"
+  },
+  {
+   "kind": "move",
+   "old_module": "beanie.odm.operators.find.comparison",
+   "old_name": "LT",
+   "new_module": "beanie.operators",
+   "new_name": "LT",
+   "since": "3.0"
+  },
+  {
+   "kind": "move",
+   "old_module": "beanie.odm.operators.find.comparison",
+   "old_name": "LTE",
+   "new_module": "beanie.operators",
+   "new_name": "LTE",
+   "since": "3.0"
+  },
+  {
+   "kind": "move",
+   "old_module": "beanie.odm.operators.find.comparison",
+   "old_name": "NE",
+   "new_module": "beanie.operators",
+   "new_name": "NE",
+   "since": "3.0"
+  },
+  {
+   "kind": "move",
+   "old_module": "beanie.odm.operators.find.comparison",
+   "old_name": "NotIn",
+   "new_module": "beanie.operators",
+   "new_name": "NotIn",
+   "since": "3.0"
+  },
+  {
+   "kind": "move",
+   "old_module": "beanie.odm.operators.find.element",
+   "old_name": "Exists",
+   "new_module": "beanie.operators",
+   "new_name": "Exists",
+   "since": "3.0"
+  },
+  {
+   "kind": "move",
+   "old_module": "beanie.odm.operators.find.element",
+   "old_name": "Type",
+   "new_module": "beanie.operators",
+   "new_name": "Type",
+   "since": "3.0"
+  },
+  {
+   "kind": "move",
+   "old_module": "beanie.odm.operators.find.evaluation",
+   "old_name": "Expr",
+   "new_module": "beanie.operators",
+   "new_name": "Expr",
+   "since": "3.0"
+  },
+  {
+   "kind": "move",
+   "old_module": "beanie.odm.operators.find.evaluation",
+   "old_name": "JsonSchema",
+   "new_module": "beanie.operators",
+   "new_name": "JsonSchema",
+   "since": "3.0"
+  },
+  {
+   "kind": "move",
+   "old_module": "beanie.odm.operators.find.evaluation",
+   "old_name": "Mod",
+   "new_module": "beanie.operators",
+   "new_name": "Mod",
+   "since": "3.0"
+  },
+  {
+   "kind": "move",
+   "old_module": "beanie.odm.operators.find.evaluation",
+   "old_name": "RegEx",
+   "new_module": "beanie.operators",
+   "new_name": "RegEx",
+   "since": "3.0"
+  },
+  {
+   "kind": "move",
+   "old_module": "beanie.odm.operators.find.evaluation",
+   "old_name": "Text",
+   "new_module": "beanie.operators",
+   "new_name": "Text",
+   "since": "3.0"
+  },
+  {
+   "kind": "move",
+   "old_module": "beanie.odm.operators.find.geospatial",
+   "old_name": "Box",
+   "new_module": "beanie.operators",
+   "new_name": "Box",
+   "since": "3.0"
+  },
+  {
+   "kind": "move",
+   "old_module": "beanie.odm.operators.find.geospatial",
+   "old_name": "GeoIntersects",
+   "new_module": "beanie.operators",
+   "new_name": "GeoIntersects",
+   "since": "3.0"
+  },
+  {
+   "kind": "move",
+   "old_module": "beanie.odm.operators.find.geospatial",
+   "old_name": "GeoWithin",
+   "new_module": "beanie.operators",
+   "new_name": "GeoWithin",
+   "since": "3.0"
+  },
+  {
+   "kind": "move",
+   "old_module": "beanie.odm.operators.find.geospatial",
+   "old_name": "GeoWithinTypes",
+   "new_module": "beanie.operators",
+   "new_name": "GeoWithinTypes",
+   "since": "3.0"
+  },
+  {
+   "kind": "move",
+   "old_module": "beanie.odm.operators.find.geospatial",
+   "old_name": "Near",
+   "new_module": "beanie.operators",
+   "new_name": "Near",
+   "since": "3.0"
+  },
+  {
+   "kind": "move",
+   "old_module": "beanie.odm.operators.find.geospatial",
+   "old_name": "NearSphere",
+   "new_module": "beanie.operators",
+   "new_name": "NearSphere",
+   "since": "3.0"
+  },
+  {
+   "kind": "move",
+   "old_module": "beanie.odm.operators.find.logical",
+   "old_name": "And",
+   "new_module": "beanie.operators",
+   "new_name": "And",
+   "since": "3.0"
+  },
+  {
+   "kind": "move",
+   "old_module": "beanie.odm.operators.find.logical",
+   "old_name": "Nor",
+   "new_module": "beanie.operators",
+   "new_name": "Nor",
+   "since": "3.0"
+  },
+  {
+   "kind": "move",
+   "old_module": "beanie.odm.operators.find.logical",
+   "old_name": "Not",
+   "new_module": "beanie.operators",
+   "new_name": "Not",
+   "since": "3.0"
+  },
+  {
+   "kind": "move",
+   "old_module": "beanie.odm.operators.find.logical",
+   "old_name": "Or",
+   "new_module": "beanie.operators",
+   "new_name": "Or",
+   "since": "3.0"
+  },
+  {
+   "kind": "move",
+   "old_module": "beanie.odm.operators.update.array",
+   "old_name": "AddToSet",
+   "new_module": "beanie.operators",
+   "new_name": "AddToSet",
+   "since": "3.0"
+  },
+  {
+   "kind": "move",
+   "old_module": "beanie.odm.operators.update.array",
+   "old_name": "Pop",
+   "new_module": "beanie.operators",
+   "new_name": "Pop",
+   "since": "3.0"
+  },
+  {
+   "kind": "move",
+   "old_module": "beanie.odm.operators.update.array",
+   "old_name": "Pull",
+   "new_module": "beanie.operators",
+   "new_name": "Pull",
+   "since": "3.0"
+  },
+  {
+   "kind": "move",
+   "old_module": "beanie.odm.operators.update.array",
+   "old_name": "PullAll",
+   "new_module": "beanie.operators",
+   "new_name": "PullAll",
+   "since": "3.0"
+  },
+  {
+   "kind": "move",
+   "old_module": "beanie.odm.operators.update.array",
+   "old_name": "Push",
+   "new_module": "beanie.operators",
+   "new_name": "Push",
+   "since": "3.0"
+  },
+  {
+   "kind": "move",
+   "old_module": "beanie.odm.operators.update.bitwise",
+   "old_name": "Bit",
+   "new_module": "beanie.operators",
+   "new_name": "Bit",
+   "since": "3.0"
+  },
+  {
+   "kind": "move",
+   "old_module": "beanie.odm.operators.update.general",
+   "old_name": "CurrentDate",
+   "new_module": "beanie.operators",
+   "new_name": "CurrentDate",
+   "since": "3.0"
+  },
+  {
+   "kind": "move",
+   "old_module": "beanie.odm.operators.update.general",
+   "old_name": "Inc",
+   "new_module": "beanie.operators",
+   "new_name": "Inc",
+   "since": "3.0"
+  },
+  {
+   "kind": "move",
+   "old_module": "beanie.odm.operators.update.general",
+   "old_name": "Max",
+   "new_module": "beanie.operators",
+   "new_name": "Max",
+   "since": "3.0"
+  },
+  {
+   "kind": "move",
+   "old_module": "beanie.odm.operators.update.general",
+   "old_name": "Min",
+   "new_module": "beanie.operators",
+   "new_name": "Min",
+   "since": "3.0"
+  },
+  {
+   "kind": "move",
+   "old_module": "beanie.odm.operators.update.general",
+   "old_name": "Mul",
+   "new_module": "beanie.operators",
+   "new_name": "Mul",
+   "since": "3.0"
+  },
+  {
+   "kind": "move",
+   "old_module": "beanie.odm.operators.update.general",
+   "old_name": "Rename",
+   "new_module": "beanie.operators",
+   "new_name": "Rename",
+   "since": "3.0"
+  },
+  {
+   "kind": "move",
+   "old_module": "beanie.odm.operators.update.general",
+   "old_name": "Set",
+   "new_module": "beanie.operators",
+   "new_name": "Set",
+   "since": "3.0"
+  },
+  {
+   "kind": "move",
+   "old_module": "beanie.odm.operators.update.general",
+   "old_name": "SetOnInsert",
+   "new_module": "beanie.operators",
+   "new_name": "SetOnInsert",
+   "since": "3.0"
+  },
+  {
+   "kind": "move",
+   "old_module": "beanie.odm.operators.update.general",
+   "old_name": "Unset",
+   "new_module": "beanie.operators",
+   "new_name": "Unset",
+   "since": "3.0"
+  },
+  {
+   "kind": "move",
+   "old_module": "beanie.odm.queries.update",
+   "old_name": "UpdateResponse",
+   "new_module": "beanie.queries",
+   "new_name": "UpdateResponse",
+   "since": "3.0"
+  },
+  {
+   "kind": "move",
+   "old_module": "beanie.odm.queries.find",
+   "old_name": "FindMany",
+   "new_module": "beanie.queries",
+   "new_name": "FindMany",
+   "since": "3.0"
+  },
+  {
+   "kind": "move",
+   "old_module": "beanie.odm.queries.find",
+   "old_name": "FindOne",
+   "new_module": "beanie.queries",
+   "new_name": "FindOne",
+   "since": "3.0"
+  },
+  {
+   "kind": "move",
+   "old_module": "beanie.odm.queries.delete",
+   "old_name": "DeleteMany",
+   "new_module": "beanie.queries",
+   "new_name": "DeleteMany",
+   "since": "3.0"
+  },
+  {
+   "kind": "move",
+   "old_module": "beanie.odm.queries.delete",
+   "old_name": "DeleteOne",
+   "new_module": "beanie.queries",
+   "new_name": "DeleteOne",
+   "since": "3.0"
+  },
+  {
+   "kind": "move",
+   "old_module": "beanie.odm.queries.aggregation",
+   "old_name": "AggregationQuery",
+   "new_module": "beanie.queries",
+   "new_name": "AggregationQuery",
+   "since": "3.0"
+  },
+  {
+   "kind": "move",
+   "old_module": "beanie.odm.queries.update",
+   "old_name": "UpdateMany",
+   "new_module": "beanie.queries",
+   "new_name": "UpdateMany",
+   "since": "3.0"
+  },
+  {
+   "kind": "move",
+   "old_module": "beanie.odm.queries.update",
+   "old_name": "UpdateOne",
+   "new_module": "beanie.queries",
+   "new_name": "UpdateOne",
+   "since": "3.0"
+  },
+  {
+   "kind": "move",
+   "old_module": "beanie.odm.settings.timeseries",
+   "old_name": "Granularity",
+   "new_module": "beanie.settings",
+   "new_name": "Granularity",
+   "since": "3.0"
+  },
+  {
+   "kind": "move",
+   "old_module": "beanie.odm.settings.timeseries",
+   "old_name": "TimeSeriesConfig",
+   "new_module": "beanie.settings",
+   "new_name": "TimeSeriesConfig",
+   "since": "3.0"
+  },
+  {
+   "kind": "removed",
+   "old_module": "beanie",
+   "old_name": "UnionDoc",
+   "since": "3.0",
+   "hint": "UnionDoc was removed: declare an empty root class with Settings.is_root = True and let each member class inherit it (class Shape(Document): class Settings: name = 'shapes'; is_root = True). Give each member Settings.class_value = its old alias (its Beanie 2 Settings.name, or its class name), or its old rows are not found. Read all members with Shape.find(with_children=True)"
+  },
+  {
+   "kind": "removed",
+   "old_module": "beanie.odm.union_doc",
+   "old_name": "UnionDoc",
+   "since": "3.0",
+   "hint": "UnionDoc was removed: declare an empty root class with Settings.is_root = True and let each member class inherit it (class Shape(Document): class Settings: name = 'shapes'; is_root = True). Give each member Settings.class_value = its old alias (its Beanie 2 Settings.name, or its class name), or its old rows are not found. Read all members with Shape.find(with_children=True)"
+  },
+  {
+   "kind": "removed",
+   "old_module": "beanie.exceptions",
+   "old_name": "Deprecation",
+   "since": "3.0",
+   "hint": "Deprecation was removed. There is no replacement: the inner class Collection that raised it is refused with ModelError, write class Settings instead."
+  },
+  {
+   "kind": "removed",
+   "old_module": "beanie.exceptions",
+   "old_name": "UnionDocNotInited",
+   "since": "3.0",
+   "hint": "UnionDocNotInited was removed. There is no replacement: the situation it described cannot occur any more."
+  },
+  {
+   "kind": "removed",
+   "old_module": "beanie.exceptions",
+   "old_name": "DocWasNotRegisteredInUnionClass",
+   "since": "3.0",
+   "hint": "DocWasNotRegisteredInUnionClass was removed. There is no replacement: the situation it described cannot occur any more."
+  },
+  {
+   "kind": "removed",
+   "old_module": "beanie.exceptions",
+   "old_name": "UnionHasNoRegisteredDocs",
+   "since": "3.0",
+   "hint": "UnionHasNoRegisteredDocs was removed. There is no replacement: the situation it described cannot occur any more."
+  },
+  {
+   "kind": "move",
+   "old_module": "beanie.odm.utils.init",
+   "old_name": "init_beanie",
+   "new_module": "beanie",
+   "new_name": "init_beanie",
+   "since": "3.0"
+  },
+  {
+   "kind": "move",
+   "old_module": "beanie.odm.views",
+   "old_name": "View",
+   "new_module": "beanie",
+   "new_name": "View",
+   "since": "3.0"
+  },
+  {
+   "kind": "removed",
+   "old_module": "beanie",
+   "old_name": "DocumentWithSoftDelete",
+   "since": "3.0",
+   "hint": "use Document with Settings.use_soft_delete = True (soft delete is a setting of the model, not a base class)"
+  },
+  {
+   "kind": "removed",
+   "old_module": "beanie.actions",
+   "old_name": "OnConflict",
+   "since": "3.0",
+   "hint": "on_conflict is gone: an Update action no longer adds its changes to the update, so nothing can clash"
+  },
+  {
+   "kind": "removed",
+   "old_module": "beanie",
+   "old_name": "ActionConflictResolution",
+   "since": "3.0",
+   "hint": "ActionConflictResolution is gone with on_conflict (it was renamed OnConflict, and that is removed too): an Update action no longer adds its changes to the update, so nothing can clash. Delete the import and the Settings.action_conflict_resolution key"
+  },
+  {
+   "kind": "removed",
+   "old_module": "beanie.odm.utils.update_merge",
+   "old_name": "ActionConflictResolution",
+   "since": "3.0",
+   "hint": "ActionConflictResolution is gone with on_conflict (it was renamed OnConflict, and that is removed too): an Update action no longer adds its changes to the update, so nothing can clash. Delete the import and the Settings.action_conflict_resolution key"
+  },
+  {
+   "kind": "removed",
+   "old_module": "beanie.exceptions",
+   "old_name": "DocumentAlreadyCreated",
+   "since": "3.0",
+   "hint": "DocumentAlreadyCreated was removed. There is no replacement: the situation it described cannot occur any more."
+  },
+  {
+   "kind": "removed",
+   "old_module": "beanie.exceptions",
+   "old_name": "ViewHasNoSettings",
+   "since": "3.0",
+   "hint": "ViewHasNoSettings was removed. There is no replacement: the situation it described cannot occur any more."
+  },
+  {
+   "kind": "removed",
+   "old_module": "beanie.exceptions",
+   "old_name": "WrongDocumentUpdateStrategy",
+   "since": "3.0",
+   "hint": "WrongDocumentUpdateStrategy was removed. There is no replacement: the situation it described cannot occur any more."
+  },
+  {
+   "kind": "move",
+   "old_module": "beanie.exceptions",
+   "old_name": "ApplyChangesException",
+   "new_module": "beanie.exceptions",
+   "new_name": "ApplyChangesError",
+   "since": "3.0"
+  },
+  {
+   "kind": "move",
+   "old_module": "beanie.exceptions",
+   "old_name": "CollectionWasNotInitialized",
+   "new_module": "beanie.exceptions",
+   "new_name": "CollectionNotInitializedError",
+   "since": "3.0"
+  },
+  {
+   "kind": "move",
+   "old_module": "beanie.exceptions",
+   "old_name": "DocumentNotFound",
+   "new_module": "beanie.exceptions",
+   "new_name": "DocumentNotFoundError",
+   "since": "3.0"
+  },
+  {
+   "kind": "move",
+   "old_module": "beanie.exceptions",
+   "old_name": "DocumentWasNotSaved",
+   "new_module": "beanie.exceptions",
+   "new_name": "DocumentNotSavedError",
+   "since": "3.0"
+  },
+  {
+   "kind": "move",
+   "old_module": "beanie.exceptions",
+   "old_name": "MigrationException",
+   "new_module": "beanie.exceptions",
+   "new_name": "MigrationError",
+   "since": "3.0"
+  },
+  {
+   "kind": "move",
+   "old_module": "beanie.exceptions",
+   "old_name": "NotSupported",
+   "new_module": "beanie.exceptions",
+   "new_name": "NotSupportedError",
+   "since": "3.0"
+  },
+  {
+   "kind": "move",
+   "old_module": "beanie.exceptions",
+   "old_name": "RevisionIdWasChanged",
+   "new_module": "beanie.exceptions",
+   "new_name": "RevisionConflictError",
+   "since": "3.0"
+  },
+  {
+   "kind": "move",
+   "old_module": "beanie.exceptions",
+   "old_name": "StateManagementIsTurnedOff",
+   "new_module": "beanie.exceptions",
+   "new_name": "StateManagementOffError",
+   "since": "3.0"
+  },
+  {
+   "kind": "move",
+   "old_module": "beanie.exceptions",
+   "old_name": "StateNotSaved",
+   "new_module": "beanie.exceptions",
+   "new_name": "StateNotSavedError",
+   "since": "3.0"
+  },
+  {
+   "kind": "move",
+   "old_module": "beanie.exceptions",
+   "old_name": "ViewWasNotInitialized",
+   "new_module": "beanie.exceptions",
+   "new_name": "ViewNotInitializedError",
+   "since": "3.0"
+  },
+  {
+   "kind": "move",
+   "old_module": "beanie.odm.utils.update_merge",
+   "old_name": "MergeConflictError",
+   "new_module": "beanie.exceptions",
+   "new_name": "MergeConflictError",
+   "since": "3.0"
+  },
+  {
+   "kind": "removed",
+   "old_module": "Settings",
+   "old_name": "union_doc_alias",
+   "since": "3.0",
+   "hint": "UnionDoc was removed, and so was its alias setting: declare an empty root class with Settings.is_root = True and give each member class Settings.class_value = its old alias"
+  },
+  {
+   "kind": "removed",
+   "old_module": "Settings",
+   "old_name": "lazy_parsing",
+   "since": "3.0",
+   "hint": "lazy parsing was removed: read only a part of a large document with a projection (projection_model=...), see docs/odm/reading-large-documents.md"
+  },
+  {
+   "kind": "removed",
+   "old_module": "Settings",
+   "old_name": "action_conflict_resolution",
+   "since": "3.0",
+   "hint": "it went with on_conflict: an Update action no longer adds its changes to the update, so nothing can clash; delete the setting"
+  },
+  {
+   "kind": "removed",
+   "old_module": "Settings",
+   "old_name": "single_root_inheritance",
+   "since": "3.0",
+   "hint": "single_root_inheritance was removed: declare Settings.is_root = True on the root document class instead"
+  }
+ ]
+}

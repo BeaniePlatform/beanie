@@ -1,0 +1,90 @@
+<div class="panel{% if in_dialog %} dialog-panel{% endif %}" data-dialog-mode="drawer" data-create-drawer>
+  <div class="create-drawer-header">
+    {% if in_dialog %}<h2 class="dialog-title" id="admin-dialog-title">{% else %}<h1 class="create-title">{% endif %}{{ heading }}{% if in_dialog %}</h2>{% else %}</h1>{% endif %}
+    {% if in_dialog %}<button class="toast-close" type="button" data-dialog-close aria-label="Close">&times;</button>{% endif %}
+  </div>
+
+  {% for problem in problems %}
+  <div class="notice notice-danger" role="alert">{{ problem }}</div>
+  {% endfor %}
+
+  {% for warning in warnings %}
+  <div class="notice notice-warn" role="status">{{ warning }}</div>
+  {% endfor %}
+
+  {% if has_form %}
+  <div class="tabs create-tabs" role="tablist" aria-label="Document input mode">
+    <button type="button" class="tab{% if mode == 'form' %} active{% endif %}" role="tab" aria-selected="{{ 'true' if mode == 'form' else 'false' }}" data-create-tab="form">Form</button>
+    <button type="button" class="tab{% if mode == 'json' %} active{% endif %}" role="tab" aria-selected="{{ 'true' if mode == 'json' else 'false' }}" data-create-tab="json">JSON</button>
+  </div>
+  {% endif %}
+
+  <form method="post" action="{{ save_url }}"{% if in_dialog %} hx-post="{{ save_url }}" hx-target="#admin-dialog-body" hx-swap="innerHTML"{% endif %} id="create-form">
+    <input type="hidden" name="mode" value="{{ mode }}" data-create-mode>
+    {% if include_hidden %}<input type="hidden" name="include_hidden" value="1">{% endif %}
+
+    <div class="create-drawer-body">
+    {% if has_form %}
+    <div data-create-panel="form"{% if mode != 'form' %} hidden{% endif %}>
+      {% for group in groups %}
+      {% if group.heading %}
+      <fieldset class="create-fieldset">
+        <legend>{{ group.heading }}</legend>
+      {% else %}
+      <div class="create-fields-plain">
+      {% endif %}
+        {% for f in group.fields %}
+        <div class="create-field{% if f.error %} is-invalid{% endif %}" data-create-field="{{ f.name }}">
+          <label class="create-field-label" for="create-f-{{ f.name }}">
+            <span class="mono">{{ f.name }}</span>
+            {% if f.required %}<span class="required-mark" aria-hidden="true">*</span>{% endif %}
+            <span class="badge">{{ f.type_label }}</span>
+          </label>
+          {% if f.widget == "select" %}
+          <select class="input" id="create-f-{{ f.name }}" name="f_{{ f.name }}">
+            {% if f.nullable or f.value == "" %}<option value=""{% if f.value == "" %} selected{% endif %}>--</option>{% endif %}
+            {% for choice in f.options %}
+            <option value="{{ choice }}"{% if f.value == choice %} selected{% endif %}>{{ choice }}</option>
+            {% endfor %}
+          </select>
+          {% elif f.widget == "bool" %}
+          <select class="input" id="create-f-{{ f.name }}" name="f_{{ f.name }}">
+            {% if f.nullable %}<option value=""{% if f.value == "" %} selected{% endif %}>-- (null)</option>{% endif %}
+            <option value="true"{% if f.value == "true" %} selected{% endif %}>true</option>
+            <option value="false"{% if f.value == "false" %} selected{% endif %}>false</option>
+          </select>
+          {% elif f.widget == "number" %}
+          <input class="input mono" id="create-f-{{ f.name }}" type="text" inputmode="{{ 'numeric' if f.kind in ('int', 'long') else 'decimal' }}" name="f_{{ f.name }}" value="{{ f.value }}"{% if f.placeholder %} placeholder="{{ f.placeholder }}"{% endif %}>
+          {% elif f.widget == "datetime" %}
+          <input class="input mono" id="create-f-{{ f.name }}" type="datetime-local" name="f_{{ f.name }}" value="{{ f.value }}"{% if f.placeholder %} placeholder="{{ f.placeholder }}"{% endif %}>
+          {% elif f.widget == "json" %}
+          <textarea class="input mono" id="create-f-{{ f.name }}" name="f_{{ f.name }}" rows="4" spellcheck="false"{% if f.placeholder %} placeholder="{{ f.placeholder }}"{% endif %}>{{ f.value }}</textarea>
+          {% else %}
+          <input class="input" id="create-f-{{ f.name }}" type="text" name="f_{{ f.name }}" value="{{ f.value }}"{% if f.placeholder %} placeholder="{{ f.placeholder }}"{% endif %}>
+          {% endif %}
+          {% if f.note %}<span class="create-field-note">{{ f.note }}</span>{% endif %}
+          {% if f.error %}<p class="field-error" role="alert" data-field-error="{{ f.name }}">{{ f.error }}</p>{% endif %}
+        </div>
+        {% endfor %}
+      {% if group.heading %}
+      </fieldset>
+      {% else %}
+      </div>
+      {% endif %}
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    <div data-create-panel="json"{% if mode != 'json' %} hidden{% endif %}>
+      <label class="wide">The document, as JSON. Without an _id one is made for you.
+        <textarea class="input mono" name="document" rows="16" spellcheck="false">{{ text }}</textarea>
+      </label>
+    </div>
+    </div>
+
+    <div class="actions">
+      <button class="btn btn-primary" type="submit">Create</button>
+      {% if in_dialog %}<button class="btn btn-secondary" type="button" data-dialog-close>Cancel</button>{% else %}<a class="btn btn-secondary" href="{{ back }}">Cancel</a>{% endif %}
+    </div>
+  </form>
+</div>

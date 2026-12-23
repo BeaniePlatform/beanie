@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block content %}
+{% include "_tabs.html" %}
+
+{% for problem in problems %}
+<div class="notice notice-danger" role="alert">{{ problem }}</div>
+{% endfor %}
+{% if usage_note %}<div class="callout callout-info">{{ usage_note }}</div>{% endif %}
+
+<div class="schema-card">
+  <div class="schema-head index-grid"><span>index</span><span>keys</span><span>kind</span><span>used</span></div>
+  {% for index in indexes %}
+  <div class="schema-row index-grid">
+    <span class="mono">{{ index.name }}</span>
+    <span class="mono">{{ index.columns }}</span>
+    <span class="schema-tags">{% if index.name == "_id_" %}<span class="tag">primary key</span>{% endif %}{% for flag in index.flags %}<span class="tag">{{ flag }}</span>{% endfor %}</span>
+    <span class="index-used">
+      {% if index.ops is none %}<span class="muted">not known</span>
+      {% elif index.unused %}<span class="tag tag-mixed">never since {{ index.since }}</span><span class="index-warn">a candidate to drop</span>
+      {% else %}<span class="mono">{{ index.ops | string | num }} times</span>{% if index.since %}<span class="muted">since {{ index.since }}</span>{% endif %}{% endif %}
+    </span>
+  </div>
+  {% else %}
+  <div class="schema-row"><span class="muted">This collection has no indexes.</span></div>
+  {% endfor %}
+</div>
+<p class="muted small">Usage counts start again when the server restarts, so an index that is never used may only be young.</p>
+{% endblock %}

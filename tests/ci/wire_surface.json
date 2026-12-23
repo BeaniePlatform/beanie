@@ -1,0 +1,98 @@
+{
+ "areas": {
+  "auth": {
+   "beanie.auth._wire_names.CookieName": {
+    "kind": "StrEnum",
+    "members": {
+     "CSRF": "beanie_csrf",
+     "OAUTH": "beanie_oauth",
+     "SESSION": "beanie_session"
+    }
+   },
+   "beanie.auth._wire_names.HashScheme": {
+    "kind": "StrEnum",
+    "members": {
+     "SCRYPT": "beanie_scrypt"
+    }
+   }
+  },
+  "cache": {
+   "beanie.cache._codec.EntryKey": {
+    "kind": "StrEnum",
+    "members": {
+     "VALUE": "v",
+     "VERSION": "ver"
+    }
+   },
+   "beanie.cache._codec.KeyPart": {
+    "kind": "StrEnum",
+    "members": {
+     "VERSION": "version"
+    }
+   }
+  },
+  "env": {
+   "beanie._env_names.EnvName": {
+    "kind": "StrEnum",
+    "members": {
+     "CHECK_NONCE": "BEANIE_CHECK_NONCE",
+     "CONFIG": "BEANIE_CONFIG",
+     "CONNECTION_STRING": "BEANIE_CONNECTION_STRING",
+     "CONNECTION_URI": "BEANIE_CONNECTION_URI",
+     "DATABASE_NAME": "BEANIE_DATABASE_NAME",
+     "DB": "BEANIE_DB",
+     "DB_NAME": "BEANIE_DB_NAME",
+     "KEYS": "BEANIE_KEYS",
+     "MONGODB_DSN": "BEANIE_MONGODB_DSN",
+     "MONGODB_URI": "BEANIE_MONGODB_URI",
+     "NOTEBOOK_DATABASE": "BEANIE_NOTEBOOK_DATABASE",
+     "NOTEBOOK_DSN": "BEANIE_NOTEBOOK_DSN",
+     "NOTEBOOK_GATEWAY_TOKEN": "BEANIE_NOTEBOOK_GATEWAY_TOKEN",
+     "NOTEBOOK_MODELS": "BEANIE_NOTEBOOK_MODELS",
+     "NOTEBOOK_RUNNER_TOKEN": "BEANIE_NOTEBOOK_RUNNER_TOKEN",
+     "NOTEBOOK_URI": "BEANIE_NOTEBOOK_URI",
+     "SECRET": "BEANIE_SECRET",
+     "URI": "BEANIE_URI"
+    }
+   }
+  },
+  "queue": {
+   "beanie.queue.DependencyType": {
+    "kind": "StrEnum",
+    "members": {
+     "ALL_OF": "ALL_OF",
+     "ANY_OF": "ANY_OF",
+     "DIRECT": "DIRECT"
+    }
+   },
+   "beanie.queue.Priority": {
+    "kind": "IntEnum",
+    "members": {
+     "HIGH": 3,
+     "LOW": 1,
+     "MEDIUM": 2
+    }
+   },
+   "beanie.queue.State": {
+    "kind": "StrEnum",
+    "members": {
+     "CREATED": "CREATED",
+     "FAILED": "FAILED",
+     "FINISHED": "FINISHED",
+     "RUNNING": "RUNNING"
+    }
+   }
+  },
+  "stored": {
+   "beanie._odm.stored_keys.StoredKey": {
+    "kind": "StrEnum",
+    "members": {
+     "CLASS": "class",
+     "DELETED": "deleted",
+     "REVISION": "revision"
+    }
+   }
+  }
+ },
+ "shared_numbers": {}
+}

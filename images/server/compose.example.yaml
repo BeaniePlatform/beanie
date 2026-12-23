@@ -1,0 +1,127 @@
+# Example: the admin panel and the MCP server with a MongoDB (#744).
+# Read docs/batteries/docker-images.md first. This file is an example to copy,
+# not a production setup: set your own passwords, put a TLS proxy in front, and
+# pin the MongoDB image by digest.
+#
+#   mkdir secrets
+#   printf 'mongodb://beanie:CHANGE_ME@mongo:27017/app?authSource=admin' > secrets/mongo_uri
+#   printf 'CHANGE_ME' > secrets/mongo_password
+#   export BEANIE_SECRET=$(python -c "import secrets; print(secrets.token_urlsafe(48))")
+#   docker compose -f images/server/compose.example.yaml up   # run it from images/server
+
+services:
+  mongo:
+    image: mongo:8
+    restart: unless-stopped
+    read_only: true
+    cap_drop:
+      - ALL
+    cap_add:
+      - CHOWN
+      - SETGID
+      - SETUID
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: beanie
+      MONGO_INITDB_ROOT_PASSWORD_FILE: /run/secrets/mongo_password
+    secrets:
+      - mongo_password
+    volumes:
+      - mongo-data:/data/db
+    tmpfs:
+      - /tmp
+      - /data/configdb
+    networks:
+      - backend
+
+  admin:
+    image: beanie-admin:3
+    restart: unless-stopped
+    read_only: true
+    user: "10001:10001"
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    command:
+      - admin
+      - --run
+      - server
+      - --host
+      - 0.0.0.0
+      - --port
+      - "8080"
+      - --connection-string-file
+      - /run/secrets/mongo_uri
+      - --config
+      - /config/admin.toml
+    environment:
+      # the secret of the panel: at least 32 characters, for example
+      # python -c "import secrets; print(secrets.token_urlsafe(48))"
+      BEANIE_SECRET: ${BEANIE_SECRET:?set BEANIE_SECRET}
+    secrets:
+      - mongo_uri
+    volumes:
+      - ./admin.example.toml:/config/admin.toml:ro
+    tmpfs:
+      - /tmp
+    ports:
+      - "127.0.0.1:8080:8080"
+    depends_on:
+      - mongo
+    networks:
+      - backend
+      - frontend
+
+  mcp:
+    image: beanie-mcp:3
+    restart: unless-stopped
+    read_only: true
+    user: "10001:10001"
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    command:
+      - mcp
+      - --run
+      - server
+      - --transport
+      - http
+      - --host
+      - 0.0.0.0
+      - --port
+      - "8765"
+      - --connection-string-file
+      - /run/secrets/mongo_uri
+      - --config
+      - /config/mcp.toml
+    secrets:
+      - mongo_uri
+    volumes:
+      - ./mcp.example.toml:/config/mcp.toml:ro
+    tmpfs:
+      - /tmp
+    ports:
+      - "127.0.0.1:8765:8765"
+    depends_on:
+      - mongo
+    networks:
+      - backend
+      - frontend
+
+networks:
+  # the database is on a network that has no way out and no published port
+  backend:
+    internal: true
+  frontend: {}
+
+secrets:
+  mongo_uri:
+    file: ./secrets/mongo_uri
+  mongo_password:
+    file: ./secrets/mongo_password
+
+volumes:
+  mongo-data: {}

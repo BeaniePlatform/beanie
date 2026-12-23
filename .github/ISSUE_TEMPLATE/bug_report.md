@@ -7,6 +7,11 @@ assignees: ''
 
 ---
 
+<!--
+Please do not include credentials, personal data, proprietary material, or implementation patches.
+See CONTRIBUTING.md for guidelines. Report security vulnerabilities privately to security@beanie.one.
+-->
+
 **Describe the bug**
 A clear and concise description of what the bug is.
 

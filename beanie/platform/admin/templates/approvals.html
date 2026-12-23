@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% import "_icons.html" as icons %}
+{% set tab = "approvals" %}
+{% block secondary %}{% include "_account_nav.html" %}{% endblock %}
+{% block content %}
+<div class="title-row">
+  <h1 class="page-title">Approvals</h1>
+  <span class="muted">People who signed in through a provider and wait to be let in. They have no rights and no token until you approve them.</span>
+</div>
+
+{% include "_notices.html" %}
+
+<section class="approval-block" aria-labelledby="approval-waiting">
+  <div class="title-row">
+    <h2 id="approval-waiting" class="block-title">Waiting ({{ waiting | length }})</h2>
+    <span class="muted small">The list offers only the roles you could give yourself.</span>
+  </div>
+  <div class="approval-list">
+    <div class="approval-row approval-head approval-row-waiting" role="row">
+      <span>Provider</span><span>E-mail</span><span>Asked</span><span>Waits until</span><span></span>
+    </div>
+    {% for item in waiting %}
+    <div class="approval-row approval-row-waiting" role="row">
+      <span>{{ item.provider }}</span>
+      <span class="mono">{{ item.email }}</span>
+      <span class="text-2">{{ item.requested_at.strftime("%Y-%m-%d %H:%M") }} UTC</span>
+      <span class="text-2">{{ item.expires_at.strftime("%Y-%m-%d") if item.expires_at else "no limit" }}</span>
+      <span class="approval-actions">
+        <form method="post" action="{{ urls.approve }}" class="approval-decide">
+          <input type="hidden" name="id" value="{{ item.id }}">
+          <label class="visually-hidden" for="role-{{ item.id }}">Role for {{ item.email }}</label>
+          <span class="select-wrap">
+            <select class="select" id="role-{{ item.id }}" name="role"{% if not chosen %} required{% endif %}>
+              {% if not chosen %}<option value="" disabled selected>Choose a role...</option>{% endif %}
+              {% for name in roles %}<option value="{{ name }}"{% if name == chosen %} selected{% endif %}>{{ name }}</option>{% endfor %}
+            </select>
+            {{ icons.icon("chevron-down") }}
+          </span>
+          <button class="btn btn-primary" type="submit">{{ icons.icon("check") }}<span>Approve</span></button>
+        </form>
+        <form method="post" action="{{ urls.reject }}" class="inline">
+          <input type="hidden" name="id" value="{{ item.id }}">
+          <button class="btn" type="submit">{{ icons.icon("x") }}<span>Reject</span></button>
+        </form>
+      </span>
+    </div>
+    {% else %}
+    <div class="approval-empty muted">Nobody waits.</div>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="approval-block" aria-labelledby="approval-rejected">
+  <div class="title-row">
+    <h2 id="approval-rejected" class="block-title">Rejected ({{ rejected | length }})</h2>
+    <span class="muted small">A rejected person cannot ask again until the date shown. Then the record is removed. You can bring a rejection back to the waiting list.</span>
+  </div>
+  <div class="approval-list">
+    <div class="approval-row approval-head approval-row-rejected" role="row">
+      <span>Provider</span><span>E-mail</span><span>Rejected</span><span>Blocked until</span><span></span>
+    </div>
+    {% for item in rejected %}
+    <div class="approval-row approval-row-rejected" role="row">
+      <span>{{ item.provider }}</span>
+      <span class="mono">{{ item.email }}</span>
+      <span class="text-2">{{ item.decided_at.strftime("%Y-%m-%d %H:%M") if item.decided_at else "" }} UTC</span>
+      <span class="text-2">{{ item.blocked_until.strftime("%Y-%m-%d") if item.blocked_until else "" }}</span>
+      <span class="approval-actions">
+        <form method="post" action="{{ urls.restore }}" class="inline">
+          <input type="hidden" name="id" value="{{ item.id }}">
+          <button class="btn" type="submit">{{ icons.icon("undo") }}<span>Restore</span></button>
+        </form>
+      </span>
+    </div>
+    {% else %}
+    <div class="approval-empty muted">No rejections.</div>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

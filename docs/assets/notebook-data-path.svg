@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 480" role="img" width="980" height="480">
+<title>Where the data and the rights go</title>
+<desc>The cell reads the database directly. Its connection goes through the relay of the runner to the database with the login of the operator, and the panel and the runner are not on the data path. The panel sends the rights profile of the role into the container, and Beanie inside it builds a guarded db, so that hidden and sensitive data is left out. This guard is not a security border, because a cell can open its own driver. The border is an optional separate login for each role: a role names it, and the runner holds it.</desc>
+<style>
+:root { --bg: #ffffff; --box: #eef2f7; --ink: #1b2430; --line: #5b6b7d; --accent: #0b5cad; --planned: #fff4d6; }
+@media (prefers-color-scheme: dark) { :root { --bg: #14181f; --box: #232b36; --ink: #e8edf3; --line: #9aa8b8; --accent: #6fb1ff; --planned: #3a3220; } }
+text { fill: var(--ink); font-family: system-ui, sans-serif; font-size: 13px; }
+.small { font-size: 12px; }
+.title { font-weight: 600; }
+.bg { fill: var(--bg); }
+.box { fill: var(--box); stroke: var(--line); stroke-width: 1.5; }
+.plan { fill: var(--planned); stroke: var(--line); stroke-width: 1.5; }
+.ln { stroke: var(--line); stroke-width: 1.5; fill: none; }
+.key { stroke: var(--accent); stroke-width: 2.2; fill: none; }
+.dash { stroke: var(--line); stroke-width: 1.5; fill: none; }
+.hd { fill: var(--line); }
+.hk { fill: var(--accent); }
+</style>
+<rect class="bg" x="0" y="0" width="980" height="480"/>
+<rect class="box" x="20" y="60" width="190" height="90" rx="8"/>
+<text class="title" x="115.0" y="100" text-anchor="middle">panel</text>
+<text class="small" x="115.0" y="118" text-anchor="middle">holds the roles and rights</text>
+<rect class="box" x="330" y="60" width="260" height="150" rx="8"/>
+<text class="title" x="460.0" y="130" text-anchor="middle">kernel container</text>
+<text class="small" x="460.0" y="148" text-anchor="middle">a cell runs here</text>
+<rect class="plan" x="350" y="140" width="220" height="55" rx="8"/>
+<text class="title" x="460.0" y="163" text-anchor="middle">guard</text>
+<text class="small" x="460.0" y="180" text-anchor="middle">db built from the role profile</text>
+<rect class="box" x="330" y="290" width="260" height="60" rx="8"/>
+<text class="title" x="460.0" y="316" text-anchor="middle">relay</text>
+<text class="small" x="460.0" y="332" text-anchor="middle">copies bytes, no parsing</text>
+<rect class="box" x="700" y="290" width="250" height="60" rx="8"/>
+<text class="title" x="825.0" y="316" text-anchor="middle">database</text>
+<text class="small" x="825.0" y="332" text-anchor="middle">reads with the login</text>
+<path class="dash" d="M210 105 L328 105"/>
+<polygon class="hd" points="328,105 319.7,108.5 319.7,101.5"/>
+<text class="small" x="268" y="92" text-anchor="middle">session.rights</text>
+<text class="small" x="268" y="123" text-anchor="middle">(sent at the start)</text>
+<path class="key" d="M460 212 L460 288"/>
+<polygon class="hk" points="460,288 456.5,279.7 463.5,279.7"/>
+<text class="small" x="540" y="250" text-anchor="middle">one socket file</text>
+<path class="key" d="M590 320 L698 320"/>
+<polygon class="hk" points="698,320 689.7,323.5 689.7,316.5"/>
+<text class="small" x="645" y="307" text-anchor="middle">login</text>
+<rect class="plan" x="700" y="60" width="250" height="150" rx="8"/>
+<text class="title" x="825.0" y="105" text-anchor="middle">login for each role</text>
+<text class="small" x="825.0" y="122" text-anchor="middle">optional</text>
+<text class="small" x="825.0" y="139" text-anchor="middle">a real security border</text>
+<text class="small" x="825.0" y="156" text-anchor="middle">login-plan prepares</text>
+<text class="small" x="825.0" y="173" text-anchor="middle">the commands</text>
+<path class="dash" d="M825 212 L825 288"/>
+<polygon class="hd" points="825,288 821.5,279.7 828.5,279.7"/>
+<text class="title" x="20" y="390" text-anchor="start">The guard is not a security border: a cell can open its own driver.</text>
+<text class="small" x="20" y="412" text-anchor="start">The guard keeps a cell to what the role may read, but the cell can go around it (see the security page).</text>
+<text class="small" x="20" y="432" text-anchor="start">The panel and the runner are not on the data path, so their load does not grow with the reads.</text>
+</svg>

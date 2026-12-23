@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% set tab = "security" %}
+{% block secondary %}{% include "_account_nav.html" %}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1 class="page-title">Security log</h1>
+  <span class="muted">Decisions about people, rights and the history, newest first. These entries never expire and the history clean-up never removes them.</span>
+</div>
+
+{% include "_notices.html" %}
+
+<div class="schema-card token-list">
+  <div class="schema-head security-grid"><span>when (UTC)</span><span>person</span><span>door</span><span>action</span><span>detail</span></div>
+  {% for row in rows %}
+  <div class="schema-row token-row security-grid">
+    <span class="mono">{{ row.at }}</span>
+    <span class="token-name">{{ row.user }}</span>
+    <span class="text-2">{{ row.via }}</span>
+    <span class="mono">{{ row.action }}{% if row.status == "failed" %} <span class="pill pill-warn">failed</span>{% elif row.status == "damaged row" %} <span class="pill pill-warn">damaged row</span>{% endif %}</span>
+    <span class="text-2">{{ row.detail }}</span>
+  </div>
+  {% else %}
+  {% if not problems %}<div class="schema-row token-empty"><span class="muted">No entries yet.</span></div>{% endif %}
+  {% endfor %}
+</div>
+{% if more %}<p class="muted small">Only the newest {{ limit }} entries are shown.</p>{% endif %}
+{% endblock %}

@@ -1,0 +1,292 @@
+{
+ "about": "BEANI-744: mechanisms that the rule 'no implicit or dynamic behavior' lists and that exist in beanie/ today. The list only shrinks; a new entry needs a decision of Roman. 'not classified' entries are the baseline that the audit rows (decisions 692-701) have still to classify.",
+ "entries": [
+  {
+   "file": "beanie/_moved.py",
+   "kind": "__getattr__",
+   "name": "",
+   "count": 1,
+   "decision": "not classified: baseline of 2026-12-08, its row (rework or exception with Roman's yes) is part of BEANI-744"
+  },
+  {
+   "file": "beanie/_moved.py",
+   "kind": "import_module",
+   "name": "",
+   "count": 1,
+   "decision": "not classified: baseline of 2026-12-08, its row (rework or exception with Roman's yes) is part of BEANI-744"
+  },
+  {
+   "file": "beanie/_odm/database_context.py",
+   "kind": "ContextVar",
+   "name": "",
+   "count": 3,
+   "decision": "not classified: baseline of 2026-12-08, its row (rework or exception with Roman's yes) is part of BEANI-744"
+  },
+  {
+   "file": "beanie/_odm/fields/link.py",
+   "kind": "ContextVar",
+   "name": "",
+   "count": 1,
+   "decision": "allowed exception, Roman 2026-12-09 (BEANI-744 row 6, answer A): the link-cycle ContextVar stays, because pydantic cannot tell a nested serializer what is above it"
+  },
+  {
+   "file": "beanie/_odm/fields/reference.py",
+   "kind": "__getattr__",
+   "name": "",
+   "count": 1,
+   "decision": "not classified: baseline of 2026-12-08, its row (rework or exception with Roman's yes) is part of BEANI-744"
+  },
+  {
+   "file": "beanie/_odm/fields/sensitive_value.py",
+   "kind": "object.__setattr__",
+   "name": "",
+   "count": 2,
+   "decision": "not classified: baseline of 2026-12-08, its row (rework or exception with Roman's yes) is part of BEANI-744"
+  },
+  {
+   "file": "beanie/_odm/interfaces/relations.py",
+   "kind": "setattr()",
+   "name": "",
+   "count": 6,
+   "decision": "not classified: baseline of 2026-12-08, its row (rework or exception with Roman's yes) is part of BEANI-744"
+  },
+  {
+   "file": "beanie/_odm/operators/__init__.py",
+   "kind": "object.__setattr__",
+   "name": "",
+   "count": 1,
+   "decision": "not classified: baseline of 2026-12-08, its row (rework or exception with Roman's yes) is part of BEANI-744"
+  },
+  {
+   "file": "beanie/_odm/refresh.py",
+   "kind": "setattr()",
+   "name": "",
+   "count": 1,
+   "decision": "not classified: baseline of 2026-12-08, its row (rework or exception with Roman's yes) is part of BEANI-744"
+  },
+  {
+   "file": "beanie/_odm/queries/chain.py",
+   "kind": "setattr()",
+   "name": "",
+   "count": 1,
+   "decision": "not classified: baseline of 2026-12-08, its row (rework or exception with Roman's yes) is part of BEANI-744"
+  },
+  {
+   "file": "beanie/_odm/queries/pipeline.py",
+   "kind": "setattr()",
+   "name": "",
+   "count": 1,
+   "decision": "not classified: baseline of 2026-12-08, its row (rework or exception with Roman's yes) is part of BEANI-744"
+  },
+  {
+   "file": "beanie/_odm/queries/spec.py",
+   "kind": "object.__setattr__",
+   "name": "",
+   "count": 2,
+   "decision": "not classified: baseline of 2026-12-08, its row (rework or exception with Roman's yes) is part of BEANI-744"
+  },
+  {
+   "file": "beanie/_odm/settings/base.py",
+   "kind": "object.__setattr__",
+   "name": "",
+   "count": 2,
+   "decision": "not classified: baseline of 2026-12-08, its row (rework or exception with Roman's yes) is part of BEANI-744"
+  },
+  {
+   "file": "beanie/_odm/utils/init/link_detector.py",
+   "kind": "setattr()",
+   "name": "",
+   "count": 1,
+   "decision": "not classified: baseline of 2026-12-08, its row (rework or exception with Roman's yes) is part of BEANI-744"
+  },
+  {
+   "file": "beanie/_odm/utils/init/shared.py",
+   "kind": "import_module",
+   "name": "",
+   "count": 1,
+   "decision": "not classified: baseline of 2026-12-08, its row (rework or exception with Roman's yes) is part of BEANI-744"
+  },
+  {
+   "file": "beanie/_odm/utils/parsing.py",
+   "kind": "object.__setattr__",
+   "name": "",
+   "count": 1,
+   "decision": "not classified: baseline of 2026-12-08, its row (rework or exception with Roman's yes) is part of BEANI-744"
+  },
+  {
+   "file": "beanie/_odm/utils/typing.py",
+   "kind": "setattr()",
+   "name": "",
+   "count": 1,
+   "decision": "not classified: baseline of 2026-12-08, its row (rework or exception with Roman's yes) is part of BEANI-744"
+  },
+  {
+   "file": "beanie/_optional.py",
+   "kind": "import_module",
+   "name": "",
+   "count": 1,
+   "decision": "not classified: baseline of 2026-12-08, its row (rework or exception with Roman's yes) is part of BEANI-744"
+  },
+  {
+   "file": "beanie/platform/admin/_assistant.py",
+   "kind": "os.environ",
+   "name": "",
+   "count": 1,
+   "decision": "allowed, class D (PM 2026-12-10, BEANI-770): OLLAMA_BASE_URL is a documented setting of the Ollama provider (docs/batteries/admin-assistant.md), the address of a local server, with a default"
+  },
+  {
+   "file": "beanie/platform/admin/_keys.py",
+   "kind": "os.environ",
+   "name": "",
+   "count": 1,
+   "decision": "not classified: baseline of 2026-12-08, its row (rework or exception with Roman's yes) is part of BEANI-744"
+  },
+  {
+   "file": "beanie/platform/admin/_notebook_runner.py",
+   "kind": "os.environ",
+   "name": "",
+   "count": 4,
+   "decision": "not classified: baseline of 2026-12-08, its row (rework or exception with Roman's yes) is part of BEANI-744"
+  },
+  {
+   "file": "beanie/platform/admin/_notebooks.py",
+   "kind": "os.environ",
+   "name": "",
+   "count": 2,
+   "decision": "not classified: baseline of 2026-12-08, its row (rework or exception with Roman's yes) is part of BEANI-744"
+  },
+  {
+   "file": "beanie/exceptions/__init__.py",
+   "kind": "__getattr__",
+   "name": "",
+   "count": 1,
+   "decision": "not classified: baseline of 2026-12-08, its row (rework or exception with Roman's yes) is part of BEANI-744"
+  },
+  {
+   "file": "beanie/executors/_admin_server.py",
+   "kind": "os.environ",
+   "name": "",
+   "count": 4,
+   "decision": "not classified: baseline of 2026-12-08, its row (rework or exception with Roman's yes) is part of BEANI-744"
+  },
+  {
+   "file": "beanie/executors/_common.py",
+   "kind": "os.environ",
+   "name": "",
+   "count": 1,
+   "decision": "not classified: baseline of 2026-12-08, its row (rework or exception with Roman's yes) is part of BEANI-744"
+  },
+  {
+   "file": "beanie/executors/_embedding_worker.py",
+   "kind": "import_module",
+   "name": "",
+   "count": 1,
+   "decision": "not classified: baseline of 2026-12-08, its row (rework or exception with Roman's yes) is part of BEANI-744"
+  },
+  {
+   "file": "beanie/executors/_notebook_runner.py",
+   "kind": "os.environ",
+   "name": "",
+   "count": 2,
+   "decision": "not classified: baseline of 2026-12-08, its row (rework or exception with Roman's yes) is part of BEANI-744"
+  },
+  {
+   "file": "beanie/executors/cli.py",
+   "kind": "import_module",
+   "name": "",
+   "count": 1,
+   "decision": "allowed exception, Roman 2026-12-09 (BEANI-744 row 42, answer B): each command is imported only when it is used, so `beanie --help` stays fast"
+  },
+  {
+   "file": "beanie/executors/migrate.py",
+   "kind": "__getattr__",
+   "name": "",
+   "count": 1,
+   "decision": "not classified: baseline of 2026-12-08, its row (rework or exception with Roman's yes) is part of BEANI-744"
+  },
+  {
+   "file": "beanie/executors/migrate.py",
+   "kind": "os.environ",
+   "name": "",
+   "count": 2,
+   "decision": "not classified: baseline of 2026-12-08, its row (rework or exception with Roman's yes) is part of BEANI-744"
+  },
+  {
+   "file": "beanie/platform/introspection/_import.py",
+   "kind": "import_module",
+   "name": "",
+   "count": 1,
+   "decision": "not classified: baseline of 2026-12-08, its row (rework or exception with Roman's yes) is part of BEANI-744"
+  },
+  {
+   "file": "beanie/platform/introspection/_ir.py",
+   "kind": "object.__setattr__",
+   "name": "",
+   "count": 1,
+   "decision": "893 A (Roman, 2026-12-08)"
+  },
+  {
+   "file": "beanie/platform/introspection/_models.py",
+   "kind": "import_module",
+   "name": "",
+   "count": 1,
+   "decision": "not classified: baseline of 2026-12-08, its row (rework or exception with Roman's yes) is part of BEANI-744"
+  },
+  {
+   "file": "beanie/migrations/_controllers/_iterative.py",
+   "kind": "__getattr__",
+   "name": "",
+   "count": 1,
+   "decision": "not classified: baseline of 2026-12-08, its row (rework or exception with Roman's yes) is part of BEANI-744"
+  },
+  {
+   "file": "beanie/migrations/_controllers/_iterative.py",
+   "kind": "object.__setattr__",
+   "name": "",
+   "count": 3,
+   "decision": "not classified: baseline of 2026-12-08, its row (rework or exception with Roman's yes) is part of BEANI-744"
+  },
+  {
+   "file": "beanie/notebook/_guarded.py",
+   "kind": "__getattr__",
+   "name": "",
+   "count": 1,
+   "decision": "not classified: baseline of 2026-12-08, its row (rework or exception with Roman's yes) is part of BEANI-744"
+  },
+  {
+   "file": "beanie/notebook/_session.py",
+   "kind": "os.environ",
+   "name": "",
+   "count": 2,
+   "decision": "not classified: baseline of 2026-12-08, its row (rework or exception with Roman's yes) is part of BEANI-744"
+  },
+  {
+   "file": "beanie/notebook/_kernel/cell.py",
+   "kind": "eval",
+   "name": "",
+   "count": 1,
+   "decision": "BEANI-2342 (row 905 A): folded notebook kernel cell evaluator (existed in notebook/beanie_notebook/cell.py)"
+  },
+  {
+   "file": "beanie/notebook/_kernel/supervisor.py",
+   "kind": "os.environ",
+   "name": "",
+   "count": 2,
+   "decision": "BEANI-2342 (row 905 A): folded notebook kernel supervisor env allow-list (existed in notebook/beanie_notebook/supervisor.py)"
+  },
+  {
+   "file": "beanie/notebook/_kernel/supervisor.py",
+   "kind": "setattr()",
+   "name": "",
+   "count": 1,
+   "decision": "BEANI-2342 (row 905 A): folded notebook kernel supervisor (existed in notebook/beanie_notebook/supervisor.py)"
+  },
+  {
+   "file": "beanie/notebook/_kernel/worker.py",
+   "kind": "os.environ",
+   "name": "",
+   "count": 1,
+   "decision": "BEANI-2342 (row 905 A): folded notebook kernel worker reads BEANIE_NOTEBOOK_MODELS (existed in notebook/beanie_notebook/worker.py)"
+  }
+ ]
+}

@@ -1,0 +1,221 @@
+[project]
+site_name = "Beanie Documentation"
+site_url = "https://docs.beanie.one/"
+repo_url = "https://github.com/BeaniePlatform/beanie"
+docs_dir = "docs"
+site_dir = "site"
+extra_css = ["assets/color_scheme.css"]
+
+nav = [
+    { "Get Started" = [
+        { "Overview" = "index.md" },
+        { "Quickstart" = "odm/quickstart.md" },
+        { "Migrating from 2.x" = "project/migrating-from-2x.md" },
+        { "Versions and compatibility" = "project/versions.md" },
+        { "Licensing" = "project/licensing.md" },
+    ] },
+    { "ODM" = [
+        { "Models & Schema" = [
+            { "Defining a document" = "odm/defining-a-document.md" },
+            { "Names of a model" = "odm/names-of-a-model.md" },
+            { "Collection schema" = "odm/collection-schema.md" },
+            { "Inheritance" = "odm/inheritance.md" },
+            { "Multi-model pattern" = "odm/multi-model.md" },
+            { "Relations" = "odm/relations.md" },
+            { "Indexes" = "odm/indexes.md" },
+            { "Optional indexed fields" = "odm/indexed-optional-upgrade.md" },
+            { "Views" = "odm/views.md" },
+            { "Time series" = "odm/time-series.md" },
+            { "Sensitive fields" = "odm/sensitive.md" },
+            { "Encrypted fields" = "odm/encryption.md" },
+            { "Files" = "odm/files.md" },
+        ] },
+        { "CRUD & Queries" = [
+            { "Inserting" = "odm/insert.md" },
+            { "Finding" = "odm/find.md" },
+            { "Options of a query" = "odm/query-options.md" },
+            { "Pagination" = "odm/pagination.md" },
+            { "Updating" = "odm/update.md" },
+            { "Deleting" = "odm/delete.md" },
+            { "Soft delete" = "odm/soft-delete.md" },
+            { "Aggregation" = "odm/aggregate.md" },
+            { "MongoDB operators in Beanie" = "odm/operators.md" },
+            { "Search" = "odm/atlas-search.md" },
+            { "Vector search" = "odm/vector-search.md" },
+            { "Vector search with LangChain and LlamaIndex" = "odm/vector-search-frameworks.md" },
+            { "Hybrid search" = "odm/hybrid-search.md" },
+            { "Call forms" = "odm/call-forms.md" },
+        ] },
+        { "Runtime & Lifecycle" = [
+            { "Initialization" = "odm/init.md" },
+            { "Several databases" = "odm/multiple-databases.md" },
+            { "Event-based actions" = "odm/actions.md" },
+            { "On save validation" = "odm/on-save-validation.md" },
+            { "State management" = "odm/state-management.md" },
+            { "Revision" = "odm/revision.md" },
+            { "Transactions" = "odm/transactions.md" },
+            { "Atomic operations" = "odm/atomicity.md" },
+            { "Non-atomic & multi-document operations" = "odm/multi-doc-atomicity.md" },
+            { "Sync code" = "odm/sync.md" },
+            { "Migrations" = "odm/migrations.md" },
+            { "Testing your app" = "odm/testing.md" },
+            { "Best practices" = "odm/best-practices.md" },
+        ] },
+        { "Performance" = [
+            { "Reading large documents" = "odm/reading-large-documents.md" },
+            { "Native core" = "odm/native-core.md" },
+            { "Query cache" = "odm/cache.md" },
+            { "Distributed cache" = "batteries/cache.md" },
+        ] },
+    ] },
+    { "Platform" = [
+        { "Platform overview" = "batteries/index.md" },
+        { "Admin" = [
+            { "Overview and quick start" = "batteries/admin.md" },
+            { "Server mode and your site" = "batteries/admin-server.md" },
+            { "Configuration file & flags" = "batteries/admin-config.md" },
+            { "Documents, queries and analysis" = "batteries/admin-data.md" },
+            { "Your models" = "batteries/admin-models.md" },
+            { "The assistant and keys" = "batteries/admin-assistant.md" },
+            { "Docker images" = "batteries/docker-images.md" },
+        ] },
+        { "MCP" = [
+            { "Overview & Quick Start" = "batteries/mcp.md" },
+            { "Queries, Writes & Saved Queries" = "batteries/mcp-tools.md" },
+            { "Server Mode, Roles & Config" = "batteries/mcp-server.md" },
+        ] },
+        { "Notebooks" = [
+            { "The notebook" = "batteries/admin-notebook.md" },
+            { "Notebook modes and security" = "batteries/admin-notebook-security.md" },
+            { "Set up the container notebook" = "batteries/admin-notebook-container.md" },
+            { "How the notebook runs" = "batteries/admin-notebook-how-it-runs.md" },
+            { "Notebook image" = "batteries/admin-notebook-image.md" },
+            { "The container notebook for large teams" = "batteries/admin-notebook-large-teams.md" },
+            { "Jupyter" = "batteries/jupyter.md" },
+        ] },
+        { "CLI & Introspection" = [
+            { "CLI tools" = "batteries/cli.md" },
+            { "Read a live database: inspect, generate and diff" = "odm/inspect-generate-diff.md" },
+        ] },
+    ] },
+    { "Auth" = [
+        { "Overview & Quick Start" = "batteries/auth.md" },
+        { "Passwords & Sessions" = "auth/sessions-and-tokens.md" },
+        { "JWT & API Tokens" = "auth/tokens.md" },
+        { "SSO, OAuth & OIDC" = [
+            { "SSO & OIDC Overview" = "auth/sso-oidc.md" },
+            { "Provider Setup Guides" = "auth/sso-providers.md" },
+        ] },
+        { "MFA & Passkeys" = "auth/mfa-passkeys.md" },
+        { "Roles & Access" = "batteries/roles.md" },
+        { "Web Frameworks & Migration" = "auth/frameworks.md" },
+    ] },
+    { "Frame & Charts" = [
+        { "Overview" = "frame/index.md" },
+        { "Tutorial" = "frame/tutorial.md" },
+        { "When to use Frame" = "frame/when.md" },
+        { "Recipes" = "frame/recipes.md" },
+        { "Longer patterns" = "frame/patterns.md" },
+        { "Same word, other meaning" = "frame/pandas-polars.md" },
+        { "Filter, select and compute" = "frame/columns.md" },
+        { "Group" = "frame/group.md" },
+        { "Join and explode" = "frame/join.md" },
+        { "Reshape" = "frame/reshape.md" },
+        { "Time series" = "frame/series.md" },
+        { "Analysis" = "frame/analysis.md" },
+        { "Sensitive fields" = "frame/sensitive.md" },
+        { "Charts" = "frame/charts.md" },
+        { "Errors and explain" = "frame/errors.md" },
+        { "Reference" = "frame/reference.md" },
+    ] },
+    { "Integrations" = [
+        { "FastAPI" = "batteries/fastapi.md" },
+        { "Starlette" = "batteries/starlette.md" },
+        { "Litestar" = "batteries/litestar.md" },
+        { "Flask" = "batteries/flask.md" },
+        { "GraphQL" = "batteries/graphql.md" },
+        { "Task queue" = "batteries/queue.md" },
+        { "Other queues" = "batteries/other-queues.md" },
+        { "UI apps" = "batteries/ui-apps.md" },
+    ] },
+    { "API & Errors" = [
+        { "Errors" = "odm/errors.md" },
+        { "Document" = "api/document.md" },
+        { "Queries & Operators" = "api/queries.md" },
+        { "Fields & Links" = "api/fields.md" },
+        { "Initialization & Settings" = "api/init.md" },
+    ] },
+    { "Project" = [
+        { "Changelog" = "project/changelog.md" },
+        { "The beanie command" = "project/commands.md" },
+        { "Formats and compatibility" = "project/formats.md" },
+        { "Extending Beanie" = "project/extending-beanie.md" },
+        { "Deprecated in 3.0" = "project/deprecated.md" },
+    ] },
+]
+
+[project.theme]
+name = "material"
+logo = "assets/logo.svg"
+favicon = "assets/favicon.svg"
+features = [
+    "navigation.tabs",
+    "navigation.tabs.sticky",
+    "navigation.sections",
+    "navigation.top",
+    "toc.follow",
+    "search.suggest",
+    "search.highlight",
+    "content.code.copy",
+    "content.code.select",
+    "content.code.annotate",
+    "content.tabs.link",
+]
+
+[[project.theme.palette]]
+scheme = "default"
+primary = "white"
+toggle.icon = "material/toggle-switch"
+toggle.name = "Switch to dark mode"
+
+[[project.theme.palette]]
+scheme = "slate"
+toggle.icon = "material/toggle-switch-off-outline"
+toggle.name = "Switch to light mode"
+
+[project.markdown_extensions.admonition]
+
+[project.markdown_extensions.attr_list]
+
+[project.markdown_extensions.md_in_html]
+
+[project.markdown_extensions."pymdownx.details"]
+
+[project.markdown_extensions."pymdownx.highlight"]
+anchor_linenums = true
+line_spans = "__span"
+pygments_lang_class = true
+
+[project.markdown_extensions."pymdownx.inlinehilite"]
+
+[project.markdown_extensions."pymdownx.snippets"]
+
+[project.markdown_extensions."pymdownx.superfences"]
+custom_fences = [
+    { name = "mermaid", class = "mermaid", format = "pymdownx.superfences.fence_code_format" },
+]
+
+[project.markdown_extensions."pymdownx.tabbed"]
+alternate_style = true
+
+[project.plugins.mkdocstrings.handlers.python]
+paths = ["."]
+
+[project.plugins.mkdocstrings.handlers.python.options]
+docstring_style = "google"
+show_root_heading = true
+show_source = false
+members_order = "source"
+
+[project.extra.version]
+provider = "mike"

@@ -1,0 +1,7 @@
+{% import "_icons.html" as icons %}
+<div class="inline-bar notice notice-warn" id="inline-bar" hidden>
+  {{ icons.icon("pencil") }}<strong data-inline-count></strong><span class="small" data-inline-names></span><span class="small" role="status" data-inline-say></span>
+  <span class="spacer"></span>
+  <button class="btn btn-secondary" type="button" data-inline-cancel-all>{{ icons.icon("x") }}<span>Cancel</span></button>
+  <button class="btn btn-primary" type="button" data-inline-save-all>{{ icons.icon("check") }}<span>Save</span></button>
+</div>

@@ -1,0 +1,56 @@
+{% if principal %}
+{% set hidden_note %}The collection {{ service_collection }} is hidden. {% if hidden_log %}It holds the edit log.{% else %}It appears with the first edit you make.{% endif %}{% endset %}
+{% endif %}
+{% for section in nav %}
+{% set title = section.group or "Collections" %}
+<div class="nav-section">
+<details class="nav-group" data-group="{{ title }}" open>
+<summary class="nav-title">{{ title }}</summary>
+{% for item in section.entries %}
+<a class="nav-link{% if item.name == current %} active{% endif %}" href="{{ base }}c/{{ item.name | urlencode }}"><span class="nav-name">{{ item.label }}</span><span class="nav-count" id="nav-count-{{ item.name }}">{{ item.count | string | num }}</span></a>
+{% endfor %}
+</details>
+{% if loop.first and principal %}
+<details class="nav-info">
+  <summary class="nav-info-btn" aria-label="Hidden service collection info" title="{{ hidden_note }}">i</summary>
+  <div class="nav-info-pop">The collection <span class="mono">{{ service_collection }}</span> is hidden. {% if hidden_log %}It holds the edit log.{% else %}It appears with the first edit you make.{% endif %}</div>
+</details>
+{% endif %}
+</div>
+{% else %}
+<div class="nav-section">
+<details class="nav-group" data-group="Collections" open>
+<summary class="nav-title">Collections</summary>
+<span class="nav-empty">none yet</span>
+</details>
+{% if principal %}
+<details class="nav-info">
+  <summary class="nav-info-btn" aria-label="Hidden service collection info" title="{{ hidden_note }}">i</summary>
+  <div class="nav-info-pop">The collection <span class="mono">{{ service_collection }}</span> is hidden. {% if hidden_log %}It holds the edit log.{% else %}It appears with the first edit you make.{% endif %}</div>
+</details>
+{% endif %}
+</div>
+{% endfor %}
+{% if saved_nav %}
+<div class="nav-divider"></div>
+<details class="nav-group" data-group="Saved queries" open>
+<summary class="nav-title">Saved queries</summary>
+{% for query in saved_nav %}<a class="nav-link" href="{{ query.href }}"><span class="nav-name">{{ query.name }}</span></a>{% endfor %}
+</details>
+{% endif %}
+{% if principal %}
+{% if notebook_link %}
+<div class="nav-divider"></div>
+<details class="nav-group" data-group="Tools" open>
+<summary class="nav-title">Tools</summary>
+<a class="nav-link{% if tab == 'notebook' %} active{% endif %}" href="{{ base }}notebook"><span class="nav-name">Notebook</span></a>
+</details>
+{% endif %}
+{% if assistant_link %}
+<div class="nav-divider"></div>
+<details class="nav-group" data-group="AI" open>
+<summary class="nav-title">AI</summary>
+<a class="nav-link{% if tab == 'keys' %} active{% endif %}" href="{{ base }}keys"><span class="nav-name">Keys</span></a>
+</details>
+{% endif %}
+{% endif %}

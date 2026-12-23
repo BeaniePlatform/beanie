@@ -1,0 +1,6 @@
+target/
+*.so
+*.pyd
+*.pdb
+*.profraw
+

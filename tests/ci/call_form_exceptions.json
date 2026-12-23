@@ -1,0 +1,10 @@
+[
+ "beanie._odm.fields.search.SearchIndex.__init__:var-keyword:data",
+ "beanie._odm.operators.find.element.Exists.__init__:bool-by-position:value",
+ "beanie.auth._tokens.Session.__init__:var-keyword:data",
+ "beanie.auth.external.Create.__init__:var-keyword:data",
+ "beanie.auth.external.Lookup.__init__:var-keyword:data",
+ "beanie.auth.oauth._assurance.Assurance.__init__:var-keyword:data",
+ "beanie.platform.admin._app.AdminConfig.__init__:var-keyword:data",
+ "beanie.platform.admin._panel_sessions.SessionSettings.__init__:var-keyword:data"
+]

@@ -1,0 +1,17 @@
+# Settings of the MCP server in the image (#744). Copy it, mount it read only
+# at /config/mcp.toml, and pass --config /config/mcp.toml.
+# The connection string and the keys are never written here: the connection
+# string comes from --connection-string-file, the keys from BEANIE_KEYS.
+
+# The models the server shows: the module of your own image (see "Your own
+# models" in docs/batteries/docker-images.md). A collection without a model
+# is not shown, so the server does not start without this line.
+models = ["myapp.models"]
+
+# The server in the image listens on every address of its container. A token
+# travels in a header, so it refuses plain HTTP on such an address unless a
+# proxy ends TLS: say so here and name the proxy. Put your own proxy address
+# in forwarded_allow_ips.
+[server]
+proxy_headers = true
+forwarded_allow_ips = "172.16.0.0/12"

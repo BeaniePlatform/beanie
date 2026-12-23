@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 480" role="img" width="980" height="480">
+<title>The life of a notebook and of its container</title>
+<desc>A timeline in five steps: create a notebook, open it so that the runner starts the container, run a cell, idle until the container is stopped after the idle time, and stop. Below it the ways a container ends early: the person signs out, the panel does not vouch for the person for 30 seconds, or the panel restarts. At the bottom, what stays (the cells, an exported file) and what is lost (the variables of the process, and every notebook when the panel restarts).</desc>
+<style>
+:root { --bg: #ffffff; --box: #eef2f7; --ink: #1b2430; --line: #5b6b7d; --accent: #0b5cad; --planned: #fff4d6; }
+@media (prefers-color-scheme: dark) { :root { --bg: #14181f; --box: #232b36; --ink: #e8edf3; --line: #9aa8b8; --accent: #6fb1ff; --planned: #3a3220; } }
+text { fill: var(--ink); font-family: system-ui, sans-serif; font-size: 13px; }
+.small { font-size: 12px; }
+.title { font-weight: 600; }
+.bg { fill: var(--bg); }
+.box { fill: var(--box); stroke: var(--line); stroke-width: 1.5; }
+.plan { fill: var(--planned); stroke: var(--line); stroke-width: 1.5; stroke-dasharray: 6 4; }
+.ln { stroke: var(--line); stroke-width: 1.5; fill: none; }
+.key { stroke: var(--accent); stroke-width: 2.2; fill: none; }
+.dash { stroke: var(--line); stroke-width: 1.5; fill: none; stroke-dasharray: 6 4; }
+.hd { fill: var(--line); }
+.hk { fill: var(--accent); }
+</style>
+<rect class="bg" x="0" y="0" width="980" height="480"/>
+<rect class="box" x="20" y="50" width="160" height="90" rx="8"/>
+<text class="title" x="100.0" y="82" text-anchor="middle">1 create</text>
+<text class="small" x="100.0" y="99" text-anchor="middle">a notebook in the</text>
+<text class="small" x="100.0" y="116" text-anchor="middle">memory of the panel</text>
+<path class="key" d="M180 95 L210 95"/>
+<polygon class="hk" points="210,95 201.7,98.5 201.7,91.5"/>
+<rect class="box" x="210" y="50" width="160" height="90" rx="8"/>
+<text class="title" x="290.0" y="82" text-anchor="middle">2 open</text>
+<text class="small" x="290.0" y="99" text-anchor="middle">the runner starts</text>
+<text class="small" x="290.0" y="116" text-anchor="middle">the container</text>
+<path class="key" d="M370 95 L400 95"/>
+<polygon class="hk" points="400,95 391.7,98.5 391.7,91.5"/>
+<rect class="box" x="400" y="50" width="160" height="90" rx="8"/>
+<text class="title" x="480.0" y="82" text-anchor="middle">3 run a cell</text>
+<text class="small" x="480.0" y="99" text-anchor="middle">limit 600 s</text>
+<text class="small" x="480.0" y="116" text-anchor="middle">(--cell-seconds)</text>
+<path class="key" d="M560 95 L590 95"/>
+<polygon class="hk" points="590,95 581.7,98.5 581.7,91.5"/>
+<rect class="box" x="590" y="50" width="160" height="90" rx="8"/>
+<text class="title" x="670.0" y="82" text-anchor="middle">4 idle</text>
+<text class="small" x="670.0" y="99" text-anchor="middle">30 minutes: the</text>
+<text class="small" x="670.0" y="116" text-anchor="middle">process is ended</text>
+<path class="key" d="M750 95 L780 95"/>
+<polygon class="hk" points="780,95 771.7,98.5 771.7,91.5"/>
+<rect class="box" x="780" y="50" width="160" height="90" rx="8"/>
+<text class="title" x="860.0" y="82" text-anchor="middle">5 stop</text>
+<text class="small" x="860.0" y="99" text-anchor="middle">the container is</text>
+<text class="small" x="860.0" y="116" text-anchor="middle">stopped, removed</text>
+<text class="title" x="20" y="185" text-anchor="start">The container also ends early when:</text>
+<rect class="box" x="20" y="200" width="215" height="70" rx="8"/>
+<text class="small" x="127.5" y="230" text-anchor="middle">sign out</text>
+<text class="small" x="127.5" y="248" text-anchor="middle">of the panel</text>
+<rect class="box" x="255" y="200" width="215" height="70" rx="8"/>
+<text class="small" x="362.5" y="230" text-anchor="middle">the panel does not vouch</text>
+<text class="small" x="362.5" y="248" text-anchor="middle">for the person for 30 s</text>
+<rect class="box" x="490" y="200" width="215" height="70" rx="8"/>
+<text class="small" x="597.5" y="230" text-anchor="middle">the person loses</text>
+<text class="small" x="597.5" y="248" text-anchor="middle">the right</text>
+<rect class="box" x="725" y="200" width="215" height="70" rx="8"/>
+<text class="small" x="832.5" y="230" text-anchor="middle">the panel restarts</text>
+<text class="small" x="832.5" y="248" text-anchor="middle">(a new start number)</text>
+<rect class="box" x="20" y="320" width="440" height="120" rx="8"/>
+<text class="title" x="240.0" y="358" text-anchor="middle">stays</text>
+<text class="small" x="240.0" y="376" text-anchor="middle">the text of the cells (until the panel restarts)</text>
+<text class="small" x="240.0" y="392" text-anchor="middle">an exported .ipynb file</text>
+<text class="small" x="240.0" y="410" text-anchor="middle">the journal of starts and stops</text>
+<rect class="box" x="500" y="320" width="460" height="120" rx="8"/>
+<text class="title" x="730.0" y="358" text-anchor="middle">is lost</text>
+<text class="small" x="730.0" y="376" text-anchor="middle">the variables of the process (on stop, restart, idle)</text>
+<text class="small" x="730.0" y="392" text-anchor="middle">every notebook, when the panel restarts</text>
+<text class="small" x="730.0" y="410" text-anchor="middle">(the notebooks live in the memory of the panel)</text>
+</svg>

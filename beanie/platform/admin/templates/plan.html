@@ -1,0 +1,7 @@
+{% if how == "index" %}
+<span class="muted">read through the index <span class="mono">{{ index }}</span></span>
+{% elif how == "collection" %}
+<span class="badge badge-warn">reads the whole collection</span>
+{% else %}
+<span class="muted">how it is read is not known</span>
+{% endif %}

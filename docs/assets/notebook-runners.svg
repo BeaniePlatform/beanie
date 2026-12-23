@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 465" role="img" width="900" height="465">
+<title>Several runners</title>
+<desc>The panel holds a list of runners, each on its own host. For each person it chooses one runner from the name of the person, and that person&#x27;s container lives there. When a host fails, only the people of that runner are stopped, and the message names the runner.</desc>
+<style>
+:root { --bg: #ffffff; --box: #eef2f7; --ink: #1b2430; --line: #5b6b7d; --accent: #0b5cad; --planned: #fff4d6; }
+@media (prefers-color-scheme: dark) { :root { --bg: #14181f; --box: #232b36; --ink: #e8edf3; --line: #9aa8b8; --accent: #6fb1ff; --planned: #3a3220; } }
+text { fill: var(--ink); font-family: system-ui, sans-serif; font-size: 13px; }
+.small { font-size: 12px; }
+.title { font-weight: 600; }
+.bg { fill: var(--bg); }
+.box { fill: var(--box); stroke: var(--line); stroke-width: 1.5; }
+.plan { fill: var(--planned); stroke: var(--line); stroke-width: 1.5; }
+.ln { stroke: var(--line); stroke-width: 1.5; fill: none; }
+.key { stroke: var(--accent); stroke-width: 2.2; fill: none; }
+.dash { stroke: var(--line); stroke-width: 1.5; fill: none; }
+.hd { fill: var(--line); }
+.hk { fill: var(--accent); }
+</style>
+<rect class="bg" x="0" y="0" width="900" height="465"/>
+<text class="title" x="20" y="28" text-anchor="start">several runners</text>
+<rect class="box" x="20" y="150" width="170" height="80" rx="8"/>
+<text class="title" x="105.0" y="186" text-anchor="middle">panel</text>
+<text class="small" x="105.0" y="202" text-anchor="middle">list of runners</text>
+<rect class="plan" x="420" y="50" width="200" height="90" rx="8"/>
+<text class="title" x="520.0" y="90" text-anchor="middle">runner 1</text>
+<text class="small" x="520.0" y="108" text-anchor="middle">host A</text>
+<path class="dash" d="M192 190 L418 95"/>
+<polygon class="hd" points="418,95 411.7,101.4 409.0,95.0"/>
+<rect class="box" x="680" y="65" width="190" height="60" rx="8"/>
+<text class="small" x="775.0" y="90" text-anchor="middle">containers of the</text>
+<text class="small" x="775.0" y="108" text-anchor="middle">people on this runner</text>
+<path class="ln" d="M620 95 L678 95"/>
+<polygon class="hd" points="678,95 669.7,98.5 669.7,91.5"/>
+<rect class="plan" x="420" y="160" width="200" height="90" rx="8"/>
+<text class="title" x="520.0" y="200" text-anchor="middle">runner 2</text>
+<text class="small" x="520.0" y="218" text-anchor="middle">host B</text>
+<path class="key" d="M192 190 L418 205"/>
+<polygon class="hk" points="418,205 409.5,207.9 410.0,201.0"/>
+<rect class="box" x="680" y="175" width="190" height="60" rx="8"/>
+<text class="small" x="775.0" y="200" text-anchor="middle">containers of the</text>
+<text class="small" x="775.0" y="218" text-anchor="middle">people on this runner</text>
+<path class="ln" d="M620 205 L678 205"/>
+<polygon class="hd" points="678,205 669.7,208.5 669.7,201.5"/>
+<rect class="plan" x="420" y="270" width="200" height="90" rx="8"/>
+<text class="title" x="520.0" y="310" text-anchor="middle">runner 3</text>
+<text class="small" x="520.0" y="328" text-anchor="middle">host C</text>
+<path class="dash" d="M192 190 L418 315"/>
+<polygon class="hd" points="418,315 409.0,314.1 412.4,307.9"/>
+<rect class="box" x="680" y="285" width="190" height="60" rx="8"/>
+<text class="small" x="775.0" y="310" text-anchor="middle">containers of the</text>
+<text class="small" x="775.0" y="328" text-anchor="middle">people on this runner</text>
+<path class="ln" d="M620 315 L678 315"/>
+<polygon class="hd" points="678,315 669.7,318.5 669.7,311.5"/>
+<text class="small title" x="105" y="262" text-anchor="middle">choice by person</text>
+<text class="small" x="105" y="280" text-anchor="middle">(the same person, the same runner)</text>
+<rect class="box" x="20" y="375" width="850" height="60" rx="8"/>
+<text class="title" x="445.0" y="400" text-anchor="middle">host fails</text>
+<text class="small" x="445.0" y="418" text-anchor="middle">only the people of that runner are stopped; the message names the runner</text>
+</svg>

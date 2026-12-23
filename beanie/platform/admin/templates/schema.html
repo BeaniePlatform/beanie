@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block content %}
+{% include "_tabs.html" %}
+
+{% for problem in problems %}
+<div class="notice notice-danger" role="alert">{{ problem }}</div>
+{% endfor %}
+
+{% for note in notes %}
+<div class="callout callout-info">{{ note }}</div>
+{% endfor %}
+
+{% for warning in warnings %}
+<div class="callout callout-warn">
+  <span><strong>{{ warning.head }}</strong> {{ warning.text }}</span>
+  <span class="spacer"></span>
+  {% for label, url in warning.links %}<a class="callout-link" href="{{ url }}">{{ label }}</a>{% endfor %}
+</div>
+{% endfor %}
+
+<div class="schema-split">
+  <div class="schema-card">
+    <div class="schema-head"><span>field</span><span>types</span><span>present</span><span>notes</span></div>
+    {% for row in rows %}
+    <div class="schema-row sd-{{ row.depth }}">
+      <span class="mono">{{ row.path }}</span>
+      <span class="schema-types">
+        <span class="seg-bar">{% for seg in row.segments %}<span class="seg {{ seg.css }} w-{{ [seg.width | float | round | int, 1] | max }}"></span>{% endfor %}</span>
+        <span class="schema-types-text" title="{{ row.types }}">{{ row.types }}</span>
+      </span>
+      <span class="mono present">{{ row.present }}</span>
+      <span class="schema-tags">{% for tag in row.tags %}<span class="tag tag-{{ tag.css }}">{{ tag.text }}</span>{% else %}<span class="muted">&ndash;</span>{% endfor %}</span>
+    </div>
+    {% else %}
+    <div class="schema-row"><span class="muted">No fields were found.</span></div>
+    {% endfor %}
+  </div>
+
+  <div class="schema-side">
+    <div class="side-card">
+      <div class="side-title">Indexes</div>
+      {% for index in side_indexes %}
+      <div class="index-item">
+        <span class="mono">{{ index.name }}</span>
+        <span class="index-note index-{{ index.tone }}">{{ index.note }}</span>
+      </div>
+      {% else %}
+      <span class="muted">This collection has no indexes.</span>
+      {% endfor %}
+    </div>
+    <div class="side-card model-card">
+      <div class="side-title-row"><span class="side-title">Beanie model</span><button class="link-button" type="button" data-copy="#model-code">Copy code</button></div>
+      <pre class="model-code" id="model-code">{{ code }}</pre>
+      <div class="muted small">generated from the schema above; mixed types are marked for you to decide</div>
+    </div>
+  </div>
+</div>
+{% endblock %}

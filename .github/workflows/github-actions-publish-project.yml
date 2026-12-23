@@ -6,21 +6,38 @@ on:
         description: "Existing annotated release tag (for example, 2.2.0)"
         required: true
         type: string
+permissions:
+  contents: read
 jobs:
+  # the SBOMs and release license scan; the publish job waits for both
+  sbom:
+    if: github.triggering_actor == 'roman-right' && github.ref == 'refs/heads/main'
+    uses: ./.github/workflows/sbom.yml
+    with:
+      ref: refs/tags/${{ inputs.tag }}
+  licenses:
+    if: github.triggering_actor == 'roman-right' && github.ref == 'refs/heads/main'
+    uses: ./.github/workflows/licenses.yml
+    with:
+      ref: refs/tags/${{ inputs.tag }}
+      release: true
   publish_project:
-    # Releases are intentionally created only by the project owner.
-    if: github.actor == 'roman-right'
+    needs: [sbom, licenses]
+    # Releases are intentionally created only by the project owner from main.
+    if: github.triggering_actor == 'roman-right' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     environment: pypi
     permissions:
       contents: read
       id-token: write
+      # for the signed build provenance (GitHub artifact attestations)
+      attestations: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           ref: refs/tags/${{ inputs.tag }}
           fetch-depth: 0
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
           python-version: "3.12"
       - name: verify release tag
@@ -35,6 +52,13 @@ jobs:
         run: python -m pip install flit
       - name: build
         run: flit build
+      - name: check publish leaks
+        run: |
+          python -m pip install packaging
+          python scripts/check_publish_leaks.py \
+            --wheel dist/*.whl \
+            --sdist dist/*.tar.gz \
+            --images --docs
       - name: verify built package version
         env:
           RELEASE_TAG: ${{ inputs.tag }}
@@ -42,5 +66,27 @@ jobs:
           python scripts/verify_package_version.py \
             --wheel dist/*.whl \
             --expected "$RELEASE_TAG"
+      # What a buyer can check, whatever the channel the files go through:
+      # the files were built by this workflow from this tag.
+      - name: get the SBOMs of the release
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          pattern: sbom-*
+          path: sboms
+          merge-multiple: true
+      - name: sign the build provenance of the package and the SBOMs
+        uses: actions/attest-build-provenance@e8998f949152b193b063cb0ec769d69d929409be # v2
+        with:
+          subject-path: |
+            dist/*
+            sboms/*.cdx.json
+      - name: sign the SBOM of the core install as the SBOM of the wheel
+        uses: actions/attest-sbom@bd218ad0dbcb3e146bd073d1d9c6d78e08aa8a0b # v2
+        with:
+          subject-path: dist/*.whl
+          sbom-path: sboms/sbom-python-core.cdx.json
       - name: publish to PyPI
-        uses: pypa/gh-action-pypi-publish@release/v1
+        uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # release/v1
+        with:
+          # PEP 740 attestations of the upload (Trusted Publisher)
+          attestations: true

@@ -1,0 +1,60 @@
+{% if cell.kind == "text" %}
+<section class="nb-cell nb-text-cell" id="cell-{{ cell.id }}" aria-label="Text cell {{ cell.id }}">
+  <span class="nb-in"></span>
+  <div class="nb-main">
+    <label class="visually-hidden" for="code-{{ cell.id }}">Text of cell {{ cell.id }}</label>
+    <textarea class="nb-text" id="code-{{ cell.id }}" name="code" rows="{{ [cell.code.splitlines() | length, 1] | max }}" maxlength="{{ max_code }}" placeholder="Write a title or a note" spellcheck="false" autocomplete="off"
+              hx-post="{{ base }}notebook/{{ nb.id }}/cells/{{ cell.id }}/code" hx-trigger="change" hx-swap="none">{{ cell.code }}</textarea>
+    <div class="nb-tools">
+      <form method="post" action="{{ base }}notebook/{{ nb.id }}/cells" class="inline">
+        <input type="hidden" name="after" value="{{ cell.id }}">
+        <button class="btn btn-quiet" type="submit">Add below</button>
+      </form>
+      <form method="post" action="{{ base }}notebook/{{ nb.id }}/cells/{{ cell.id }}/delete" class="inline">
+        <button class="btn btn-quiet btn-danger-text" type="submit">Delete cell</button>
+      </form>
+    </div>
+  </div>
+</section>
+{% else %}
+<section class="nb-cell" id="cell-{{ cell.id }}" aria-label="Cell {{ cell.id }}">
+  <span class="nb-in">{% if cell.count %}In [{{ cell.count }}]{% endif %}</span>
+  <div class="nb-main">
+    <div class="nb-card">
+      <form class="nb-form" method="post" action="{{ base }}notebook/{{ nb.id }}/cells/{{ cell.id }}/run"
+            hx-post="{{ base }}notebook/{{ nb.id }}/cells/{{ cell.id }}/run"
+            hx-target="#cell-{{ cell.id }}" hx-swap="outerHTML" hx-disabled-elt="find button" hx-disinherit="hx-disabled-elt">
+        <div class="nb-bar">
+          <button class="btn btn-secondary btn-small" type="submit"{% if readiness and not readiness.ready %} disabled aria-disabled="true"{% endif %}>Run</button>
+          <span class="muted small">Shift+Enter runs the cell</span>
+        </div>
+        <label class="visually-hidden" for="code-{{ cell.id }}">Code of cell {{ cell.id }}</label>
+        <div class="code-editor-wrap nb-editor-wrap" data-code-editor="python" data-code-context="python">
+          <pre class="code-editor-highlight nb-code-highlight mono" aria-hidden="true">{{ highlight_python(cell.code) }}</pre>
+          <textarea class="nb-code mono" id="code-{{ cell.id }}" name="code" rows="{{ [cell.code.splitlines() | length, 2] | max }}" maxlength="{{ max_code }}" spellcheck="false" autocomplete="off"
+                    hx-post="{{ base }}notebook/{{ nb.id }}/cells/{{ cell.id }}/code" hx-trigger="change" hx-swap="none">{{ cell.code }}</textarea>
+          <ul class="ac-menu" role="listbox" hidden></ul>
+        </div>
+        <div class="editor-issue" role="status" hidden></div>
+      </form>
+      {% if cell.note %}<div class="nb-note" role="status">{{ cell.note }}</div>{% endif %}
+      {% if cell.hidden %}
+      <div class="nb-note muted" role="status">{{ cell.hidden }}</div>
+      {% else %}
+      {% include "_nb_output.html" %}
+      {% if cell.error %}<pre class="nb-pre nb-error mono" role="alert">{{ cell.error.trace }}</pre>{% endif %}
+      {% endif %}
+      {% if cell.unsaved %}<div class="nb-note muted" role="status">{{ cell.unsaved }}</div>{% endif %}
+    </div>
+    <div class="nb-tools">
+      <form method="post" action="{{ base }}notebook/{{ nb.id }}/cells" class="inline">
+        <input type="hidden" name="after" value="{{ cell.id }}">
+        <button class="btn btn-quiet" type="submit">Add below</button>
+      </form>
+      <form method="post" action="{{ base }}notebook/{{ nb.id }}/cells/{{ cell.id }}/delete" class="inline">
+        <button class="btn btn-quiet btn-danger-text" type="submit">Delete cell</button>
+      </form>
+    </div>
+  </div>
+</section>
+{% endif %}
