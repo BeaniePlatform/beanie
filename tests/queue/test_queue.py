@@ -1,8 +1,8 @@
 import asyncio
 
 import pytest
-from beanie.queue import State
 
+from beanie.queue import State
 from tests.queue.models import FailingTask, SimpleTask
 
 pytestmark = pytest.mark.filterwarnings(

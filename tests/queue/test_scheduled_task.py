@@ -2,8 +2,8 @@ import asyncio
 from datetime import datetime, timedelta
 
 import pytest
-from beanie.queue import State
 
+from beanie.queue import State
 from tests.queue.models import ScheduledTaskWithInterval, SimpleScheduledTask
 
 pytestmark = pytest.mark.filterwarnings(
