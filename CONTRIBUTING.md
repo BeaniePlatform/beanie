@@ -1,16 +1,16 @@
 # Contributing to Beanie 3
 
-We welcome **bug reports**, **minimal reproductions**, **feature requests**, and **documentation feedback** via [GitHub Issues](https://github.com/BeaniePlatform/beanie/issues) and [GitHub Discussions](https://github.com/BeaniePlatform/beanie/discussions).
+We welcome **bug reports**, **minimal reproductions**, **feature requests**, and **documentation feedback** via [GitHub Issues](https://github.com/BeaniePlatform/beanie/issues).
 
 ## Pull Requests and Patches
 
 To keep Beanie 3's licensing and intellectual property chain completely clean, **we do not accept external pull requests** on this repository. Please open an issue with a clear description and minimal reproduction instead, and the maintainers will implement fixes and features directly.
 
-Do **not** paste or attach implementation patches, full replacement code, or pull-request-style diffs in issues or discussions.
+Do **not** paste or attach implementation patches, full replacement code, or pull-request-style diffs in issues.
 
 ## What Not to Submit
 
-When opening an issue or discussion, do **not** include:
+When opening an issue, do **not** include:
 
 - Proprietary, confidential, or third-party code you do not have the right to share publicly.
 - Credentials, API keys, connection strings with passwords, tokens, or certificates.

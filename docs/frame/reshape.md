@@ -16,8 +16,7 @@ class ArchivedOrder(Document):
     paid: float
     refunded: float
 
-    class Settings:
-        name = "archived_orders"
+    beanie_config = DocumentConfig(name="archived_orders")
 ```
 
 ## unique

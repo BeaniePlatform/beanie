@@ -37,7 +37,7 @@ from typing import Annotated
 
 from pymongo import AsyncMongoClient
 
-from beanie import Document, init_beanie
+from beanie import Document, DocumentConfig, init_beanie
 from beanie.fields import AesSiv, Encrypted, Indexed, Keys, Sensitive
 
 
@@ -46,10 +46,11 @@ class Customer(Document):
     tax_id: Annotated[str, Encrypted(AesSiv())]
     plan: str = "starter"
 
-    class Settings:
-        name = "customers"
-        use_soft_delete = True
-        use_state_management = True
+    beanie_config = DocumentConfig(
+        name="customers",
+        use_soft_delete=True,
+        use_state_management=True,
+    )
 
 
 async def main() -> None:
@@ -114,7 +115,7 @@ beanie mcp   --models app.models --connection-string mongodb://localhost:27017/a
 
 - [Website & examples](https://beanie.one) | [Documentation](https://docs.beanie.one) | [Quickstart](https://docs.beanie.one/latest/odm/quickstart/)
 - [Migrating from 2.x](https://docs.beanie.one/latest/project/migrating-from-2x/) | [Changelog](https://docs.beanie.one/latest/project/changelog/)
-- [GitHub Discussions](https://github.com/BeaniePlatform/beanie/discussions) | [GitHub Issues](https://github.com/BeaniePlatform/beanie/issues)
+- [GitHub Issues](https://github.com/BeaniePlatform/beanie/issues)
 
 ## License
 

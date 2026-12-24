@@ -105,7 +105,7 @@ The server searches the encrypted field without seeing it. A field answers **one
 ```python
 from typing import Annotated
 
-from beanie import Document
+from beanie import Document, DocumentConfig
 from beanie.fields import Encrypted, MongoQueryable, QueryRange, Search
 
 
@@ -118,7 +118,7 @@ class Patient(Document):
 - `Search.EQUALITY` answers `==` on a `str`, an `int` or a `datetime`.
 - `QueryRange(min, max)` answers `==`, `<`, `<=`, `>` and `>=` on an `int` or a `datetime`. The bounds are set when the collection is made and cannot change. A value outside them is refused. A float or a Decimal has no range in 3.0.
 
-`init_beanie` makes the collection with `encryptedFields` built from the model, and checks that an existing one was made for the same fields, kinds, bounds and keys. A plain collection cannot become a queryable one: copy its documents into a new collection (a new `name` in `Settings`). The data keys are kept in `__keyVault`, like the ones of `MongoExplicit`. The values and the search payloads are made by libmongocrypt in your process, so no Enterprise feature is used.
+`init_beanie` makes the collection with `encryptedFields` built from the model, and checks that an existing one was made for the same fields, kinds, bounds and keys. A plain collection cannot become a queryable one: copy its documents into a new collection (a new `name` in `DocumentConfig`). The data keys are kept in `__keyVault`, like the ones of `MongoExplicit`. The values and the search payloads are made by libmongocrypt in your process, so no Enterprise feature is used.
 
 **The client.** The driver must decrypt what it reads, so the client needs `auto_encryption_opts`. There are two ways, and a third for your own needs:
 
@@ -162,17 +162,15 @@ class OldPatient(Document):  # the plain collection, as it is
     ssn: str
     age: int
 
-    class Settings:
-        name = "patients"
+    beanie_config = DocumentConfig(name="patients")
 
 
-class Patient(Document):  # the new one: another name in Settings
+class Patient(Document):  # the new one: another name in DocumentConfig
     name: str
     ssn: Annotated[str, Encrypted(MongoQueryable(Search.EQUALITY))]
     age: Annotated[int, Encrypted(MongoQueryable(QueryRange(0, 150)))]
 
-    class Settings:
-        name = "patients_qe"
+    beanie_config = DocumentConfig(name="patients_qe")
 
 
 await init_beanie(
