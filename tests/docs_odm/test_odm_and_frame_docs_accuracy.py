@@ -153,8 +153,9 @@ def test_frame_columns_doc_replaces_broken_concat_and_raw_dict_examples():
 def test_quickstart_install_command_matches_native_core():
     quickstart = ODM_QUICKSTART.read_text(encoding="utf-8")
     native_core = ODM_NATIVE_CORE.read_text(encoding="utf-8")
-    assert "pip install beanie beanie-core" in native_core
-    assert "pip install beanie beanie-core" in quickstart
+    assert 'pip install --pre "beanie>=3.0.0b1"' in native_core
+    assert 'pip install --pre "beanie>=3.0.0b1"' in quickstart
+    assert "beanie-core" in quickstart
     assert "native-core.md" in quickstart
 
 

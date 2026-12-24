@@ -44,6 +44,7 @@ ALLOWED = {
     "beanie/_odm/database_context.py:_entered": "entries of the Database blocks that are open in this context",
     "beanie/_odm/fields/sensitive.py:_adapters": "weak memo of the adapter of a class field, a pure function of the class",
     "beanie/_odm/fields/sensitive.py:_cache": "weak memo of the markers of a resolved class",
+    "beanie/_odm/settings/config.py:_WARNED_SETTINGS": "weak, by class: classes already warned about legacy Settings; a new class starts absent",
     "beanie/_odm/settings/renamed.py:_told": "weak, by class: the old names a class was told about, a new class starts empty",
     "beanie/_odm/utils/pre_init_links.py:_HAS_LINKS": "weak memo by class, a pure function of the class",
     "beanie/_odm/utils/raw_decode.py:_raw_collections": "memo of the raw view of a collection, dropped when the collection is freed",

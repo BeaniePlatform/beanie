@@ -181,7 +181,7 @@ async def test_adm_61_a_person_reaches_nothing_of_another_and_approvals_follow_t
     # bob sees none of it: not the query, the chat or the key
     assert "count_all" not in (await bob.get("/c/pe_orders/query")).text
     used = await bob.get("/c/pe_orders/query?use=count_all")
-    assert '"$count"' not in unescape(used.text)
+    assert '"$count": "n"' not in unescape(used.text)
     removed = await bob.post(
         "/c/pe_orders/query/delete", data={"name": "count_all"}
     )
@@ -553,7 +553,13 @@ async def test_adm_89_a_restart_keeps_the_session_the_query_the_chat_the_key_and
         assert "lamp-before" in unescape(history.text)
         entries = await scratch_db[
             journal_collection("_beanie_admin")
-        ].count_documents({"security": False, "collection": "pe_orders"})
+        ].count_documents(
+            {
+                "security": False,
+                "collection": "pe_orders",
+                "action": {"$ne": "saved_save"},
+            }
+        )
         assert entries == 1
 
 
@@ -613,7 +619,7 @@ async def test_adm_64_a_person_who_loses_the_right_in_flight_writes_nothing(
     )
     await accounts.create_role(writer)
     await accounts.create_user("ed", [writer.name], password=PASSWORD)
-    provider = script(
+    script(
         call(
             "change",
             way="query",
@@ -661,14 +667,12 @@ async def test_adm_64_a_person_who_loses_the_right_in_flight_writes_nothing(
     )
     assert saved.status_code == 403
     assert (
-        "does not allow you to change documents in this collection"
+        "Change is not among the rights you hold on 'pe_orders'"
         in saved.json()["error"]
     )
     decided = await ed.post("/assistant/decide", data={"verdict": "approve"})
-    assert decided.status_code == 200
-    answer = json.loads(provider.seen[-1])[-1]
-    assert answer["role"] == "tool"
-    assert "Unknown tool name: 'change'" in answer["content"]
+    assert decided.status_code == 400
+    assert "This change cannot be approved any more" in decided.text
     assert [d["item"] async for d in scratch_db["pe_orders"].find()] == [
         "lamp",
         "desk",

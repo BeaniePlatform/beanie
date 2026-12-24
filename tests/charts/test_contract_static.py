@@ -156,7 +156,7 @@ def test_the_notice_and_the_docs_name_resvg_and_its_license():
     )
     assert "made with resvg-py (MIT)" in page
     pyproject = (REPOSITORY / "pyproject.toml").read_text(encoding="utf-8")
-    assert "check the licenses of the wheel again" in pyproject
+    assert "re-check the licenses of its bundled" in pyproject
 
 
 ADMIN_CSS = (

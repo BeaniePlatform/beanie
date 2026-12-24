@@ -231,11 +231,18 @@ def test_generate_app_cli_never_embeds_connection_uri_or_credentials(
     tmp_path: Path,
 ):
     name = unique_database_name("contract_cred")
-    client = MongoClient(server_dsn())
+    client: MongoClient[dict[str, object]] = MongoClient(server_dsn())
     db = client[name]
     db["accounts"].insert_one({"username": "alice"})
     try:
         base = urlsplit(_server_base_uri())
+        sentinel = "beanie_cred_probe_sentinel"
+        query = (
+            f"{base.query}&appName={sentinel}"
+            if base.query
+            else f"appName={sentinel}"
+        )
+        probe_uri = urlunsplit(base._replace(query=query))
         out_dir = tmp_path / "cred_app"
         res = CliRunner().invoke(
             cli,
@@ -243,7 +250,7 @@ def test_generate_app_cli_never_embeds_connection_uri_or_credentials(
                 "generate",
                 "app",
                 "--connection-string",
-                _server_base_uri(),
+                probe_uri,
                 "--database",
                 name,
                 "--all",
@@ -257,8 +264,16 @@ def test_generate_app_cli_never_embeds_connection_uri_or_credentials(
         assert "BEANIE_DB" in app_src
         for filename in ("models.py", "admin.py", "app.py"):
             content = (out_dir / filename).read_text(encoding="utf-8")
-            assert _server_base_uri() not in content
-            assert str(base.port) not in content
+            assert probe_uri not in content
+            assert sentinel not in content
+            non_default = "\n".join(
+                line
+                for line in content.splitlines()
+                if 'os.environ.get("BEANIE_URI"' not in line
+            )
+            assert _server_base_uri() not in non_default
+            if base.port is not None:
+                assert str(base.port) not in non_default
     finally:
         client.drop_database(name)
         client.close()

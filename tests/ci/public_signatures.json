@@ -44,6 +44,10 @@
     "kind": "async classmethod",
     "signature": "(field: beanie.fields.FieldRef | str, **options: Unpack[beanie.queries.ScopedAggregateOptions]) -> float | None"
    },
+   "beanie_config": {
+    "kind": "attribute",
+    "type": "NoneType"
+   },
    "beanie_family": {
     "kind": "attribute",
     "type": "NameGroup"
@@ -134,7 +138,7 @@
    },
    "find_similar": {
     "kind": "method",
-    "signature": "(self, *, path: str | None = None, limit: int, num_candidates: int | None = None, **options: Unpack[beanie.queries.ScopeOptions]) -> beanie.queries.AggregationQuery[typing.Any]"
+    "signature": "(self, *, path: str | Any | None = None, limit: int, num_candidates: int | None = None, **options: Unpack[beanie.queries.ScopeOptions]) -> beanie.queries.AggregationQuery[typing.Any]"
    },
    "get": {
     "kind": "async classmethod",
@@ -338,10 +342,20 @@
    },
    "vector_search": {
     "kind": "classmethod",
-    "signature": "(query_vector: collections.abc.Sequence[float] | str, *, path: str, limit: int, num_candidates: int | None = None, **options: Unpack[beanie.queries.ScopeOptions]) -> beanie.queries.FindMany"
+    "signature": "(query_vector: collections.abc.Sequence[float] | str, *, path: str | Any, limit: int, num_candidates: int | None = None, **options: Unpack[beanie.queries.ScopeOptions]) -> beanie.queries.FindMany"
    }
   },
   "signature": "(*, _id: beanie.fields.BeanieObjectId | None = None, beanie_revision_id: uuid.UUID | None = None) -> None"
+ },
+ "beanie.DocumentConfig": {
+  "kind": "class",
+  "members": {
+   "model_config": {
+    "kind": "attribute",
+    "type": "dict"
+   }
+  },
+  "signature": "(*, name: str | None = None, use_cache: bool = False, cache_capacity: int = 32, cache_expiration_time: datetime.timedelta = datetime.timedelta(seconds=600), cache_backend: beanie.cache.CacheBackend | None = None, bson_encoders: collections.abc.Mapping[typing.Any, typing.Any] = <factory>, projection: collections.abc.Mapping[str, Any] | None = None, max_nesting_depths_per_field: collections.abc.Mapping[str, int] = <factory>, max_nesting_depth: Annotated[int, Strict(strict=True), Gt(gt=0)] = 3, max_linked_ids: Annotated[int, Strict(strict=True), Gt(gt=0)] = 500000, class_key: Annotated[str, StringConstraints(strip_whitespace=None, to_upper=None, to_lower=None, strict=None, min_length=1, max_length=None, pattern='^[^.$][^.]*$', ascii_only=None)] = '_class_id', class_value: str | None = None, is_root: bool = False, use_state_management: bool = False, state_management_replace_objects: bool = False, state_management_save_previous: bool = False, validate_on_save: bool = False, use_revision: bool = False, use_soft_delete: bool = False, revision_key: Annotated[str, StringConstraints(strip_whitespace=None, to_upper=None, to_lower=None, strict=None, min_length=1, max_length=None, pattern='^[^.$][^.]*$', ascii_only=None)] | None = None, deleted_key: Annotated[str, StringConstraints(strip_whitespace=None, to_upper=None, to_lower=None, strict=None, min_length=1, max_length=None, pattern='^[^.$][^.]*$', ascii_only=None)] | None = None, indexes: collections.abc.Sequence[pymongo.operations.IndexModel | str | tuple[str, typing.Any] | collections.abc.Sequence[tuple[str, typing.Any]]] = <factory>, merge_indexes: bool = False, timeseries: beanie.settings.TimeSeriesConfig | None = None, search_indexes: collections.abc.Sequence[beanie.fields.SearchIndex | beanie.fields.VectorIndex | beanie.fields.AutoEmbedIndex] = <factory>, auto_embed: bool = True, keep_nulls: bool = True, manage_schema: bool | None = None) -> None"
  },
  "beanie.InitResult": {
   "kind": "class",
@@ -371,6 +385,10 @@
    "avg": {
     "kind": "async classmethod",
     "signature": "(field: beanie.fields.FieldRef | str, **options: Unpack[beanie.queries.ScopedAggregateOptions]) -> float | None"
+   },
+   "beanie_config": {
+    "kind": "attribute",
+    "type": "NoneType"
    },
    "beanie_links": {
     "kind": "attribute",
@@ -426,7 +444,7 @@
    },
    "find_similar": {
     "kind": "method",
-    "signature": "(self, *, path: str | None = None, limit: int, num_candidates: int | None = None, **options: Unpack[beanie.queries.ScopeOptions]) -> beanie.queries.AggregationQuery[typing.Any]"
+    "signature": "(self, *, path: str | Any | None = None, limit: int, num_candidates: int | None = None, **options: Unpack[beanie.queries.ScopeOptions]) -> beanie.queries.AggregationQuery[typing.Any]"
    },
    "get_bson_encoders": {
     "kind": "classmethod",
@@ -482,10 +500,20 @@
    },
    "vector_search": {
     "kind": "classmethod",
-    "signature": "(query_vector: collections.abc.Sequence[float] | str, *, path: str, limit: int, num_candidates: int | None = None, **options: Unpack[beanie.queries.ScopeOptions]) -> beanie.queries.FindMany"
+    "signature": "(query_vector: collections.abc.Sequence[float] | str, *, path: str | Any, limit: int, num_candidates: int | None = None, **options: Unpack[beanie.queries.ScopeOptions]) -> beanie.queries.FindMany"
    }
   },
   "signature": "() -> None"
+ },
+ "beanie.ViewConfig": {
+  "kind": "class",
+  "members": {
+   "model_config": {
+    "kind": "attribute",
+    "type": "dict"
+   }
+  },
+  "signature": "(*, name: str | None = None, use_cache: bool = False, cache_capacity: int = 32, cache_expiration_time: datetime.timedelta = datetime.timedelta(seconds=600), cache_backend: beanie.cache.CacheBackend | None = None, bson_encoders: collections.abc.Mapping[typing.Any, typing.Any] = <factory>, projection: collections.abc.Mapping[str, Any] | None = None, max_nesting_depths_per_field: collections.abc.Mapping[str, int] = <factory>, max_nesting_depth: Annotated[int, Strict(strict=True), Gt(gt=0)] = 3, max_linked_ids: Annotated[int, Strict(strict=True), Gt(gt=0)] = 500000, source: str | type[beanie.documents.Document] | type[beanie.documents.View], pipeline: collections.abc.Sequence[collections.abc.Mapping[str, typing.Any]]) -> None"
  },
  "beanie.actions.ActionDirections": {
   "kind": "enum",
@@ -1820,7 +1848,7 @@
    },
    "find_similar": {
     "kind": "method",
-    "signature": "(self, *, path: str | None = None, limit: int, num_candidates: int | None = None, **options: Unpack[beanie.queries.ScopeOptions]) -> beanie.queries.AggregationQuery[typing.Any]"
+    "signature": "(self, *, path: str | Any | None = None, limit: int, num_candidates: int | None = None, **options: Unpack[beanie.queries.ScopeOptions]) -> beanie.queries.AggregationQuery[typing.Any]"
    },
    "get_bson_encoders": {
     "kind": "classmethod",
@@ -1912,7 +1940,7 @@
    },
    "vector_search": {
     "kind": "classmethod",
-    "signature": "(query_vector: collections.abc.Sequence[float] | str, *, path: str, limit: int, num_candidates: int | None = None, **options: Unpack[beanie.queries.ScopeOptions]) -> beanie.queries.FindMany"
+    "signature": "(query_vector: collections.abc.Sequence[float] | str, *, path: str | Any, limit: int, num_candidates: int | None = None, **options: Unpack[beanie.queries.ScopeOptions]) -> beanie.queries.FindMany"
    }
   },
   "signature": "(*, _id: beanie.fields.BeanieObjectId | None = None, beanie_revision_id: uuid.UUID | None = None, user_id: Annotated[Any, BeforeValidator(func=<function normalize_user_id>, json_schema_input_type=PydanticUndefined), WrapSerializer(func=<function _serialize_user_id>, return_type=PydanticUndefined, when_used='always')], kind: str = 'totp', sealed: str, confirmed_at: datetime.datetime | None = None, last_step: int | None = None, failures: list[datetime.datetime] = <factory>, locked_until: datetime.datetime | None = None, used_proofs: list[str] = <factory>, created_at: datetime.datetime = <factory>) -> None"
@@ -2025,7 +2053,7 @@
    },
    "find_similar": {
     "kind": "method",
-    "signature": "(self, *, path: str | None = None, limit: int, num_candidates: int | None = None, **options: Unpack[beanie.queries.ScopeOptions]) -> beanie.queries.AggregationQuery[typing.Any]"
+    "signature": "(self, *, path: str | Any | None = None, limit: int, num_candidates: int | None = None, **options: Unpack[beanie.queries.ScopeOptions]) -> beanie.queries.AggregationQuery[typing.Any]"
    },
    "get_bson_encoders": {
     "kind": "classmethod",
@@ -2117,7 +2145,7 @@
    },
    "vector_search": {
     "kind": "classmethod",
-    "signature": "(query_vector: collections.abc.Sequence[float] | str, *, path: str, limit: int, num_candidates: int | None = None, **options: Unpack[beanie.queries.ScopeOptions]) -> beanie.queries.FindMany"
+    "signature": "(query_vector: collections.abc.Sequence[float] | str, *, path: str | Any, limit: int, num_candidates: int | None = None, **options: Unpack[beanie.queries.ScopeOptions]) -> beanie.queries.FindMany"
    }
   },
   "signature": "(*, _id: beanie.fields.BeanieObjectId | None = None, beanie_revision_id: uuid.UUID | None = None, user_id: Annotated[Any, BeforeValidator(func=<function normalize_user_id>, json_schema_input_type=PydanticUndefined), WrapSerializer(func=<function _serialize_user_id>, return_type=PydanticUndefined, when_used='always')], kind: str, value: str, verified_at: datetime.datetime | None = None, primary: bool = False) -> None"
@@ -2559,7 +2587,7 @@
    },
    "find_similar": {
     "kind": "method",
-    "signature": "(self, *, path: str | None = None, limit: int, num_candidates: int | None = None, **options: Unpack[beanie.queries.ScopeOptions]) -> beanie.queries.AggregationQuery[typing.Any]"
+    "signature": "(self, *, path: str | Any | None = None, limit: int, num_candidates: int | None = None, **options: Unpack[beanie.queries.ScopeOptions]) -> beanie.queries.AggregationQuery[typing.Any]"
    },
    "get_bson_encoders": {
     "kind": "classmethod",
@@ -2651,7 +2679,7 @@
    },
    "vector_search": {
     "kind": "classmethod",
-    "signature": "(query_vector: collections.abc.Sequence[float] | str, *, path: str, limit: int, num_candidates: int | None = None, **options: Unpack[beanie.queries.ScopeOptions]) -> beanie.queries.FindMany"
+    "signature": "(query_vector: collections.abc.Sequence[float] | str, *, path: str | Any, limit: int, num_candidates: int | None = None, **options: Unpack[beanie.queries.ScopeOptions]) -> beanie.queries.FindMany"
    }
   },
   "signature": "(*, _id: beanie.fields.BeanieObjectId | None = None, beanie_revision_id: uuid.UUID | None = None, handle: str, purpose: str, challenge: bytes, user_id: Annotated[Any, BeforeValidator(func=<function normalize_user_id>, json_schema_input_type=PydanticUndefined), WrapSerializer(func=<function _serialize_user_id>, return_type=PydanticUndefined, when_used='always')] | None = None, created_at: datetime.datetime = <factory>, expires_at: datetime.datetime, used_at: datetime.datetime | None = None) -> None"
@@ -2732,7 +2760,7 @@
    },
    "find_similar": {
     "kind": "method",
-    "signature": "(self, *, path: str | None = None, limit: int, num_candidates: int | None = None, **options: Unpack[beanie.queries.ScopeOptions]) -> beanie.queries.AggregationQuery[typing.Any]"
+    "signature": "(self, *, path: str | Any | None = None, limit: int, num_candidates: int | None = None, **options: Unpack[beanie.queries.ScopeOptions]) -> beanie.queries.AggregationQuery[typing.Any]"
    },
    "get_bson_encoders": {
     "kind": "classmethod",
@@ -2824,7 +2852,7 @@
    },
    "vector_search": {
     "kind": "classmethod",
-    "signature": "(query_vector: collections.abc.Sequence[float] | str, *, path: str, limit: int, num_candidates: int | None = None, **options: Unpack[beanie.queries.ScopeOptions]) -> beanie.queries.FindMany"
+    "signature": "(query_vector: collections.abc.Sequence[float] | str, *, path: str | Any, limit: int, num_candidates: int | None = None, **options: Unpack[beanie.queries.ScopeOptions]) -> beanie.queries.FindMany"
    }
   },
   "signature": "(*, _id: beanie.fields.BeanieObjectId | None = None, beanie_revision_id: uuid.UUID | None = None, user_id: Annotated[Any, BeforeValidator(func=<function normalize_user_id>, json_schema_input_type=PydanticUndefined), WrapSerializer(func=<function _serialize_user_id>, return_type=PydanticUndefined, when_used='always')], credential_id: str, public_key: bytes, sign_count: int = 0, transports: list[str] = <factory>, name: str = '', device_type: str = '', backed_up: bool = False, created_at: datetime.datetime = <factory>, last_used_at: datetime.datetime | None = None) -> None"
@@ -2935,7 +2963,7 @@
    },
    "find_similar": {
     "kind": "method",
-    "signature": "(self, *, path: str | None = None, limit: int, num_candidates: int | None = None, **options: Unpack[beanie.queries.ScopeOptions]) -> beanie.queries.AggregationQuery[typing.Any]"
+    "signature": "(self, *, path: str | Any | None = None, limit: int, num_candidates: int | None = None, **options: Unpack[beanie.queries.ScopeOptions]) -> beanie.queries.AggregationQuery[typing.Any]"
    },
    "get_bson_encoders": {
     "kind": "classmethod",
@@ -3027,7 +3055,7 @@
    },
    "vector_search": {
     "kind": "classmethod",
-    "signature": "(query_vector: collections.abc.Sequence[float] | str, *, path: str, limit: int, num_candidates: int | None = None, **options: Unpack[beanie.queries.ScopeOptions]) -> beanie.queries.FindMany"
+    "signature": "(query_vector: collections.abc.Sequence[float] | str, *, path: str | Any, limit: int, num_candidates: int | None = None, **options: Unpack[beanie.queries.ScopeOptions]) -> beanie.queries.FindMany"
    }
   },
   "signature": "(*, _id: beanie.fields.BeanieObjectId | None = None, beanie_revision_id: uuid.UUID | None = None, user_id: Annotated[Any, BeforeValidator(func=<function normalize_user_id>, json_schema_input_type=PydanticUndefined), WrapSerializer(func=<function _serialize_user_id>, return_type=PydanticUndefined, when_used='always')], code_hash: str, batch: str = '', used_at: datetime.datetime | None = None, created_at: datetime.datetime = <factory>) -> None"
@@ -3119,7 +3147,7 @@
    },
    "find_similar": {
     "kind": "method",
-    "signature": "(self, *, path: str | None = None, limit: int, num_candidates: int | None = None, **options: Unpack[beanie.queries.ScopeOptions]) -> beanie.queries.AggregationQuery[typing.Any]"
+    "signature": "(self, *, path: str | Any | None = None, limit: int, num_candidates: int | None = None, **options: Unpack[beanie.queries.ScopeOptions]) -> beanie.queries.AggregationQuery[typing.Any]"
    },
    "get_bson_encoders": {
     "kind": "classmethod",
@@ -3211,7 +3239,7 @@
    },
    "vector_search": {
     "kind": "classmethod",
-    "signature": "(query_vector: collections.abc.Sequence[float] | str, *, path: str, limit: int, num_candidates: int | None = None, **options: Unpack[beanie.queries.ScopeOptions]) -> beanie.queries.FindMany"
+    "signature": "(query_vector: collections.abc.Sequence[float] | str, *, path: str | Any, limit: int, num_candidates: int | None = None, **options: Unpack[beanie.queries.ScopeOptions]) -> beanie.queries.FindMany"
    }
   },
   "signature": "(*, _id: beanie.fields.BeanieObjectId | None = None, beanie_revision_id: uuid.UUID | None = None, jti: str, expires_at: datetime.datetime, revoked_at: datetime.datetime = <factory>) -> None"
@@ -3394,7 +3422,7 @@
    },
    "find_similar": {
     "kind": "method",
-    "signature": "(self, *, path: str | None = None, limit: int, num_candidates: int | None = None, **options: Unpack[beanie.queries.ScopeOptions]) -> beanie.queries.AggregationQuery[typing.Any]"
+    "signature": "(self, *, path: str | Any | None = None, limit: int, num_candidates: int | None = None, **options: Unpack[beanie.queries.ScopeOptions]) -> beanie.queries.AggregationQuery[typing.Any]"
    },
    "get_bson_encoders": {
     "kind": "classmethod",
@@ -3486,7 +3514,7 @@
    },
    "vector_search": {
     "kind": "classmethod",
-    "signature": "(query_vector: collections.abc.Sequence[float] | str, *, path: str, limit: int, num_candidates: int | None = None, **options: Unpack[beanie.queries.ScopeOptions]) -> beanie.queries.FindMany"
+    "signature": "(query_vector: collections.abc.Sequence[float] | str, *, path: str | Any, limit: int, num_candidates: int | None = None, **options: Unpack[beanie.queries.ScopeOptions]) -> beanie.queries.FindMany"
    }
   },
   "signature": "(*, _id: beanie.fields.BeanieObjectId | None = None, beanie_revision_id: uuid.UUID | None = None, provider: str, subject: str, user_id: Annotated[Any, BeforeValidator(func=<function normalize_user_id>, json_schema_input_type=PydanticUndefined), WrapSerializer(func=<function _serialize_user_id>, return_type=PydanticUndefined, when_used='always')], email: str | None = None, email_verified: bool = False, name: str | None = None, profile: dict[str, typing.Any] = <factory>, created_at: datetime.datetime = <factory>, last_login: datetime.datetime | None = None) -> None"
@@ -3569,7 +3597,7 @@
    },
    "find_similar": {
     "kind": "method",
-    "signature": "(self, *, path: str | None = None, limit: int, num_candidates: int | None = None, **options: Unpack[beanie.queries.ScopeOptions]) -> beanie.queries.AggregationQuery[typing.Any]"
+    "signature": "(self, *, path: str | Any | None = None, limit: int, num_candidates: int | None = None, **options: Unpack[beanie.queries.ScopeOptions]) -> beanie.queries.AggregationQuery[typing.Any]"
    },
    "get_bson_encoders": {
     "kind": "classmethod",
@@ -3665,7 +3693,7 @@
    },
    "vector_search": {
     "kind": "classmethod",
-    "signature": "(query_vector: collections.abc.Sequence[float] | str, *, path: str, limit: int, num_candidates: int | None = None, **options: Unpack[beanie.queries.ScopeOptions]) -> beanie.queries.FindMany"
+    "signature": "(query_vector: collections.abc.Sequence[float] | str, *, path: str | Any, limit: int, num_candidates: int | None = None, **options: Unpack[beanie.queries.ScopeOptions]) -> beanie.queries.FindMany"
    }
   },
   "signature": "(*, _id: beanie.fields.BeanieObjectId | None = None, beanie_revision_id: uuid.UUID | None = None, name: str, rights: list[str] = <factory>, description: str = '', updated_at: datetime.datetime = <factory>) -> None"
@@ -3770,7 +3798,7 @@
    },
    "find_similar": {
     "kind": "method",
-    "signature": "(self, *, path: str | None = None, limit: int, num_candidates: int | None = None, **options: Unpack[beanie.queries.ScopeOptions]) -> beanie.queries.AggregationQuery[typing.Any]"
+    "signature": "(self, *, path: str | Any | None = None, limit: int, num_candidates: int | None = None, **options: Unpack[beanie.queries.ScopeOptions]) -> beanie.queries.AggregationQuery[typing.Any]"
    },
    "get_bson_encoders": {
     "kind": "classmethod",
@@ -3862,7 +3890,7 @@
    },
    "vector_search": {
     "kind": "classmethod",
-    "signature": "(query_vector: collections.abc.Sequence[float] | str, *, path: str, limit: int, num_candidates: int | None = None, **options: Unpack[beanie.queries.ScopeOptions]) -> beanie.queries.FindMany"
+    "signature": "(query_vector: collections.abc.Sequence[float] | str, *, path: str | Any, limit: int, num_candidates: int | None = None, **options: Unpack[beanie.queries.ScopeOptions]) -> beanie.queries.FindMany"
    }
   },
   "signature": "(*, _id: beanie.fields.BeanieObjectId | None = None, beanie_revision_id: uuid.UUID | None = None, kind: str, secret_hash: beanie.fields.Sensitive[str], hint: str, user_id: Annotated[Any, BeforeValidator(func=<function normalize_user_id>, json_schema_input_type=PydanticUndefined), WrapSerializer(func=<function _serialize_user_id>, return_type=PydanticUndefined, when_used='always')], policy: str, limit: dict[str, Any] | None = None, family: str | None = None, name: str | None = None, user_agent: str | None = None, address: str | None = None, created_at: datetime.datetime = <factory>, last_used: datetime.datetime | None = None, expires_at: datetime.datetime | None = None, absolute_at: datetime.datetime | None = None, used_at: datetime.datetime | None = None, revoked_at: datetime.datetime | None = None, provider: str | None = None, provider_sid: str | None = None) -> None"
@@ -3986,7 +4014,7 @@
    },
    "find_similar": {
     "kind": "method",
-    "signature": "(self, *, path: str | None = None, limit: int, num_candidates: int | None = None, **options: Unpack[beanie.queries.ScopeOptions]) -> beanie.queries.AggregationQuery[typing.Any]"
+    "signature": "(self, *, path: str | Any | None = None, limit: int, num_candidates: int | None = None, **options: Unpack[beanie.queries.ScopeOptions]) -> beanie.queries.AggregationQuery[typing.Any]"
    },
    "get_bson_encoders": {
     "kind": "classmethod",
@@ -4078,7 +4106,7 @@
    },
    "vector_search": {
     "kind": "classmethod",
-    "signature": "(query_vector: collections.abc.Sequence[float] | str, *, path: str, limit: int, num_candidates: int | None = None, **options: Unpack[beanie.queries.ScopeOptions]) -> beanie.queries.FindMany"
+    "signature": "(query_vector: collections.abc.Sequence[float] | str, *, path: str | Any, limit: int, num_candidates: int | None = None, **options: Unpack[beanie.queries.ScopeOptions]) -> beanie.queries.FindMany"
    }
   },
   "signature": "(*, _id: beanie.fields.BeanieObjectId | None = None, beanie_revision_id: uuid.UUID | None = None, jti: str, expires_at: datetime.datetime, used_at: datetime.datetime = <factory>) -> None"
@@ -4147,7 +4175,7 @@
    },
    "find_similar": {
     "kind": "method",
-    "signature": "(self, *, path: str | None = None, limit: int, num_candidates: int | None = None, **options: Unpack[beanie.queries.ScopeOptions]) -> beanie.queries.AggregationQuery[typing.Any]"
+    "signature": "(self, *, path: str | Any | None = None, limit: int, num_candidates: int | None = None, **options: Unpack[beanie.queries.ScopeOptions]) -> beanie.queries.AggregationQuery[typing.Any]"
    },
    "get_bson_encoders": {
     "kind": "classmethod",
@@ -4239,7 +4267,7 @@
    },
    "vector_search": {
     "kind": "classmethod",
-    "signature": "(query_vector: collections.abc.Sequence[float] | str, *, path: str, limit: int, num_candidates: int | None = None, **options: Unpack[beanie.queries.ScopeOptions]) -> beanie.queries.FindMany"
+    "signature": "(query_vector: collections.abc.Sequence[float] | str, *, path: str | Any, limit: int, num_candidates: int | None = None, **options: Unpack[beanie.queries.ScopeOptions]) -> beanie.queries.FindMany"
    }
   },
   "signature": "(*, _id: beanie.fields.BeanieObjectId | None = None, beanie_revision_id: uuid.UUID | None = None, is_active: bool = True, roles: list[str] = <factory>, password_hash: beanie.fields.Sensitive[str] | None = None, tokens_valid_after: datetime.datetime | None = None, created_at: datetime.datetime = <factory>, last_login: datetime.datetime | None = None) -> None"
@@ -4984,7 +5012,7 @@
   "members": {
    "bind_codec_options": {
     "kind": "method",
-    "signature": "(self, scope: str, options: bson.codec_options.CodecOptions) -> None"
+    "signature": "(self, scope: str, options: bson.codec_options.CodecOptions[typing.Any]) -> None"
    },
    "close": {
     "kind": "async method",
@@ -5010,7 +5038,7 @@
   "members": {
    "bind_codec_options": {
     "kind": "method",
-    "signature": "(self, scope: str, options: bson.codec_options.CodecOptions) -> None"
+    "signature": "(self, scope: str, options: bson.codec_options.CodecOptions[typing.Any]) -> None"
    },
    "close": {
     "kind": "async method",
@@ -5036,7 +5064,7 @@
   "members": {
    "bind_codec_options": {
     "kind": "method",
-    "signature": "(self, scope: str, options: bson.codec_options.CodecOptions) -> None"
+    "signature": "(self, scope: str, options: bson.codec_options.CodecOptions[typing.Any]) -> None"
    },
    "close": {
     "kind": "async method",
@@ -5309,6 +5337,10 @@
   "kind": "same as",
   "target": "beanie.Document"
  },
+ "beanie.documents.DocumentConfig": {
+  "kind": "same as",
+  "target": "beanie.DocumentConfig"
+ },
  "beanie.documents.DocumentState": {
   "kind": "class",
   "members": {
@@ -5446,6 +5478,10 @@
    }
   },
   "signature": "(*values)"
+ },
+ "beanie.documents.ViewConfig": {
+  "kind": "same as",
+  "target": "beanie.ViewConfig"
  },
  "beanie.embedding_worker.run_embedding_worker": {
   "kind": "async function",
@@ -8170,7 +8206,7 @@
   "members": {
    "copy": {
     "kind": "method",
-    "signature": "(self)"
+    "signature": "(self) -> Self"
    },
    "operator": {
     "kind": "attribute",
@@ -8181,14 +8217,14 @@
     "settable": "no"
    }
   },
-  "signature": "(expression)"
+  "signature": "(expression: collections.abc.Mapping[typing.Any, typing.Any]) -> None"
  },
  "beanie.operators.All": {
   "kind": "class",
   "members": {
    "copy": {
     "kind": "method",
-    "signature": "(self)"
+    "signature": "(self) -> Self"
    },
    "query": {
     "kind": "property",
@@ -8202,7 +8238,7 @@
   "members": {
    "copy": {
     "kind": "method",
-    "signature": "(self)"
+    "signature": "(self) -> Self"
    },
    "operator": {
     "kind": "attribute",
@@ -8224,21 +8260,21 @@
   "members": {
    "copy": {
     "kind": "method",
-    "signature": "(self)"
+    "signature": "(self) -> Self"
    },
    "query": {
     "kind": "property",
     "settable": "no"
    }
   },
-  "signature": "(expression: dict)"
+  "signature": "(expression: collections.abc.Mapping[typing.Any, typing.Any]) -> None"
  },
  "beanie.operators.BitsAllClear": {
   "kind": "class",
   "members": {
    "copy": {
     "kind": "method",
-    "signature": "(self)"
+    "signature": "(self) -> Self"
    },
    "operator": {
     "kind": "attribute",
@@ -8256,7 +8292,7 @@
   "members": {
    "copy": {
     "kind": "method",
-    "signature": "(self)"
+    "signature": "(self) -> Self"
    },
    "operator": {
     "kind": "attribute",
@@ -8274,7 +8310,7 @@
   "members": {
    "copy": {
     "kind": "method",
-    "signature": "(self)"
+    "signature": "(self) -> Self"
    },
    "operator": {
     "kind": "attribute",
@@ -8292,7 +8328,7 @@
   "members": {
    "copy": {
     "kind": "method",
-    "signature": "(self)"
+    "signature": "(self) -> Self"
    },
    "operator": {
     "kind": "attribute",
@@ -8314,7 +8350,7 @@
    },
    "copy": {
     "kind": "method",
-    "signature": "(self)"
+    "signature": "(self) -> Self"
    },
    "query": {
     "kind": "property",
@@ -8328,7 +8364,7 @@
   "members": {
    "copy": {
     "kind": "method",
-    "signature": "(self)"
+    "signature": "(self) -> Self"
    },
    "operator": {
     "kind": "attribute",
@@ -8339,14 +8375,14 @@
     "settable": "no"
    }
   },
-  "signature": "(expression)"
+  "signature": "(expression: collections.abc.Mapping[typing.Any, typing.Any]) -> None"
  },
  "beanie.operators.ElemMatch": {
   "kind": "class",
   "members": {
    "copy": {
     "kind": "method",
-    "signature": "(self)"
+    "signature": "(self) -> Self"
    },
    "query": {
     "kind": "property",
@@ -8360,7 +8396,7 @@
   "members": {
    "copy": {
     "kind": "method",
-    "signature": "(self)"
+    "signature": "(self) -> Self"
    },
    "operator": {
     "kind": "attribute",
@@ -8378,7 +8414,7 @@
   "members": {
    "copy": {
     "kind": "method",
-    "signature": "(self)"
+    "signature": "(self) -> Self"
    },
    "query": {
     "kind": "property",
@@ -8392,7 +8428,7 @@
   "members": {
    "copy": {
     "kind": "method",
-    "signature": "(self)"
+    "signature": "(self) -> Self"
    },
    "query": {
     "kind": "property",
@@ -8406,7 +8442,7 @@
   "members": {
    "copy": {
     "kind": "method",
-    "signature": "(self)"
+    "signature": "(self) -> Self"
    },
    "operator": {
     "kind": "attribute",
@@ -8424,7 +8460,7 @@
   "members": {
    "copy": {
     "kind": "method",
-    "signature": "(self)"
+    "signature": "(self) -> Self"
    },
    "operator": {
     "kind": "attribute",
@@ -8442,7 +8478,7 @@
   "members": {
    "copy": {
     "kind": "method",
-    "signature": "(self)"
+    "signature": "(self) -> Self"
    },
    "query": {
     "kind": "property",
@@ -8456,7 +8492,7 @@
   "members": {
    "copy": {
     "kind": "method",
-    "signature": "(self)"
+    "signature": "(self) -> Self"
    },
    "query": {
     "kind": "property",
@@ -8484,7 +8520,7 @@
   "members": {
    "copy": {
     "kind": "method",
-    "signature": "(self)"
+    "signature": "(self) -> Self"
    },
    "operator": {
     "kind": "attribute",
@@ -8502,7 +8538,7 @@
   "members": {
    "copy": {
     "kind": "method",
-    "signature": "(self)"
+    "signature": "(self) -> Self"
    },
    "operator": {
     "kind": "attribute",
@@ -8513,14 +8549,14 @@
     "settable": "no"
    }
   },
-  "signature": "(expression)"
+  "signature": "(expression: collections.abc.Mapping[typing.Any, typing.Any]) -> None"
  },
  "beanie.operators.JsonSchema": {
   "kind": "class",
   "members": {
    "copy": {
     "kind": "method",
-    "signature": "(self)"
+    "signature": "(self) -> Self"
    },
    "query": {
     "kind": "property",
@@ -8534,7 +8570,7 @@
   "members": {
    "copy": {
     "kind": "method",
-    "signature": "(self)"
+    "signature": "(self) -> Self"
    },
    "operator": {
     "kind": "attribute",
@@ -8552,7 +8588,7 @@
   "members": {
    "copy": {
     "kind": "method",
-    "signature": "(self)"
+    "signature": "(self) -> Self"
    },
    "operator": {
     "kind": "attribute",
@@ -8570,7 +8606,7 @@
   "members": {
    "copy": {
     "kind": "method",
-    "signature": "(self)"
+    "signature": "(self) -> Self"
    },
    "operator": {
     "kind": "attribute",
@@ -8581,14 +8617,14 @@
     "settable": "no"
    }
   },
-  "signature": "(expression)"
+  "signature": "(expression: collections.abc.Mapping[typing.Any, typing.Any]) -> None"
  },
  "beanie.operators.Min": {
   "kind": "class",
   "members": {
    "copy": {
     "kind": "method",
-    "signature": "(self)"
+    "signature": "(self) -> Self"
    },
    "operator": {
     "kind": "attribute",
@@ -8599,14 +8635,14 @@
     "settable": "no"
    }
   },
-  "signature": "(expression)"
+  "signature": "(expression: collections.abc.Mapping[typing.Any, typing.Any]) -> None"
  },
  "beanie.operators.Mod": {
   "kind": "class",
   "members": {
    "copy": {
     "kind": "method",
-    "signature": "(self)"
+    "signature": "(self) -> Self"
    },
    "query": {
     "kind": "property",
@@ -8620,7 +8656,7 @@
   "members": {
    "copy": {
     "kind": "method",
-    "signature": "(self)"
+    "signature": "(self) -> Self"
    },
    "operator": {
     "kind": "attribute",
@@ -8631,14 +8667,14 @@
     "settable": "no"
    }
   },
-  "signature": "(expression)"
+  "signature": "(expression: collections.abc.Mapping[typing.Any, typing.Any]) -> None"
  },
  "beanie.operators.NE": {
   "kind": "class",
   "members": {
    "copy": {
     "kind": "method",
-    "signature": "(self)"
+    "signature": "(self) -> Self"
    },
    "operator": {
     "kind": "attribute",
@@ -8656,7 +8692,7 @@
   "members": {
    "copy": {
     "kind": "method",
-    "signature": "(self)"
+    "signature": "(self) -> Self"
    },
    "operator": {
     "kind": "attribute",
@@ -8674,7 +8710,7 @@
   "members": {
    "copy": {
     "kind": "method",
-    "signature": "(self)"
+    "signature": "(self) -> Self"
    },
    "operator": {
     "kind": "attribute",
@@ -8692,7 +8728,7 @@
   "members": {
    "copy": {
     "kind": "method",
-    "signature": "(self)"
+    "signature": "(self) -> Self"
    },
    "operator": {
     "kind": "attribute",
@@ -8714,7 +8750,7 @@
   "members": {
    "copy": {
     "kind": "method",
-    "signature": "(self)"
+    "signature": "(self) -> Self"
    },
    "operator": {
     "kind": "attribute",
@@ -8736,7 +8772,7 @@
   "members": {
    "copy": {
     "kind": "method",
-    "signature": "(self)"
+    "signature": "(self) -> Self"
    },
    "operator": {
     "kind": "attribute",
@@ -8754,7 +8790,7 @@
   "members": {
    "copy": {
     "kind": "method",
-    "signature": "(self)"
+    "signature": "(self) -> Self"
    },
    "operator": {
     "kind": "attribute",
@@ -8776,7 +8812,7 @@
   "members": {
    "copy": {
     "kind": "method",
-    "signature": "(self)"
+    "signature": "(self) -> Self"
    },
    "operator": {
     "kind": "attribute",
@@ -8787,14 +8823,14 @@
     "settable": "no"
    }
   },
-  "signature": "(expression)"
+  "signature": "(expression: collections.abc.Mapping[typing.Any, typing.Any]) -> None"
  },
  "beanie.operators.Pull": {
   "kind": "class",
   "members": {
    "copy": {
     "kind": "method",
-    "signature": "(self)"
+    "signature": "(self) -> Self"
    },
    "operator": {
     "kind": "attribute",
@@ -8805,14 +8841,14 @@
     "settable": "no"
    }
   },
-  "signature": "(expression)"
+  "signature": "(expression: collections.abc.Mapping[typing.Any, typing.Any]) -> None"
  },
  "beanie.operators.PullAll": {
   "kind": "class",
   "members": {
    "copy": {
     "kind": "method",
-    "signature": "(self)"
+    "signature": "(self) -> Self"
    },
    "operator": {
     "kind": "attribute",
@@ -8823,14 +8859,14 @@
     "settable": "no"
    }
   },
-  "signature": "(expression)"
+  "signature": "(expression: collections.abc.Mapping[typing.Any, typing.Any]) -> None"
  },
  "beanie.operators.Push": {
   "kind": "class",
   "members": {
    "copy": {
     "kind": "method",
-    "signature": "(self)"
+    "signature": "(self) -> Self"
    },
    "operator": {
     "kind": "attribute",
@@ -8841,14 +8877,14 @@
     "settable": "no"
    }
   },
-  "signature": "(expression)"
+  "signature": "(expression: collections.abc.Mapping[typing.Any, typing.Any]) -> None"
  },
  "beanie.operators.RegEx": {
   "kind": "class",
   "members": {
    "copy": {
     "kind": "method",
-    "signature": "(self)"
+    "signature": "(self) -> Self"
    },
    "query": {
     "kind": "property",
@@ -8862,7 +8898,7 @@
   "members": {
    "copy": {
     "kind": "method",
-    "signature": "(self)"
+    "signature": "(self) -> Self"
    },
    "operator": {
     "kind": "attribute",
@@ -8873,14 +8909,14 @@
     "settable": "no"
    }
   },
-  "signature": "(expression)"
+  "signature": "(expression: collections.abc.Mapping[typing.Any, typing.Any]) -> None"
  },
  "beanie.operators.Set": {
   "kind": "class",
   "members": {
    "copy": {
     "kind": "method",
-    "signature": "(self)"
+    "signature": "(self) -> Self"
    },
    "operator": {
     "kind": "attribute",
@@ -8891,14 +8927,14 @@
     "settable": "no"
    }
   },
-  "signature": "(expression)"
+  "signature": "(expression: collections.abc.Mapping[typing.Any, typing.Any]) -> None"
  },
  "beanie.operators.SetOnInsert": {
   "kind": "class",
   "members": {
    "copy": {
     "kind": "method",
-    "signature": "(self)"
+    "signature": "(self) -> Self"
    },
    "operator": {
     "kind": "attribute",
@@ -8909,14 +8945,14 @@
     "settable": "no"
    }
   },
-  "signature": "(expression)"
+  "signature": "(expression: collections.abc.Mapping[typing.Any, typing.Any]) -> None"
  },
  "beanie.operators.Size": {
   "kind": "class",
   "members": {
    "copy": {
     "kind": "method",
-    "signature": "(self)"
+    "signature": "(self) -> Self"
    },
    "query": {
     "kind": "property",
@@ -8930,7 +8966,7 @@
   "members": {
    "copy": {
     "kind": "method",
-    "signature": "(self)"
+    "signature": "(self) -> Self"
    },
    "query": {
     "kind": "property",
@@ -8944,7 +8980,7 @@
   "members": {
    "copy": {
     "kind": "method",
-    "signature": "(self)"
+    "signature": "(self) -> Self"
    },
    "query": {
     "kind": "property",
@@ -8958,7 +8994,7 @@
   "members": {
    "copy": {
     "kind": "method",
-    "signature": "(self)"
+    "signature": "(self) -> Self"
    },
    "operator": {
     "kind": "attribute",
@@ -8969,7 +9005,7 @@
     "settable": "no"
    }
   },
-  "signature": "(expression)"
+  "signature": "(expression: collections.abc.Mapping[typing.Any, typing.Any]) -> None"
  },
  "beanie.platform.access.AccessRole": {
   "kind": "class",
@@ -9489,7 +9525,7 @@
     "signature": "(self, scope: 'Any', headers: 'Headers') -> 'Any'"
    }
   },
-  "signature": "(resolve: 'Resolver', secret: 'str | Secrets', sessions: 'Callable[[], Awaitable[PanelSessions]]', settings: 'SessionSettings | None' = None, *, login_url: 'str | None' = None) -> 'None'"
+  "signature": "(resolve: 'Resolver', secret: 'str | Secrets', sessions: 'Callable[[], Awaitable[PanelSessions]]', settings: 'SessionSettings | None' = None, *, tag: 'str', login_url: 'str | None' = None) -> 'None'"
  },
  "beanie.platform.admin.embedded.end_panel_session": {
   "kind": "same as",
@@ -9756,7 +9792,7 @@
  },
  "beanie.platform.explore.parse_explain": {
   "kind": "function",
-  "signature": "(explain: 'dict[str, Any]') -> 'Plan'"
+  "signature": "(explain: 'Mapping[str, Any]') -> 'Plan'"
  },
  "beanie.platform.explore.parse_query": {
   "kind": "function",
@@ -10201,7 +10237,7 @@
    },
    "vector_search": {
     "kind": "method",
-    "signature": "(self, query_vector: collections.abc.Sequence[float] | str, *, path: str, limit: int, num_candidates: int | None = None, session: pymongo.asynchronous.client_session.AsyncClientSession | None = None) -> Self"
+    "signature": "(self, query_vector: collections.abc.Sequence[float] | str, *, path: str | Any, limit: int, num_candidates: int | None = None, session: pymongo.asynchronous.client_session.AsyncClientSession | None = None) -> Self"
    }
   },
   "signature": "(document_model: type['Document'])"
@@ -10937,7 +10973,7 @@
    },
    "find_similar": {
     "kind": "method",
-    "signature": "(self, *, path: str | None = None, limit: int, num_candidates: int | None = None, **options: Unpack[beanie.queries.ScopeOptions]) -> beanie.queries.AggregationQuery[typing.Any]"
+    "signature": "(self, *, path: str | Any | None = None, limit: int, num_candidates: int | None = None, **options: Unpack[beanie.queries.ScopeOptions]) -> beanie.queries.AggregationQuery[typing.Any]"
    },
    "get_bson_encoders": {
     "kind": "classmethod",
@@ -11009,7 +11045,7 @@
    },
    "pop": {
     "kind": "async classmethod",
-    "signature": "() -> 'ScheduledTask | None'"
+    "signature": "() -> Self | None"
    },
    "pop_sort": {
     "kind": "classmethod",
@@ -11037,7 +11073,7 @@
    },
    "vector_search": {
     "kind": "classmethod",
-    "signature": "(query_vector: collections.abc.Sequence[float] | str, *, path: str, limit: int, num_candidates: int | None = None, **options: Unpack[beanie.queries.ScopeOptions]) -> beanie.queries.FindMany"
+    "signature": "(query_vector: collections.abc.Sequence[float] | str, *, path: str | Any, limit: int, num_candidates: int | None = None, **options: Unpack[beanie.queries.ScopeOptions]) -> beanie.queries.FindMany"
    }
   },
   "signature": "(*, _id: beanie.fields.BeanieObjectId | None = None, beanie_revision_id: uuid.UUID | None = None, state: beanie.queue.State = <State.CREATED: 'CREATED'>, priority: beanie.queue.Priority = <Priority.MEDIUM: 2>, created_at: datetime.datetime = <factory>, run_at: datetime.datetime = <factory>, interval: Annotated[int | None, Gt(gt=0)] = None) -> None"
@@ -11136,7 +11172,7 @@
    },
    "find_similar": {
     "kind": "method",
-    "signature": "(self, *, path: str | None = None, limit: int, num_candidates: int | None = None, **options: Unpack[beanie.queries.ScopeOptions]) -> beanie.queries.AggregationQuery[typing.Any]"
+    "signature": "(self, *, path: str | Any | None = None, limit: int, num_candidates: int | None = None, **options: Unpack[beanie.queries.ScopeOptions]) -> beanie.queries.AggregationQuery[typing.Any]"
    },
    "finish": {
     "kind": "async method",
@@ -11224,7 +11260,7 @@
    },
    "pop": {
     "kind": "async classmethod",
-    "signature": "() -> 'Task | None'"
+    "signature": "() -> Self | None"
    },
    "pop_sort": {
     "kind": "classmethod",
@@ -11260,7 +11296,7 @@
    },
    "take_next": {
     "kind": "async classmethod",
-    "signature": "(find_query: dict[str, typing.Any]) -> 'Task | None'"
+    "signature": "(find_query: dict[str, typing.Any]) -> Self | None"
    },
    "use_state_management": {
     "kind": "classmethod",
@@ -11268,7 +11304,7 @@
    },
    "vector_search": {
     "kind": "classmethod",
-    "signature": "(query_vector: collections.abc.Sequence[float] | str, *, path: str, limit: int, num_candidates: int | None = None, **options: Unpack[beanie.queries.ScopeOptions]) -> beanie.queries.FindMany"
+    "signature": "(query_vector: collections.abc.Sequence[float] | str, *, path: str | Any, limit: int, num_candidates: int | None = None, **options: Unpack[beanie.queries.ScopeOptions]) -> beanie.queries.FindMany"
    }
   },
   "signature": "(*, _id: beanie.fields.BeanieObjectId | None = None, beanie_revision_id: uuid.UUID | None = None, state: beanie.queue.State = <State.CREATED: 'CREATED'>, priority: beanie.queue.Priority = <Priority.MEDIUM: 2>, created_at: datetime.datetime = <factory>) -> None"

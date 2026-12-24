@@ -21,7 +21,7 @@ from datetime import timedelta
 
 from redis.asyncio import Redis
 
-from beanie import Document
+from beanie import Document, DocumentConfig
 from beanie.cache.redis import RedisCache
 
 
@@ -29,13 +29,14 @@ class Product(Document):
     name: str
     price: float
 
-    class Settings:
-        use_cache = True
-        cache_backend = RedisCache(
+    beanie_config = DocumentConfig(
+        use_cache=True,
+        cache_backend=RedisCache(
             Redis.from_url("redis://localhost:6379"),
             expiration_time=timedelta(minutes=5),
             namespace="shop:product",
-        )
+        ),
+    )
 ```
 
 Create the Redis client without `decode_responses`. That is the default; a client with `decode_responses=True` is refused with a `CacheError` when the cache is made.
@@ -63,13 +64,14 @@ from beanie.cache.valkey import ValkeyCache
 class Product(Document):
     name: str
 
-    class Settings:
-        use_cache = True
-        cache_backend = ValkeyCache(
+    beanie_config = DocumentConfig(
+        use_cache=True,
+        cache_backend=ValkeyCache(
             Valkey.from_url("redis://localhost:6379"),
             expiration_time=timedelta(minutes=5),
             namespace="shop:product",
-        )
+        ),
+    )
 ```
 
 ### Memcached
@@ -83,13 +85,14 @@ from beanie.cache.memcached import MemcachedCache
 class Product(Document):
     name: str
 
-    class Settings:
-        use_cache = True
-        cache_backend = MemcachedCache(
+    beanie_config = DocumentConfig(
+        use_cache=True,
+        cache_backend=MemcachedCache(
             Client("localhost", 11211),
             expiration_time=timedelta(minutes=5),
             namespace="shop-product",
-        )
+        ),
+    )
 ```
 
 ## What the cache does

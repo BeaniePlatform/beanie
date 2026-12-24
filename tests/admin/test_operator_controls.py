@@ -425,7 +425,7 @@ async def test_assistant_auto_mode_change_renders_summary_card_in_chat(
         ),
         models=[OperatorInvoice],
     )
-    await _post(client, "/assistant/mode", mode="auto")
+    await _post(client, "/assistant/mode", mode="auto", agreed="yes")
 
     # Control: dry_run=True alone must not render a change card.
     script(

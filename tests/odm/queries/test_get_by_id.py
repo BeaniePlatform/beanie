@@ -67,7 +67,7 @@ async def test_a_wrong_id_names_the_type_of_the_value_it_got(
     with pytest.raises(QueryError) as caught:
         await Product.get(wrong)
 
-    assert f"(the value is of type {type_name})" in str(caught.value)
+    assert f"(got {type_name})" in str(caught.value)
 
 
 async def test_get_none_is_refused_with_query_error_and_hint(database):
@@ -76,7 +76,7 @@ async def test_get_none_is_refused_with_query_error_and_hint(database):
 
     assert "get() needs an id, got None" in str(caught.value)
     hint = caught.value.beanie_hint or ""
-    assert "bug of the caller" in hint
+    assert "valid document id" in hint
     assert "None" in hint
 
 
@@ -86,5 +86,5 @@ async def test_get_none_on_custom_optional_id_is_refused_too(database):
 
     assert "get() needs an id, got None" in str(caught.value)
     hint = caught.value.beanie_hint or ""
-    assert "bug of the caller" in hint
+    assert "valid document id" in hint
     assert "None" in hint

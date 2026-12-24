@@ -397,10 +397,15 @@ def __getattr__(name: str) -> Any:
 # stay small); they count as public by the package path, so `__module__` is the
 # package, as in Pydantic. A test checks that each of these names is defined in
 # a file of this package.
-for _name in __all__:
-    _value = globals().get(_name)
-    if _value is not None and getattr(_value, "__module__", "").startswith(
-        __name__ + "._"
-    ):
-        _value.__module__ = __name__
-del _name, _value
+def _publish() -> None:
+    namespace = globals()
+    for name in __all__:
+        value = namespace.get(name)
+        if value is not None and getattr(value, "__module__", "").startswith(
+            __name__ + "._"
+        ):
+            value.__module__ = __name__
+
+
+_publish()
+del _publish

@@ -12,14 +12,18 @@ import pytest
 from pymongo.asynchronous.database import AsyncDatabase
 
 from beanie import Document
-from beanie._modes import NotebookMode, RunMode
+from beanie._modes import Mode, NotebookMode, RunMode
+from beanie._rights import Right
+from beanie._rights_patterns import Name
 from beanie.auth import ADMINISTRATOR
 from beanie.notebook import NotebookLimits
 from beanie.notebook._container.fake import FakeExecutor
 from beanie.notebook._container.limits import DEFAULTS
-from beanie.notebook._container.runner import Runner
+from beanie.notebook._container.login import parse_login
+from beanie.notebook._container.runner import NamedLogin, Runner
 from beanie.notebook._container.sessions import RunnerConfig
 from beanie.notebook._kernel.values import outputs_for
+from beanie.platform.access import AccessRole, Collections
 from beanie.platform.admin import AdminConfig
 from beanie.platform.admin._notebook_container import NotebookGateway
 from beanie.platform.admin._security import csrf_token
@@ -33,7 +37,10 @@ from tests.support.database import dsn_with_database, init_on, server_dsn
 from tests.support.notebook_runner import (
     LocalNotebooks,
     RecordingJournal,
+    RelayStub,
+    auth_dsn,
     find_table,
+    fine_login,
     local_module,
     serve_runner_http,
     use_local_notebooks,
@@ -248,6 +255,7 @@ async def test_server_collection_store_notebook_persists_across_full_panel_resta
     gateway = NotebookGateway(
         SimpleNamespace(journal=RecordingJournal()), GATEWAY_TOKEN
     )
+    auth_uri = auth_dsn(scratch_db.name)
     runner = Runner(
         engine,
         RunnerConfig(
@@ -259,6 +267,14 @@ async def test_server_collection_store_notebook_persists_across_full_panel_resta
             lease_seconds=30.0,
         ),
         gateway,
+        login_check=fine_login,
+        logins={
+            "analysts": NamedLogin(
+                uri=auth_uri,
+                login=parse_login(auth_uri),
+                relay=RelayStub(),
+            )
+        },
     )
     try:
         async with serve_runner_http(runner, RUNNER_TOKEN) as runner_url:
@@ -284,8 +300,19 @@ async def test_server_collection_store_notebook_persists_across_full_panel_resta
                 models=[ScaleRecord],
             ) as panel1:
                 accounts = await panel1.app.state.admin.accounts()
+                nb_role = AccessRole(
+                    name="nb_analyst",
+                    mode=Mode.READ_ONLY,
+                    collections=Collections.SELECTED,
+                    select=(Name("nb_scale_records"),),
+                    rights={Right.READ, Right.NOTEBOOK},
+                    notebook_login="analysts",
+                )
+                await accounts.create_role(nb_role)
                 await accounts.create_user(
-                    "ana", roles=[ADMINISTRATOR.name], password="Passw0rd!1234"
+                    "ana",
+                    roles=[ADMINISTRATOR.name, nb_role.name],
+                    password="Passw0rd!1234",
                 )
                 h1 = await _sign_in(panel1, "ana", "Passw0rd!1234")
                 created = await panel1.post(

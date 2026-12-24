@@ -1,4 +1,4 @@
-"""Unit tests for assistant rules: criticality checks, header context, and before/after diffs."""
+"""Unit tests for assistant rules: header context, and before/after diffs."""
 
 from __future__ import annotations
 
@@ -25,76 +25,6 @@ class StubToolbox(Toolbox):
         if isinstance(answer, Exception):
             raise answer
         return answer
-
-
-# --------------------------------------------------------------- Auto asks
-
-
-@pytest.mark.parametrize(
-    "arguments",
-    [
-        {"way": "query", "step": "delete", "filter": {"status": "open"}},
-        {
-            "way": "query",
-            "step": "update",
-            "many": True,
-            "filter": {"status": "open"},
-        },
-        {"way": "object", "step": "insert", "documents": "not a list"},
-        {
-            "way": "object",
-            "step": "insert",
-            "documents": [{}] * (a.AUTO_LIMIT + 1),
-        },
-        {
-            "way": "query",
-            "step": "update",
-            "update": {"$set": {"status": "done"}},
-        },
-        {"way": "query", "step": "replace", "filter": {"status": "open"}},
-        {"way": "query", "step": "restore", "filter": {"status": "open"}},
-        {"way": "object", "step": "restore", "filter": {"status": "open"}},
-    ],
-)
-async def test_these_changes_are_never_made_alone(
-    arguments: dict[str, Any],
-) -> None:
-    assert await a.is_critical(StubToolbox(), arguments) is True
-
-
-async def test_a_small_insert_may_go_ahead() -> None:
-    arguments = {
-        "way": "object",
-        "step": "insert",
-        "documents": [{}] * a.AUTO_LIMIT,
-    }
-    assert await a.is_critical(StubToolbox(), arguments) is False
-
-
-@pytest.mark.parametrize(
-    "answer, critical",
-    [
-        ({"ok": True, "matched": 1}, False),
-        ({"ok": True, "matched": a.AUTO_LIMIT}, False),
-        ({"ok": True, "matched": a.AUTO_LIMIT + 1}, True),
-        ({"ok": False, "matched": 1}, True),
-        ({"ok": True, "matched": "many"}, True),
-        ({"ok": True}, True),
-        (RuntimeError("the dry run failed"), True),
-    ],
-)
-async def test_an_update_goes_by_what_the_dry_run_says(
-    answer: Any, critical: bool
-) -> None:
-    arguments = {
-        "way": "query",
-        "step": "update",
-        "filter": {"status": "open"},
-        "update": {},
-    }
-    toolbox = StubToolbox(change=answer)
-    assert await a.is_critical(toolbox, arguments) is critical
-    assert toolbox.calls[0][1]["dry_run"] is True
 
 
 # ----------------------------------------------------------- the header line
@@ -405,40 +335,6 @@ def test_the_card_names_the_step_and_the_way() -> None:
     assert summary["way"] == "object"
     assert "operation" not in summary
     assert summary["update"] == '{"views": 2}'
-
-
-@pytest.mark.parametrize(
-    "arguments",
-    [
-        {
-            "way": "query",
-            "step": "update",
-            "many": True,
-            "filter": {"status": "open"},
-            "update": {"$set": {"status": "done"}},
-        },
-        {"way": "query", "step": "restore", "filter": {"status": "open"}},
-        {"way": "object", "step": "delete", "filter": {"status": "open"}},
-    ],
-)
-async def test_many_and_the_other_steps_are_critical_even_for_one_match(
-    arguments: dict[str, Any],
-) -> None:
-    one = StubToolbox(change={"ok": True, "matched": 1})
-    assert await a.is_critical(one, arguments) is True
-
-
-async def test_one_matching_document_of_a_change_by_object_is_not_critical() -> (
-    None
-):
-    one = StubToolbox(change={"ok": True, "matched": 1})
-    arguments = {
-        "way": "object",
-        "step": "change",
-        "filter": {"status": "open"},
-        "set": {"status": "done"},
-    }
-    assert await a.is_critical(one, arguments) is False
 
 
 async def test_an_update_step_is_drawn_from_its_update_not_from_a_set() -> (

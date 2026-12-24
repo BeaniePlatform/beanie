@@ -49,13 +49,61 @@ SURFACE = {
 }
 
 
+def _normalize_typing_repr(text: str) -> str:
+    """Normalize typing repr differences across Python 3.11-3.15 so the
+    signature snapshot is identical on every supported interpreter:
+    Python 3.14 formats `Union[A, B]` as `A | B`, `Optional[A]` as `A | None`,
+    `typing.Any` as `Any`, and `typing.Annotated[...]` as `Annotated[...]`.
+    """
+    text = (
+        text.replace("typing.Any", "Any")
+        .replace("typing.Annotated[", "Annotated[")
+        .replace("typing.Union[", "Union[")
+        .replace("typing.Optional[", "Optional[")
+    )
+    for prefix in ("Union[", "Optional["):
+        while True:
+            idx = text.find(prefix)
+            if idx == -1:
+                break
+            depth = 0
+            parts: list[str] = []
+            cur: list[str] = []
+            end = -1
+            for pos in range(idx + len(prefix), len(text)):
+                ch = text[pos]
+                if ch in "[({":
+                    depth += 1
+                    cur.append(ch)
+                elif ch in "])}":
+                    if depth == 0 and ch == "]":
+                        parts.append("".join(cur).strip())
+                        end = pos
+                        break
+                    depth -= 1
+                    cur.append(ch)
+                elif ch == "," and depth == 0:
+                    parts.append("".join(cur).strip())
+                    cur = []
+                else:
+                    cur.append(ch)
+            if end == -1:
+                break
+            parts = ["None" if p == "NoneType" else p for p in parts]
+            if prefix == "Optional[":
+                parts.append("None")
+            text = text[:idx] + " | ".join(parts) + text[end + 1 :]
+    return text
+
+
 def _signature(obj: Any) -> str:
     try:
         text = str(inspect.signature(obj))
     except (TypeError, ValueError):
         return "(?)"
     # a default that is an object prints its address, which changes per run
-    return re.sub(r" at 0x[0-9a-f]+>", ">", text)
+    text = re.sub(r" at 0x[0-9a-f]+>", ">", text)
+    return _normalize_typing_repr(text)
 
 
 def _kind(obj: Any) -> str:
@@ -274,12 +322,29 @@ def _current_in_a_clean_process() -> dict[str, Any]:
     return answer["snapshot"]
 
 
+def _normalize_entry(entry: dict[str, Any]) -> dict[str, Any]:
+    out = dict(entry)
+    if isinstance(out.get("signature"), str):
+        out["signature"] = _normalize_typing_repr(out["signature"])
+    if isinstance(out.get("members"), dict):
+        out["members"] = {
+            name: (
+                {**member, "signature": _normalize_typing_repr(member["signature"])}
+                if isinstance(member, dict)
+                and isinstance(member.get("signature"), str)
+                else member
+            )
+            for name, member in out["members"].items()
+        }
+    return out
+
+
 def _changes(current: dict[str, Any] | None = None) -> list[str]:
     if current is None:
         current = _current_in_a_clean_process()
     expected = json.loads(SIGNATURES.read_text("utf-8"))
     expected = {
-        key: entry
+        key: _normalize_entry(entry)
         for key, entry in expected.items()
         if not any(key.startswith(f"{m}.") for m in NOT_IMPORTED)
     }

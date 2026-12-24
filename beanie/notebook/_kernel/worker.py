@@ -86,12 +86,21 @@ class Link:
                     return
         except OSError:
             pass
+        finally:
+            with contextlib.suppress(OSError):
+                self._file.close()
         self._deliver(None)
 
     def send(self, message: dict[str, Any]) -> None:
         data = protocol.encode(message, self.limit)
         with self._lock:
             self._sock.sendall(data)
+
+    def close(self) -> None:
+        with contextlib.suppress(OSError):
+            self._sock.shutdown(socket.SHUT_RDWR)
+        if self.reader.is_alive() and self.reader is not threading.current_thread():
+            self.reader.join(timeout=1.0)
 
 
 # -- the loop --------------------------------------------------------------------
@@ -477,6 +486,19 @@ async def serve(
         "__name__": "__notebook__",
         "chart": chart,
     }
+    try:
+        await _serve_loop(link, chart, namespace)
+    finally:
+        link.close()
+        client = namespace.get("client")
+        if client is not None and hasattr(client, "close"):
+            with contextlib.suppress(Exception):
+                await client.close()
+
+
+async def _serve_loop(
+    link: Link, chart: Chart, namespace: dict[str, Any]
+) -> None:
     models_text: str | None = None  # the description, until the login
     limits = LIMITS
     rights_text: str | None = None  # the rights profile, until the login

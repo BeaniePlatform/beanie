@@ -59,14 +59,14 @@ fn with_digit(significand: u128, digit: u8) -> Option<u128> {
 
 fn bid_from_tuple(value: &Bound<'_, PyAny>) -> PyResult<Option<[u8; 16]>> {
     let parts = value.call_method0("as_tuple")?;
-    let parts = parts.downcast::<PyTuple>()?;
+    let parts = parts.cast::<PyTuple>()?;
     let exponent = parts.get_item(2)?;
     // "n", "N" and "F" are NaN, sNaN and Infinity
     let Ok(exponent) = exponent.extract::<i64>() else {
         return Ok(None);
     };
     let digits = parts.get_item(1)?;
-    let digits = digits.downcast::<PyTuple>()?;
+    let digits = digits.cast::<PyTuple>()?;
     let mut significand: Option<u128> = Some(0);
     for digit in digits.iter() {
         let digit = digit.extract::<u8>()?;
@@ -158,7 +158,7 @@ const TEN_POW_34: u128 = 10_000_000_000_000_000_000_000_000_000_000_000;
 /// digits), or None when `bson` has to decide.
 fn plain_parts(value: &Bound<'_, PyAny>) -> PyResult<Option<(u8, Vec<u8>, i64)>> {
     let bid = value.getattr("bid")?;
-    let bytes = <[u8; 16]>::try_from(bid.downcast::<PyBytes>()?.as_bytes())
+    let bytes = <[u8; 16]>::try_from(bid.cast::<PyBytes>()?.as_bytes())
         .map_err(|_| PyValueError::new_err("a Decimal128 is 16 bytes"))?;
     let mut low = [0u8; 8];
     let mut high = [0u8; 8];

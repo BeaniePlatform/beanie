@@ -165,7 +165,7 @@ async def test_the_side_list_leaves_out_a_query_that_joins_a_closed_collection(
 
 @pytest.mark.parametrize(
     "name, text",
-    [("payroll_report", '"customers"'), ("joined", "$lookup")],
+    [("payroll_report", '"customers"'), ("joined", '"from": "customers"')],
     ids=["closed", "joined"],
 )
 async def test_a_query_on_a_closed_collection_cannot_be_opened(

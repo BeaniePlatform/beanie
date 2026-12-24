@@ -113,7 +113,7 @@ class PlainNotePart(BaseModel):
 @pytest.mark.parametrize(
     "build, expected_text, expected_hint",
     [
-        (lambda: Not(5).query, "Not()", "Pass a comparison of a field"),
+        (lambda: Not(5).query, "Not()", "Pass a model field comparison"),
         (
             lambda: Not({"quantity": {1: 2}}).query,
             "key that is not text",
@@ -121,8 +121,8 @@ class PlainNotePart(BaseModel):
         ),
         (
             lambda: Not({1: 2}).query,
-            "keys are field names",
-            "field as text",
+            "must be a model field or str",
+            "string field name",
         ),
         (
             lambda: All(BasketItem.tags, 5).query,
@@ -496,7 +496,7 @@ async def test_numeric_literal_in_aggregation_helpers_raises_with_hint(
         (False, "Pass a whole number such as 10, or None to leave it unset."),
         (1.5, "Pass a whole number such as 10, or None to leave it unset."),
         ("2", "Pass a whole number such as 10, or None to leave it unset."),
-        (-1, "Pass 0, None or a positive whole number."),
+        (-1, "Pass 0, None, or a positive integer for limit."),
     ],
 )
 async def test_inspect_collection_refuses_invalid_limit(
@@ -706,14 +706,18 @@ async def test_delete_without_id_raises_before_hooks_and_queues_nothing() -> (
         assert events == []
         assert isinstance(caught.value, BeanieError)
         assert "Article" in str(caught.value)
-        assert "insert" in str(caught.value)
-        assert caught.value.beanie_hint == "Call insert() or save() first."
+        assert "delete()" in str(caught.value)
+        assert (
+            caught.value.beanie_hint
+            == "Call insert() or save() first before calling delete()."
+        )
 
         with pytest.raises(DocumentNotSavedError) as links_caught:
             await Article().delete(link_rule=DeleteRules.DELETE_LINKS)
         assert events == []
         assert (
-            links_caught.value.beanie_hint == "Call insert() or save() first."
+            links_caught.value.beanie_hint
+            == "Call insert() or save() first before calling delete()."
         )
 
         async with BulkWriter() as writer:
@@ -721,14 +725,16 @@ async def test_delete_without_id_raises_before_hooks_and_queues_nothing() -> (
                 await Article().delete(bulk_writer=writer)
         assert events == []
         assert (
-            bulk_caught.value.beanie_hint == "Call insert() or save() first."
+            bulk_caught.value.beanie_hint
+            == "Call insert() or save() first before calling delete()."
         )
 
         with pytest.raises(DocumentNotSavedError) as soft_caught:
             await SoftArticle().delete()
         assert events == []
         assert (
-            soft_caught.value.beanie_hint == "Call insert() or save() first."
+            soft_caught.value.beanie_hint
+            == "Call insert() or save() first before calling delete()."
         )
 
         saved = await Article().insert()
@@ -757,15 +763,13 @@ async def test_get_with_bad_id_raises_query_error_with_validation_cause() -> (
         assert "Memo" in str(error)
         assert "does not fit the id" in str(error)
         assert error.beanie_hint == (
-            "Pass an id of the type the id field declares, for example "
-            "Model.get(PydanticObjectId('...')) or the id as a string."
+            "Pass a valid BeanieObjectId value to Memo.get()."
         )
 
         with pytest.raises(QueryError) as num_caught:
             await NumberedMemo.get("abc")
         assert num_caught.value.beanie_hint == (
-            "Pass an id of the type the id field declares, for example "
-            "Model.get(PydanticObjectId('...')) or the id as a string."
+            "Pass a valid int value to NumberedMemo.get()."
         )
 
         memo = await Memo().insert()

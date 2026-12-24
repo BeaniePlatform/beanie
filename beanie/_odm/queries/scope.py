@@ -17,7 +17,11 @@ from beanie._odm import binding
 from beanie._odm.enums import ModelType
 from beanie._odm.stored_keys import StoredKey, default_key
 from beanie._time import utcnow
-from beanie.exceptions import SoftDeleteNotEnabledError, UsageError
+from beanie.exceptions import (
+    DocumentNotFoundError,
+    SoftDeleteNotEnabledError,
+    UsageError,
+)
 
 if TYPE_CHECKING:
     from beanie.documents import Document
@@ -42,6 +46,15 @@ def deleted_key_of(model: Any) -> str:
     object)."""
     return binding.key_of(
         model if isinstance(model, type) else type(model), StoredKey.DELETED
+    )
+
+
+def marked_error(document: "Document") -> DocumentNotFoundError:
+    name = type(document).__name__
+    return DocumentNotFoundError(
+        f"the {name} {document.id} is not found: {MARKED_ROW_RULE}",
+        hint=f"Call restore() on the {name} to bring it back, or pass "
+        "with_deleted=True to write the marked row.",
     )
 
 

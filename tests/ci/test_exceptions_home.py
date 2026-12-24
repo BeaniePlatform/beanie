@@ -8,6 +8,7 @@ of the batteries do not export errors.
 import importlib
 import inspect
 import pkgutil
+from pathlib import Path
 
 import pytest
 
@@ -76,6 +77,9 @@ _THIRD_PARTY_BASES_OK = {
 
 
 def _is_old_path_shim(module) -> bool:
+    file = getattr(module, "__file__", None)
+    if file is not None and file.endswith(".py"):
+        return "warn_old_module(" in Path(file).read_text(encoding="utf-8")
     return "warn_old_module(" in inspect.getsource(module)
 
 

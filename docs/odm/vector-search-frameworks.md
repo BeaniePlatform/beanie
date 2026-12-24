@@ -13,7 +13,7 @@ Declare the fields the store uses. The names must match the keys you give the st
 ```python
 from typing import Annotated
 
-from beanie import Document
+from beanie import Document, DocumentConfig
 from beanie.fields import Vector
 
 
@@ -25,8 +25,7 @@ class Chunk(Document):
         Vector(dimensions=1536, similarity="cosine"),
     ] = None
 
-    class Settings:
-        name = "chunks"
+    beanie_config = DocumentConfig(name="chunks")
 ```
 
 `init_beanie()` creates the vector index `embedding_vector` for the field, as described in [Vector search](vector-search.md). The store needs the name of that index.

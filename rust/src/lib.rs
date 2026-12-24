@@ -33,12 +33,12 @@ use walk::{Action, Classes, Custom, Filter, KeepKind, Opts, PySink, Row, Setup, 
 const ID: &str = "_id";
 
 fn row_from(entry: &Bound<'_, PyAny>) -> PyResult<Row> {
-    let entry = entry.downcast::<PyTuple>()?;
-    let ty = entry.get_item(0)?.downcast_into::<PyType>()?.unbind();
+    let entry = entry.cast::<PyTuple>()?;
+    let ty = entry.get_item(0)?.cast_into::<PyType>()?.unbind();
     let code: String = entry.get_item(1)?.extract()?;
     let argument = entry.get_item(2)?;
     let named = |argument: &Bound<'_, PyAny>| -> PyResult<Py<PyString>> {
-        Ok(argument.downcast::<PyString>()?.clone().unbind())
+        Ok(argument.cast::<PyString>()?.clone().unbind())
     };
     let action = match code.as_str() {
         "keep" => Action::Keep(KeepKind::Basic),
@@ -70,7 +70,7 @@ fn type_of(classes: &Bound<'_, PyDict>, name: &str) -> PyResult<Py<PyType>> {
     let class = classes
         .get_item(name)?
         .ok_or_else(|| PyKeyError::new_err(name.to_string()))?;
-    Ok(class.downcast_into::<PyType>()?.unbind())
+    Ok(class.cast_into::<PyType>()?.unbind())
 }
 
 /// The encoder: the one shared object that the Python side makes once.
@@ -281,7 +281,7 @@ impl Snapshot {
         // the paths stay alive in the list while they are read, no copy
         let mut held = Vec::new();
         for path in paths.try_iter()? {
-            held.push(path?.downcast_into::<PyString>()?);
+            held.push(path?.cast_into::<PyString>()?);
         }
         let mut texts = Vec::with_capacity(held.len());
         for path in &held {

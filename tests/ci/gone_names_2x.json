@@ -47,9 +47,7 @@
    "odm.registry:DocsRegistry"
   ],
   "C5": [
-   "odm.actions:ActionDirections",
    "odm.actions:ActionRegistry",
-   "odm.actions:EventTypes",
    "odm.actions:wrap_with_actions"
   ],
   "C6": [

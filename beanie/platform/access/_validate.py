@@ -221,6 +221,22 @@ class _Check:
             elif not key.startswith("$"):
                 self.check_field(key)
 
+    def check_field_refs(self, value: Any) -> None:
+        """Check every `$field` reference inside an aggregation expression."""
+        if self.known is None:
+            return
+        if isinstance(value, str):
+            if len(value) > 1 and value[0] == "$" and value[1] != "$":
+                self.check_field(value[1:])
+        elif isinstance(value, Mapping):
+            for key, inner in value.items():
+                if key == "$literal":
+                    continue
+                self.check_field_refs(inner)
+        elif isinstance(value, list | tuple):
+            for inner in value:
+                self.check_field_refs(inner)
+
     def check_field(self, key: str) -> None:
         known = self.known
         if known is None:
@@ -390,6 +406,16 @@ class _Check:
                 self.known = set(self.known) | {
                     str(key).split(".", 1)[0] for key in spec
                 }
+        elif name == "$sort" and isinstance(spec, Mapping):
+            if self.known is not None:
+                for key in spec:
+                    if isinstance(key, str) and not key.startswith("$"):
+                        self.check_field(key)
+        elif name == "$group" and isinstance(spec, Mapping):
+            if self.known is not None:
+                for value in spec.values():
+                    self.check_field_refs(value)
+                self.known = {str(key) for key in spec} | {"_id"}
         elif name in _RESHAPE_STAGES:
             self.known = None
 

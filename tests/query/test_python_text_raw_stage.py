@@ -286,7 +286,10 @@ NEAR_MISSES = {
             "$densify",
             {
                 "field": "updated",
-                "range": {"step": 1, "bounds": [{"$date": "score"}, 5]},
+                "range": {
+                    "step": 1,
+                    "bounds": [{"$date": "2026-01-01T00:00:00Z"}, 5],
+                },
             },
         )
     ],

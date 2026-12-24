@@ -995,6 +995,7 @@ AUTHENTICATOR_PROBE = textwrap.dedent(
 def test_oidc_and_github_satisfy_authenticator_protocol_under_mypy(
     tmp_path: Path,
 ) -> None:
+    pytest.importorskip("mypy")
     probe = tmp_path / "probe.py"
     probe.write_text(AUTHENTICATOR_PROBE)
     done = subprocess.run(

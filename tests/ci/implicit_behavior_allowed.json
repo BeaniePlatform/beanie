@@ -135,6 +135,13 @@
    "decision": "allowed, class D (PM 2026-12-10, BEANI-770): OLLAMA_BASE_URL is a documented setting of the Ollama provider (docs/batteries/admin-assistant.md), the address of a local server, with a default"
   },
   {
+   "file": "beanie/_encryption/_keys.py",
+   "kind": "os.environ",
+   "name": "",
+   "count": 1,
+   "decision": "BT-318 / BT-332: single helper reading documented BEANIE_KEYS (or explicit --keys-env) for field encryption"
+  },
+  {
    "file": "beanie/platform/admin/_keys.py",
    "kind": "os.environ",
    "name": "",
@@ -145,8 +152,8 @@
    "file": "beanie/platform/admin/_notebook_runner.py",
    "kind": "os.environ",
    "name": "",
-   "count": 4,
-   "decision": "not classified: baseline of 2026-12-08, its row (rework or exception with Roman's yes) is part of BEANI-744"
+   "count": 5,
+   "decision": "not classified: baseline of 2026-12-08 plus BT-332 BEANIE_KEYS pop at notebook worker startup, its row (rework or exception with Roman's yes) is part of BEANI-744"
   },
   {
    "file": "beanie/platform/admin/_notebooks.py",

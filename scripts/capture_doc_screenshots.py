@@ -37,14 +37,16 @@ from dataclasses import dataclass
 from datetime import UTC, datetime
 from enum import StrEnum
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any
 from urllib.parse import urlsplit, urlunsplit
 
 import uvicorn
 from bson import ObjectId
 from fastapi import FastAPI
-from playwright.sync_api import BrowserContext, Page, sync_playwright
 from pymongo import AsyncMongoClient, MongoClient
+
+if TYPE_CHECKING:
+    from playwright.sync_api import BrowserContext, Page
 
 from beanie import Document, init_beanie
 from beanie.exceptions import BeanieError
@@ -957,6 +959,13 @@ def capture_screenshots(
     selected = _resolve_specs(slugs)
     effective_config.output_dir.mkdir(parents=True, exist_ok=True)
     written: list[Path] = []
+    try:
+        from playwright.sync_api import sync_playwright
+    except ModuleNotFoundError as exc:
+        raise ScreenshotCaptureError(
+            "playwright is required to capture documentation screenshots",
+            hint="Install playwright (`pip install playwright && playwright install chromium`) before running capture_doc_screenshots.py.",
+        ) from exc
 
     with (
         _running_admin_server(dsn) as (

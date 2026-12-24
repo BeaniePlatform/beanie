@@ -41,11 +41,11 @@ def require_bool(
         )
 
 
-def refuse_query_bool(query: object) -> QueryError:
-    """Build the QueryError raised when `bool(query)` is evaluated on an
-    unawaited async query object."""
+def refuse_unawaited_query(query: object, problem: str) -> QueryError:
+    """Build the QueryError raised when an unawaited async query object is
+    used as its result: `problem` says what was asked of it."""
     return QueryError(
-        f"{type(query).__name__} is an unawaited query and has no truth value",
+        f"{type(query).__name__} is an unawaited query and {problem}",
         hint="Did you forget to await the query? Use `await ...` "
         "(or `async for` / `await ...to_list()` for multiple results).",
     )

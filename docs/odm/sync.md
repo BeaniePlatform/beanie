@@ -9,15 +9,14 @@ Beanie 3 has no sync version. Bunnet, the sync library that Beanie 1.x pointed t
 ```python sync
 from pymongo import AsyncMongoClient
 
-from beanie import Document, init_beanie
+from beanie import Document, DocumentConfig, init_beanie
 from beanie.sync import run, stop
 
 
 class Note(Document):
     text: str
 
-    class Settings:
-        name = "sync_page_notes"
+    beanie_config = DocumentConfig(name="sync_page_notes")
 
 
 async def connect():

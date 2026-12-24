@@ -367,7 +367,7 @@ def test_the_docs_say_the_key_is_stored_encrypted() -> None:
     )
     assert DOCS_CLAIM in text
     assert "never written to the database" not in text
-    assert "in the memory of the panel process" in text  # the local mode
+    assert "in process memory" in text  # the local mode
 
 
 def test_the_keys_page_says_the_key_is_stored_encrypted() -> None:

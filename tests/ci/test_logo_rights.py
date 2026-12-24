@@ -227,7 +227,7 @@ def test_docs_config_and_dark_slate_contrast_match_v3_logo() -> None:
     css = _read_lf(DOCS_ASSETS_DIR / "color_scheme.css")
     assert "#2e303e" not in css.lower()
     slate = re.search(
-        r'\[data-md-color-scheme="slate"\]\s*\{([^}]*)\}',
+        r'\[data-md-color-scheme="slate"\][^{]*\{([^}]*)\}',
         css,
         flags=re.DOTALL,
     )

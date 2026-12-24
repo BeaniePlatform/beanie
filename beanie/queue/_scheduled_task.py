@@ -1,4 +1,5 @@
 from datetime import UTC, datetime, timedelta
+from typing import Self
 
 from pydantic import Field
 
@@ -29,14 +30,14 @@ class ScheduledTask(Task):
         ]
 
     @classmethod
-    async def pop(cls) -> "ScheduledTask | None":
+    async def pop(cls) -> Self | None:
         """
         Get the first task that is due, and make the next one if it repeats.
         """
         find_query = cls.make_find_query()
         find_query["$and"].append({"run_at": {"$lte": utcnow()}})
         task = await cls.take_next(find_query)
-        if not isinstance(task, ScheduledTask):
+        if not isinstance(task, cls):
             return None
         if task.interval is not None:
             fields = {

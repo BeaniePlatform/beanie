@@ -47,7 +47,7 @@ def test_a_bool_criterion_is_a_type_error(tmp_path: Path) -> None:
     errors_by_line = {
         line.split(":")[1]: line
         for line in done.stdout.splitlines()
-        if "probe.py" in line and "error:" in line
+        if "probe.py" in line and ": error:" in line
     }
     assert set(errors_by_line) == {"10", "11", "12", "13", "14"}, done.stdout
     for line_no in ("10", "11", "12", "13", "14"):

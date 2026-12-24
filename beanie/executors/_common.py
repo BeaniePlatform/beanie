@@ -8,8 +8,6 @@ from each other.
 from __future__ import annotations
 
 import asyncio
-import base64
-import binascii
 import contextlib
 import os
 import shutil
@@ -32,7 +30,6 @@ from pydantic import TypeAdapter, ValidationError
 from pymongo import AsyncMongoClient
 from pymongo.errors import InvalidURI, OperationFailure, PyMongoError
 
-from beanie._b64 import b64url_decode
 from beanie._deprecation import warn_deprecated
 from beanie._env_names import URI_ENV_NAMES, EnvName
 from beanie._modes import Mode, RunMode
@@ -310,33 +307,18 @@ def _decode_root_key(
     source: str,
     error: type[click.ClickException],
 ) -> Keys:
-    from beanie._odm.fields.encrypted import Keys
-    from beanie._odm.fields.sensitive_value import Sensitive
+    from beanie._encryption._keys import decode_root_key
+    from beanie.exceptions import UsageError
 
-    example = (
-        '`python -c "import base64, secrets; '
-        'print(base64.b64encode(secrets.token_bytes(32)).decode())"`'
-    )
     try:
-        if "+" in text or "/" in text:
-            raw = base64.b64decode(text, validate=True)
-        else:
-            stripped = text.rstrip("=")
-            if len(text) != len(stripped) and len(text) % 4 != 0:
-                raise ValueError("invalid base64 padding")
-            raw = b64url_decode(stripped)
-    except (binascii.Error, ValueError):
-        raise error(
-            f"invalid base64 encryption root key in {source}: encode at "
-            f"least 32 random bytes with base64, for example {example}"
-        ) from None
-    try:
-        return Keys(root=Sensitive(raw))
-    except ValidationError:
-        raise error(
-            f"encryption root key in {source} is too short (need at least "
-            f"32 bytes): make one with {example}"
-        ) from None
+        return decode_root_key(text, source=source)
+    except UsageError as problem:
+        detail = (
+            f"{problem.message}: {problem.beanie_hint}"
+            if problem.beanie_hint
+            else problem.message
+        )
+        raise error(detail) from None
 
 
 def resolve_keys(

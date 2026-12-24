@@ -164,26 +164,29 @@ The `Annotated` form keeps the real type in the annotation, which helps with uni
 
 ## Settings
 
-Options for the whole class go into an inner class named `Settings`.
+Options for the whole class go into `beanie_config = DocumentConfig(...)` (the legacy inner `class Settings:` still works in 3.0 with a `DeprecationWarning`).
 
-```python title="models.py" hl_lines="10-18"
+```python title="models.py" hl_lines="12-22"
 import pymongo
 from pymongo import IndexModel
+
+from beanie import Document, DocumentConfig
 
 
 class User(Document):
     name: str
     age: int | None = None
 
-    class Settings:
-        name = "people"  # (1)!
-        keep_nulls = False  # (2)!
-        indexes = [  # (3)!
+    beanie_config = DocumentConfig(
+        name="people",  # (1)!
+        keep_nulls=False,  # (2)!
+        indexes=[  # (3)!
             IndexModel(
                 [("name", pymongo.ASCENDING), ("age", pymongo.DESCENDING)],
                 name="name_age",
             ),
-        ]
+        ],
+    )
 ```
 
 1. Overrides the default MongoDB collection name (`User` -> `"people"`).
@@ -221,15 +224,13 @@ Linked documents can have links of their own, and the chain can loop. `max_nesti
 class House(Document):
     door: Link[Door]
 
-    class Settings:
-        max_nesting_depth = 2
+    beanie_config = DocumentConfig(max_nesting_depth=2)
 ```
 
 To set a depth for single fields, use `max_nesting_depths_per_field`, a dictionary from field name to depth:
 
 ```python
-    class Settings:
-        max_nesting_depths_per_field = {"door": 1}
+    beanie_config = DocumentConfig(max_nesting_depths_per_field={"door": 1})
 ```
 
 The values of the model are a ceiling: a query can only lower them with its `nesting_depth` and `nesting_depths_per_field` arguments, never raise them, see [Relations](relations.md#how-deep-to-load).

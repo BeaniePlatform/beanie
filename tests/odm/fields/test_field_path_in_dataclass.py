@@ -3,9 +3,9 @@ fields. The reference to a field inside one is a path like one inside a model:
 `Warehouse.dock.city` is `dock.city`, and an unknown name has a suggestion."""
 
 import dataclasses
-from typing import TypedDict
 
 import pytest
+from typing_extensions import TypedDict
 
 from beanie import Document
 from beanie.exceptions import UnknownFieldError

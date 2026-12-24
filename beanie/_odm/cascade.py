@@ -3,10 +3,16 @@ documents linked to an object.
 
 A cascade has two parts. The PLAN walks the links of the object in memory,
 runs the before actions of every linked document once, and makes the ordered
-list of steps. It reads nothing from the database. The APPLY runs the list.
+list of steps. The APPLY runs the list.
+
+The cascade of an insert never changes a stored linked document: the plan
+reads whether a linked document with an id is stored. A stored one gets no
+step and nothing below it is walked; an absent one is inserted by one server
+operation that leaves a row stored in the meantime as it is. The plan of the
+other cascades reads nothing from the database.
 """
 
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from enum import StrEnum
 from typing import TYPE_CHECKING, Any
@@ -23,14 +29,22 @@ from beanie._odm.actions import (
     SkipActionsOn,
     run_hooks,
 )
+from beanie._odm.database_context import bound_to
 from beanie._odm.fields.link import (
     DeleteRules,
     RestoreRules,
     WriteRules,
     document_identity,
 )
+from beanie._odm.queries.scope import (
+    deleted_key_of,
+    marked_error,
+    row_is_marked,
+)
+from beanie._odm.row_gateway import RowGateway
+from beanie._odm.utils.error_context import with_place
 from beanie._odm.utils.gather import gather_all
-from beanie.exceptions import ModelError
+from beanie.exceptions import ModelError, NotSupportedError
 
 if TYPE_CHECKING:
     from beanie._odm.bulk import BulkWriter
@@ -42,6 +56,8 @@ class StepAction(StrEnum):
     document: one list for both."""
 
     INSERT = "INSERT"
+    # a linked document of an insert that has an id and is not stored
+    INSERT_IF_ABSENT = "INSERT_IF_ABSENT"
     SAVE = "SAVE"
     REPLACE = "REPLACE"
     DELETE = "DELETE"
@@ -60,6 +76,7 @@ _LINKS_FIRST_KINDS = (*_DELETE_KINDS, CascadeKind.RESTORE)
 # The events whose before actions run for a document, by what its step does.
 _EVENTS: dict[StepAction, tuple[EventTypes, ...]] = {
     StepAction.INSERT: (EventTypes.INSERT,),
+    StepAction.INSERT_IF_ABSENT: (EventTypes.INSERT,),
     StepAction.SAVE: (EventTypes.SAVE,),
     StepAction.REPLACE: (EventTypes.REPLACE,),
     StepAction.DELETE: (EventTypes.DELETE,),
@@ -69,7 +86,12 @@ _EVENTS: dict[StepAction, tuple[EventTypes, ...]] = {
 }
 
 # the actions that put the whole document: the ones a validation comes before
-_VALIDATED = (StepAction.INSERT, StepAction.SAVE, StepAction.REPLACE)
+_VALIDATED = (
+    StepAction.INSERT,
+    StepAction.INSERT_IF_ABSENT,
+    StepAction.SAVE,
+    StepAction.REPLACE,
+)
 
 _SKIP_ALL: list[ActionDirections | str] = [
     ActionDirections.BEFORE,
@@ -117,8 +139,9 @@ async def run_after(
 class PlanStep:
     """One document of the cascade and what is done to it.
 
-    `skip` marks a document that needs nothing (a linked document that is
-    marked as deleted already): its links are walked, it is not written.
+    `skip` marks a document that needs nothing and is not written: a linked
+    document that a delete finds marked as deleted already (its links are
+    walked), or one that an insert finds stored (its links are not).
     """
 
     document: "Document"
@@ -212,9 +235,31 @@ def _action_for(
         return kind
     if document.id is None:
         return StepAction.INSERT
+    if kind is CascadeKind.INSERT:
+        return StepAction.INSERT_IF_ABSENT
     return (
         StepAction.REPLACE if kind is CascadeKind.REPLACE else StepAction.SAVE
     )
+
+
+async def _stored_row(
+    document: "Document",
+    database: AsyncDatabase | None,
+    session: AsyncClientSession | None,
+) -> Mapping[str, Any] | None:
+    """The row of a linked document that an insert finds stored. A row that
+    is marked as deleted cannot be linked: it is refused as a direct read or
+    write of it is."""
+    model = type(document)
+    key = deleted_key_of(model) if binding.has_soft_delete(model) else None
+    row = await RowGateway(model, database).stored_row(
+        document.id, session=session, fields=() if key is None else (key,)
+    )
+    if row is None or key is None or not row_is_marked(row, key):
+        return row
+    error = marked_error(document)
+    with_place(error, model=model, document_id=document.id)
+    raise error
 
 
 async def _make_step(
@@ -225,10 +270,13 @@ async def _make_step(
     in_list: bool,
     skip_links: bool = False,
     *,
+    session: AsyncClientSession | None = None,
+    database: AsyncDatabase | None = None,
     on_hook_error: HookErrorHandler | None = None,
 ) -> PlanStep:
     """The step of a linked document. Its before actions run here, once
-    (not at all when `skip_links`)."""
+    (not at all when `skip_links`, and none for a document that an insert
+    finds stored)."""
     action = _action_for(document, kind, is_owner=False)
     already_marked = (
         kind is CascadeKind.DELETE
@@ -241,7 +289,21 @@ async def _make_step(
         already_marked = not (
             binding.has_soft_delete(type(document)) and document.is_deleted()
         )
-    if not already_marked:
+    stored = False
+    if action is StepAction.INSERT_IF_ABSENT:
+        with bound_to(document, database, adopt_new=False) as bound:
+            row = await _stored_row(document, bound, session)
+        stored = row is not None
+        settings = binding.settings_of(type(document))
+        if not stored and settings is not None and settings.timeseries:
+            raise NotSupportedError(
+                f"{type(document).__name__}: a linked time-series document "
+                "with an id that is not stored cannot be inserted by a "
+                "cascade, its collection has no unique id",
+                hint="Leave its id unset, or insert() it before the owner.",
+            )
+    skip = already_marked or stored
+    if not skip:
         exclude = list(_SKIP_ALL) if skip_links else []
         if action in _VALIDATED:
             # a linked document is validated as a direct write validates it:
@@ -257,7 +319,7 @@ async def _make_step(
         document=document,
         action=action,
         depth=depth,
-        skip=already_marked,
+        skip=skip,
         field_name=field_name,
         in_list=in_list,
     )
@@ -270,6 +332,8 @@ async def _subtree(
     seen: set[tuple[Any, ...]],
     skip_links: bool = False,
     *,
+    session: AsyncClientSession | None = None,
+    database: AsyncDatabase | None = None,
     on_hook_error: HookErrorHandler | None = None,
 ) -> PlanNode:
     """The node of `document` with everything below it."""
@@ -291,8 +355,14 @@ async def _subtree(
                 name,
                 in_list,
                 skip_links,
+                session=session,
+                database=database,
                 on_hook_error=on_hook_error,
             )
+            if child.skip and kind is CascadeKind.INSERT:
+                # stored: what hangs below it would be linked by nothing
+                nodes.append(PlanNode(step=child, before=[], after=[]))
+                continue
             nodes.append(
                 await _subtree(
                     linked,
@@ -300,6 +370,8 @@ async def _subtree(
                     kind,
                     seen,
                     skip_links,
+                    session=session,
+                    database=database,
                     on_hook_error=on_hook_error,
                 )
             )
@@ -318,6 +390,8 @@ async def build_plan(
     kind: CascadeKind,
     skip_links: bool = False,
     *,
+    session: AsyncClientSession | None = None,
+    database: AsyncDatabase | None = None,
     on_hook_error: HookErrorHandler | None = None,
 ) -> CascadePlan:
     """Walk the loaded links of `owner` and make the plan.
@@ -326,7 +400,8 @@ async def build_plan(
     documents. A delete cascade: every linked document, then the owner. A
     document that is on the way already is not taken again, so a cycle ends.
     The before actions of the linked documents run here, once each; the
-    owner runs its own. Nothing is read from or written to the database.
+    owner runs its own. Nothing is written; only an insert reads (with
+    `session`, in `database`) which linked documents are stored.
     """
     owner_step = PlanStep(
         document=owner,
@@ -341,6 +416,8 @@ async def build_plan(
             kind,
             seen,
             skip_links,
+            session=session,
+            database=database,
             on_hook_error=on_hook_error,
         )
     )
@@ -389,6 +466,8 @@ async def build_many_plan(
     cascade: bool,
     owner_exclude: list[ActionDirections | str],
     skip_links: bool = False,
+    session: AsyncClientSession | None = None,
+    database: AsyncDatabase | None = None,
     on_hook_error: HookErrorHandler | None = None,
 ) -> ManyPlan:
     """
@@ -417,6 +496,8 @@ async def build_many_plan(
             CascadeKind.INSERT,
             seen,
             skip_links,
+            session=session,
+            database=database,
             on_hook_error=on_hook_error,
         )
         before.extend(node.before)
@@ -478,13 +559,15 @@ async def _run_step(
     # not run them again; a cascade that skips the actions of links skips all
     skip_on = SkipActionsOn.OWNER_AND_LINKS if skip_links else None
     match step.action:
-        case StepAction.INSERT:
+        case StepAction.INSERT | StepAction.INSERT_IF_ABSENT:
+            if_absent = step.action is StepAction.INSERT_IF_ABSENT
             if bulk_writer is not None:
                 await document._queue_insert(
                     bulk_writer,
                     skip_actions_on=skip_on,
                     before_done=True,
                     database=database,
+                    if_absent=if_absent,
                     on_hook_error=on_hook_error,
                 )
             else:
@@ -496,6 +579,7 @@ async def _run_step(
                     skip_actions_on=skip_on,
                     before_done=True,
                     after_sink=after_sink,
+                    if_absent=if_absent,
                     on_hook_error=on_hook_error,
                 )
         case StepAction.SAVE:
@@ -578,9 +662,17 @@ async def _queue_step(
     # the key holds the action: another owner that wants the same action on
     # the same unchanged linked document is satisfied, a different action (a
     # delete after a save) or a later edit is queued too, in call order. An
-    # insert and a save of one document are the same write.
+    # insert and a save of one new document are the same write. An insert of
+    # an absent document adds nothing after a queued save of it, whatever
+    # that one holds; a save queued after the insert is not dropped.
     action = (
         StepAction.SAVE if step.action is StepAction.INSERT else step.action
+    )
+    # repeats of the insert of an absent document are equal by their filter
+    covered_by = (
+        (StepAction.SAVE,)
+        if step.action is StepAction.INSERT_IF_ABSENT
+        else ()
     )
     start = len(bulk_writer._entries)
     await _run_step(
@@ -593,7 +685,9 @@ async def _queue_step(
         on_hook_error=on_hook_error,
     )
     # after the operation: an insert gave the document its id
-    bulk_writer._cascade_record(document_identity(document), action, start)
+    bulk_writer._cascade_record(
+        document_identity(document), action, start, covered_by=covered_by
+    )
 
 
 async def _apply_node(

@@ -67,13 +67,13 @@ fn compile(plan: &Bound<'_, PyAny>) -> PyResult<Node> {
             other => Err(PyException::new_err(format!("unknown plan {other:?}"))),
         };
     }
-    let tuple = plan.downcast::<PyTuple>()?;
+    let tuple = plan.cast::<PyTuple>()?;
     let tag: String = tuple.get_item(0)?.extract()?;
     let arg = tuple.get_item(1)?;
     match tag.as_str() {
         "m" => {
             let mut fields = HashMap::new();
-            for (key, value) in arg.downcast::<PyDict>()?.iter() {
+            for (key, value) in arg.cast::<PyDict>()?.iter() {
                 fields.insert(key.extract::<String>()?, compile(&value)?);
             }
             Ok(Node::Doc(fields))

@@ -10,6 +10,7 @@ import ast
 import re
 import sys
 import tomllib
+import weakref
 from collections.abc import Iterable
 from dataclasses import dataclass
 from enum import StrEnum
@@ -186,7 +187,7 @@ def _aliases(tree: ast.AST) -> dict[str, str]:
     to an alias (`D2 = Doc`) is an alias of the same thing."""
     found = {
         alias.asname: alias.name.rpartition(".")[2]
-        for node in ast.walk(tree)
+        for node in _walk(tree)
         if isinstance(node, ast.Import | ast.ImportFrom)
         for alias in node.names
         if alias.asname
@@ -194,7 +195,7 @@ def _aliases(tree: ast.AST) -> dict[str, str]:
     changed = True
     while changed:  # `D2 = D1` where D1 is an alias: D2 is the same thing
         changed = False
-        for node in ast.walk(tree):
+        for node in _walk(tree):
             if (
                 isinstance(node, ast.Assign)
                 and isinstance(node.value, ast.Name)
@@ -213,7 +214,7 @@ def model_classes(tree: ast.AST) -> dict[str, ast.ClassDef]:
     class of the same file that is a model (repeated until nothing new)."""
     aliases = _aliases(tree)
     classes = [
-        node for node in ast.walk(tree) if isinstance(node, ast.ClassDef)
+        node for node in _walk(tree) if isinstance(node, ast.ClassDef)
     ]
     found: dict[str, ast.ClassDef] = {}
     changed = True
@@ -233,9 +234,22 @@ def model_classes(tree: ast.AST) -> dict[str, ast.ClassDef]:
     return found
 
 
+_WALK_CACHE: weakref.WeakKeyDictionary[ast.AST, tuple[ast.AST, ...]] = (
+    weakref.WeakKeyDictionary()
+)
+
+
+def _walk(tree: ast.AST) -> tuple[ast.AST, ...]:
+    nodes = _WALK_CACHE.get(tree)
+    if nodes is None:
+        nodes = tuple(ast.walk(tree))
+        _WALK_CACHE[tree] = nodes
+    return nodes
+
+
 def _docstrings(tree: ast.AST) -> set[int]:
     ids: set[int] = set()
-    for node in ast.walk(tree):
+    for node in _walk(tree):
         if isinstance(
             node,
             ast.Module | ast.ClassDef | ast.FunctionDef | ast.AsyncFunctionDef,
@@ -253,7 +267,7 @@ def _docstrings(tree: ast.AST) -> set[int]:
 def _parents(tree: ast.AST) -> dict[int, ast.AST]:
     return {
         id(child): parent
-        for parent in ast.walk(tree)
+        for parent in _walk(tree)
         for child in ast.iter_child_nodes(parent)
     }
 
@@ -274,7 +288,7 @@ def _module_names(tree: ast.AST, module: str) -> set[str]:
     """The names `import <module> [as x]` binds in the file."""
     return {
         alias.asname or alias.name
-        for node in ast.walk(tree)
+        for node in _walk(tree)
         if isinstance(node, ast.Import)
         for alias in node.names
         if alias.name == module
@@ -285,7 +299,7 @@ def mock_violations(tree: ast.AST) -> list[Violation]:
     found: list[Violation] = []
     unittest_names = _module_names(tree, "unittest")
     aliases = _aliases(tree)
-    for node in ast.walk(tree):
+    for node in _walk(tree):
         line = getattr(node, "lineno", 0)
         if isinstance(node, ast.Import):
             found.extend(
@@ -329,7 +343,7 @@ def mock_violations(tree: ast.AST) -> list[Violation]:
 def monkeypatch_violations(tree: ast.AST) -> list[Violation]:
     found: list[Violation] = []
     parents = _parents(tree)
-    for node in ast.walk(tree):
+    for node in _walk(tree):
         line = getattr(node, "lineno", 0)
         if isinstance(node, ast.ImportFrom) and (
             (node.module or "").startswith("_pytest.monkeypatch")
@@ -410,6 +424,7 @@ def _root_name(target: ast.expr) -> str | None:
 
 
 def _targets(node: ast.AST) -> list[ast.expr]:
+    raw: list[ast.expr]
     if isinstance(node, ast.Assign):
         raw = list(node.targets)
     elif isinstance(node, ast.AugAssign | ast.AnnAssign):
@@ -454,9 +469,10 @@ def _pairs(node: ast.AST) -> list[tuple[ast.expr, ast.expr]]:
                 pairs.extend(zip(target.elts, node.value.elts, strict=False))
             else:
                 pairs.append((target, node.value))
-    elif (
-        isinstance(node, ast.AnnAssign) and node.value is not None
-    ) or isinstance(node, ast.NamedExpr):
+    elif isinstance(node, ast.AnnAssign):
+        if node.value is not None:
+            pairs.append((node.target, node.value))
+    elif isinstance(node, ast.NamedExpr):
         pairs.append((node.target, node.value))
     elif isinstance(node, ast.For | ast.comprehension) and isinstance(
         node.iter, ast.Tuple | ast.List | ast.Set
@@ -471,7 +487,7 @@ def _names_of_models(tree: ast.AST, models: set[str]) -> set[str]:
     changed = True
     while changed:
         changed = False
-        for node in ast.walk(tree):
+        for node in _walk(tree):
             for target, value in _pairs(node):
                 if isinstance(value, ast.Name) and value.id in names:
                     for name in _bound_names(target):
@@ -484,7 +500,7 @@ def _names_of_models(tree: ast.AST, models: set[str]) -> set[str]:
 def mutation_violations(tree: ast.AST, models: set[str]) -> list[Violation]:
     found: list[Violation] = []
     names = _names_of_models(tree, models)
-    for node in ast.walk(tree):
+    for node in _walk(tree):
         line = getattr(node, "lineno", 0)
         for target in _targets(node):
             root = _root_name(target)
@@ -567,13 +583,13 @@ def address_violations(tree: ast.AST) -> list[Violation]:
         Violation(
             Rule.FIXED_ADDRESS, node.lineno, "a fixed address or database name"
         )
-        for node in ast.walk(tree)
+        for node in _walk(tree)
         if isinstance(node, ast.Constant)
         and isinstance(node.value, str)
         and id(node) not in skipped
         and FIXED_ADDRESS.search(node.value)
     ]
-    for node in ast.walk(tree):
+    for node in _walk(tree):
         text = _fixed_name_or_port(node)
         if text:
             found.append(
@@ -693,10 +709,10 @@ def _fixed_name_or_port(node: ast.AST) -> str | None:
             return port
     elif isinstance(node, ast.List | ast.Tuple):
         for left, right in zip(node.elts, node.elts[1:], strict=False):
-            value = _fixed_str(right)
+            text = _fixed_str(right)
             if _fixed_str(left) in PORT_FLAGS and (
                 _fixed_int(right)
-                or (value is not None and value.isdigit() and value != "0")
+                or (text is not None and text.isdigit() and text != "0")
             ):
                 return port
     return None
@@ -790,10 +806,10 @@ def init_violations(tree: ast.Module) -> list[Violation]:
     aliases = _aliases(tree)
     functions = {
         node.name: node
-        for node in ast.walk(tree)
+        for node in _walk(tree)
         if isinstance(node, ast.FunctionDef | ast.AsyncFunctionDef)
     }
-    for node in ast.walk(tree):
+    for node in _walk(tree):
         name = _init_name(node, aliases)
         if name:
             found.append(
@@ -831,7 +847,7 @@ def _names_from_calls(tree: ast.AST, names: frozenset[str]) -> set[str]:
     """The variables that hold the result of one of the calls."""
     return {
         name
-        for node in ast.walk(tree)
+        for node in _walk(tree)
         if isinstance(node, ast.Assign | ast.AnnAssign)
         and node.value is not None
         and _has_call(node.value, names)
@@ -864,7 +880,7 @@ def skip_violations(tree: ast.AST) -> list[Violation]:
     def file_question(node: ast.AST) -> bool:
         return _has_call(node, FILE_QUESTIONS) or _mentions(node, asked)
 
-    for node in ast.walk(tree):
+    for node in _walk(tree):
         line = getattr(node, "lineno", 0)
         if (
             isinstance(node, ast.If)
@@ -924,7 +940,7 @@ def skip_violations(tree: ast.AST) -> list[Violation]:
 def _marker_names(tree: ast.AST) -> list[tuple[str, int]]:
     """Every `pytest.mark.<name>` with its line."""
     names: list[tuple[str, int]] = []
-    for node in ast.walk(tree):
+    for node in _walk(tree):
         if (
             isinstance(node, ast.Attribute)
             and isinstance(node.value, ast.Attribute)
@@ -1040,7 +1056,7 @@ def _import_violations(
 
 def import_violations(tree: ast.AST, root: Path) -> list[Violation]:
     found: list[Violation] = []
-    for node in ast.walk(tree):
+    for node in _walk(tree):
         if isinstance(node, ast.ImportFrom):
             if node.level > 0:
                 found.append(
@@ -1077,7 +1093,7 @@ def _imported_names(tree: ast.AST) -> tuple[set[str], set[str]]:
     capitalised names of `from decimal import Context` (not from tests)."""
     modules: set[str] = set()
     classes: set[str] = set()
-    for node in ast.walk(tree):
+    for node in _walk(tree):
         if isinstance(node, ast.Import):
             modules.update(
                 (alias.asname or alias.name).partition(".")[0]
@@ -1114,12 +1130,12 @@ def _environ_names(tree: ast.AST) -> set[str]:
     """`from os import environ [as e]` and `E = os.environ`."""
     names = {
         alias.asname or alias.name
-        for node in ast.walk(tree)
+        for node in _walk(tree)
         if isinstance(node, ast.ImportFrom) and node.module == "os"
         for alias in node.names
         if alias.name == "environ"
     }
-    for node in ast.walk(tree):
+    for node in _walk(tree):
         if isinstance(node, ast.Assign) and _is_environ(node.value, names):
             names.update(
                 name
@@ -1138,7 +1154,7 @@ def state_violations(tree: ast.AST, models: set[str]) -> list[Violation]:
     modules, imported = _imported_names(tree)
     local = {
         node.name
-        for node in ast.walk(tree)
+        for node in _walk(tree)
         if isinstance(node, ast.ClassDef) and node.name not in models
     }
     environ = _environ_names(tree)
@@ -1149,7 +1165,7 @@ def state_violations(tree: ast.AST, models: set[str]) -> list[Violation]:
             Violation(Rule.GLOBAL_STATE, getattr(node, "lineno", 0), text)
         )
 
-    for node in ast.walk(tree):
+    for node in _walk(tree):
         for target in _targets(node):
             if (
                 isinstance(target, ast.Subscript)
@@ -1309,7 +1325,7 @@ def _file_names(tree: ast.AST) -> dict[str, int]:
     while changed and rounds < MAX_ROUNDS:  # `H = H.parent` never settles
         changed = False
         rounds += 1
-        for node in ast.walk(tree):
+        for node in _walk(tree):
             up_name = _up_augment(node, known)
             if up_name:
                 known[up_name] += 1
@@ -1337,7 +1353,7 @@ def root_violations(tree: ast.AST) -> list[Violation]:
     of the test itself (`Path(__file__).parent`) is fine."""
     known = _file_names(tree)
     found: list[Violation] = []
-    for node in ast.walk(tree):
+    for node in _walk(tree):
         if (
             _up_augment(node, known)
             and known[_up_augment(node, known) or ""] > OWN_FOLDER

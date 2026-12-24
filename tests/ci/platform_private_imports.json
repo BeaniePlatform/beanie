@@ -1,10 +1,10 @@
 {
  "access -> explore": 6,
  "access -> introspection": 6,
- "admin -> access": 52,
+ "admin -> access": 53,
  "admin -> explore": 5,
  "admin -> introspection": 14,
- "admin -> mcp": 2,
+ "admin -> mcp": 3,
  "mcp -> access": 15,
  "mcp -> explore": 9,
  "mcp -> introspection": 1,

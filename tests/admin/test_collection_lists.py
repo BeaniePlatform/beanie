@@ -141,7 +141,7 @@ async def test_a_database_fault_while_listing_collections_is_said_on_the_index()
         ):
             reply = await up.get("/")
     assert reply.status_code == 200
-    assert "could not list collections" in reply.text
+    assert "The database cannot be reached." in reply.text
 
 
 @pytest.mark.parametrize(

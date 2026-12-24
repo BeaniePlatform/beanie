@@ -171,7 +171,7 @@ async def test_another_person_does_not_see_the_query(
     page = await bob.get("/c/orders/query")
     assert "count_all" not in page.text
     used = await bob.get("/c/orders/query?use=count_all")
-    assert '"$count"' not in unescape(used.text)
+    assert '"$count": "n"' not in unescape(used.text)
 
 
 async def test_the_owner_and_an_administrator_see_and_use_the_query(

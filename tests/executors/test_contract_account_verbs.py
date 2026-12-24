@@ -248,7 +248,8 @@ def test_an_empty_list_says_how_to_create_one(
     listed = _run_product(sync_database, product, "user", "list")
     assert listed.exit_code == 0, listed.output
     assert (
-        f"Create one with `beanie {product} user create NAME`" in listed.output
+        f"Create a role first, then a user with `beanie {product} user create NAME --role ROLE`"
+        in listed.output
     )
 
 

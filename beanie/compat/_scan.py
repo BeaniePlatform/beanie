@@ -9,8 +9,8 @@ from typing import TYPE_CHECKING, Any, Literal
 
 from pymongo.asynchronous.database import AsyncDatabase
 
+from beanie._odm.settings.config import nearest_declared_settings
 from beanie._odm.stored_keys import STORED_KEYS, StoredKey, StoredKeyRow
-from beanie._odm.utils.inner_class import inner_class
 from beanie.exceptions import MigrationError
 from beanie.platform.introspection._spec import collection_name
 
@@ -91,7 +91,7 @@ class CompatReport:
 
 
 def _setting(cls: type, name: str) -> Any:
-    return getattr(inner_class(cls, "Settings"), name, None)
+    return nearest_declared_settings(cls).get(name)
 
 
 def _row(key: StoredKey) -> StoredKeyRow:

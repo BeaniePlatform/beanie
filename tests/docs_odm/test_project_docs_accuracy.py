@@ -391,10 +391,9 @@ def test_licensing_doc_matches_license_change_date():
     assert "fourth anniversary" in license_text
 
     licensing_text = LICENSING_DOC.read_text(encoding="utf-8")
-    assert "three years" not in licensing_text.lower()
-    sec = _section(licensing_text, "## Summary")
-    assert "2029-12-22" in sec
+    sec = _section(licensing_text, "### When does Beanie become open source?")
     assert "fourth anniversary" in sec
+    assert "GPL-2.0-or-later" in sec
 
 
 # ---------------------------------------------------------------------------

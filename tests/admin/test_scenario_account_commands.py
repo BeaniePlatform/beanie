@@ -305,6 +305,7 @@ async def test_adm_78_the_command_line_and_the_panel_change_people_by_one_rule_a
             "role_rights",
             "role_collections",
             "user_add",
+            "token_create",
         ]
         # a refused demotion of the last administrator is in both, as failed:
         # one row for the action that was asked, none for its side effects

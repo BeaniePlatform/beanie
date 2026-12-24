@@ -104,6 +104,30 @@ def test_rust_core_packages_matching_bsl_license() -> None:
     assert 'license-files = ["LICENSE", "THIRD-PARTY-NOTICES.txt"]' in rust_pyproject
 
 
+def test_rust_core_has_ascii_readme_and_pyproject_readme_field() -> None:
+    import tomllib
+
+    rust_pyproject = tomllib.loads(
+        (ROOT / "rust" / "pyproject.toml").read_text(encoding="utf-8")
+    )
+    assert rust_pyproject["project"].get("readme") == "README.md"
+
+    rust_readme = (ROOT / "rust" / "README.md").read_text(encoding="utf-8")
+    assert rust_readme.isascii(), "rust/README.md must be 100% ASCII"
+    for required in (
+        "beanie-core",
+        "beanie>=3.0.0b1",
+        "Python 3.11+",
+        "https://beanie.one",
+        "https://docs.beanie.one",
+        "https://github.com/BeaniePlatform/beanie",
+        "Business Source License 1.1",
+        "licensing@beanie.one",
+        "2029-12-22",
+    ):
+        assert required in rust_readme, f"rust/README.md missing {required!r}"
+
+
 def test_readme_reflects_100_percent_bsl_badge_and_beanie_one_contact() -> (
     None
 ):

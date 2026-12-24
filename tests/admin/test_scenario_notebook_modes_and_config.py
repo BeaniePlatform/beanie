@@ -53,6 +53,8 @@ from tests.support.admin import (
 from tests.support.database import dsn_with_database, init_on
 from tests.support.notebook_runner import (
     RecordingJournal,
+    RelayStub,
+    auth_dsn,
     fine_login,
     remove_sys_path,
     serve_runner_http,
@@ -316,24 +318,7 @@ async def test_embedded_container_notebook_fences_collections_and_stops_on_right
     journal = RecordingJournal()
     from types import SimpleNamespace
 
-    class _RelayStub:
-        async def open(
-            self, session_id: str, person: str, *, uid: int | None = None
-        ) -> str:
-            return f"/run/beanie/relay/{session_id}.sock"
-
-        async def close(self, session_id: str) -> None:
-            await asyncio.sleep(0)
-
-        async def close_all(self) -> None:
-            await asyncio.sleep(0)
-
-    from urllib.parse import urlsplit, urlunsplit
-
-    parts = urlsplit(dsn_with_database(scratch_db.name))
-    auth_uri = urlunsplit(
-        parts._replace(netloc=f"reader:secret@{parts.netloc}")
-    )
+    auth_uri = auth_dsn(scratch_db.name)
 
     gateway = NotebookGateway(SimpleNamespace(journal=journal), GATEWAY_TOKEN)
     runner = Runner(
@@ -352,7 +337,7 @@ async def test_embedded_container_notebook_fences_collections_and_stops_on_right
             "orders_ro": NamedLogin(
                 uri=auth_uri,
                 login=parse_login(auth_uri),
-                relay=_RelayStub(),
+                relay=RelayStub(),
             )
         },
     )

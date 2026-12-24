@@ -299,15 +299,23 @@ def _decimal_bid(coefficient: int, exponent: int = 0) -> bytes:
     "plan, expected_exc, expected_msg",
     [
         ((), IndexError, "tuple index out of range"),
-        ((1, 2), TypeError, "cannot be converted to 'PyString'"),
+        ((1, 2), TypeError, "'int' object is not an instance of 'str'"),
         (("m",), IndexError, "tuple index out of range"),
-        (("m", {1: "d"}), TypeError, "cannot be converted to 'PyString'"),
+        (
+            ("m", {1: "d"}),
+            TypeError,
+            "'int' object is not an instance of 'str'",
+        ),
         (("m", {"field": ("zz", 1)}), Exception, 'unknown plan tag "zz"'),
-        (("m", {"field": 5}), TypeError, "cannot be converted to 'PyTuple'"),
+        (
+            ("m", {"field": 5}),
+            TypeError,
+            "'int' object is not an instance of 'tuple'",
+        ),
         (("l", ("zz", 1)), Exception, 'unknown plan tag "zz"'),
         (("v", ("zz", 1)), Exception, 'unknown plan tag "zz"'),
         (("l",), IndexError, "tuple index out of range"),
-        (("v", 7), TypeError, "cannot be converted to 'PyTuple'"),
+        (("v", 7), TypeError, "'int' object is not an instance of 'tuple'"),
     ],
 )
 def test_bad_decoder_plan_fails_at_build_without_fallback(

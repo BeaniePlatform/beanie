@@ -20,7 +20,7 @@ from beanie._odm.queries.database import DatabaseQueryInterface
 from beanie._odm.queries.linked_write import Selection, refuse_bulk_writer
 from beanie._odm.queries.session import SessionQueryInterface
 from beanie._odm.queries.spec import QuerySpec
-from beanie._odm.queries.unawaited import UnawaitedWatch
+from beanie._odm.queries.unawaited import NoTruthValue, UnawaitedWatch
 from beanie._odm.queries.update_methods import (
     UpdateQueryInterface,
 )
@@ -30,7 +30,6 @@ from beanie._odm.utils.query_checks import (
     refuse_agg_expr,
     refuse_ignore_cache,
     refuse_on_conflict,
-    refuse_query_bool,
 )
 from beanie._odm.utils.stored_walk import check_written_update
 from beanie._odm.utils.update_checks import (
@@ -225,6 +224,7 @@ class UpdateQuery(
     UpdateQueryInterface,
     SessionQueryInterface,
     DatabaseQueryInterface,
+    NoTruthValue,
 ):
     """
     The shared base of the update queries.
@@ -242,9 +242,6 @@ class UpdateQuery(
     # set when the update already carries the new revision (the update of a
     # document does it itself, with the check of the old one)
     _revised: bool = False
-
-    def __bool__(self) -> bool:
-        raise refuse_query_bool(self)
 
     def __init__(
         self,

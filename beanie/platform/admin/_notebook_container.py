@@ -585,6 +585,8 @@ class NotebookGateway:
             return None
 
         async def _database() -> Any:
+            if getattr(state, "is_closed", False):
+                return None
             ensure = getattr(state, "ensure", None)
             if ensure is not None:
                 await ensure(None)
@@ -674,6 +676,8 @@ class NotebookGateway:
         local = self._local.pop(session_id, None)
         if local is not None:
             local.forget_session()
+        if getattr(self._state, "is_closed", False):
+            return
         who = (
             await self._store.lookup(session_id)
             if self._store is not None

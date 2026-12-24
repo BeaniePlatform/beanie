@@ -160,3 +160,15 @@ def test_mcp_toml_local_section_builds_typed_local_role_and_refuses_old_grant(
     with pytest.raises(click.ClickException) as exc4:
         _mcp_server.local_role_from_config(select_with_all_ctx)
     assert "selected" in str(exc4.value)
+
+
+@pytest.mark.parametrize("spelling", ["non-sensitive", "non_sensitive"])
+def test_mcp_local_collections_accepts_hyphen_and_underscore(
+    tmp_path: Path, spelling: str
+) -> None:
+    ctx = _load_mcp_toml(
+        tmp_path,
+        f'[mcp.local]\ncollections = "{spelling}"\n',
+    )
+    role = _mcp_server.local_role_from_config(ctx)
+    assert role.collections is Collections.NON_SENSITIVE

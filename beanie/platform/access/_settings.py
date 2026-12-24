@@ -21,6 +21,7 @@ from pymongo.asynchronous.database import AsyncDatabase
 
 from beanie._modes import Mode, RunMode
 from beanie._rights_patterns import NonEmptyStr, matchers_from
+from beanie.exceptions import PolicySettingsError
 from beanie.platform.access._accounts import (
     SERVICE_COLLECTION,
     ServiceCollectionName,
@@ -110,7 +111,10 @@ class JournalSettings(BaseModel):
 
 def _non_blank_host(value: str) -> str:
     if not value.strip():
-        raise ValueError("allowed_hosts entries must be a non-empty host name")
+        raise PolicySettingsError(
+            "allowed_hosts entries must be a non-empty host name",
+            hint="Pass a non-blank host name such as 'admin.example.com'.",
+        )
     return value
 
 

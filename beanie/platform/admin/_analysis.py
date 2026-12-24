@@ -198,7 +198,12 @@ def parse_aggregations(text: str) -> list[tuple[str, str, str]]:
     """`n=count,revenue=sum:total` as (name, function, field) triples."""
     out: list[tuple[str, str, str]] = []
     for item in (t for t in text.split(",") if t.strip()):
-        name, _, spec = item.partition("=")
+        name, sep, spec = item.partition("=")
+        if not sep:
+            raise AnalysisError(
+                f"invalid aggregation {item.strip()!r}: expected name=function:field (or name=count)",
+                hint="Write each result as name=function:field, for example revenue=sum:total or n=count.",
+            )
         name = name.strip()
         function, _, target = spec.partition(":")
         function, target = function.strip().lower(), target.strip()
@@ -211,7 +216,7 @@ def parse_aggregations(text: str) -> list[tuple[str, str, str]]:
             raise AnalysisError(
                 f"unknown function {function!r}; use one of: "
                 + ", ".join(FUNCTIONS),
-                hint=f"Use one of: {', '.join(FUNCTIONS)}, for example `sum:price`.",
+                hint=f"Write each result as name=function:field using one of: {', '.join(FUNCTIONS)}, for example revenue=sum:total or n=count.",
             )
         if function == "count" and target:
             raise AnalysisError(

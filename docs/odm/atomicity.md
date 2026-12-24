@@ -13,16 +13,17 @@ The examples on this page use this model. The unique index on `code` is a way to
 ```python
 from pymongo import AsyncMongoClient, IndexModel
 
-from beanie import Document, init_beanie
+from beanie import Document, DocumentConfig, init_beanie
 
 
 class Item(Document):
     code: str
     n: int = 0
 
-    class Settings:
-        indexes = [IndexModel([("code", 1)], unique=True)]
-        use_state_management = True
+    beanie_config = DocumentConfig(
+        indexes=[IndexModel([("code", 1)], unique=True)],
+        use_state_management=True,
+    )
 
 
 client = AsyncMongoClient("mongodb://localhost:27017")
@@ -217,25 +218,28 @@ A soft delete of one document is one update that sets `_deleted_at`, so it is at
 class A(Document):
     k: str
 
-    class Settings:
-        name = "a"
-        indexes = [IndexModel([("k", 1)], name="a_k")]
+    beanie_config = DocumentConfig(
+        name="a",
+        indexes=[IndexModel([("k", 1)], name="a_k")],
+    )
 
 
 class B(Document):
     k: str
 
-    class Settings:
-        name = "b"
-        indexes = [IndexModel([("k", 1)], unique=True, name="b_k")]
+    beanie_config = DocumentConfig(
+        name="b",
+        indexes=[IndexModel([("k", 1)], unique=True, name="b_k")],
+    )
 
 
 class C(Document):
     k: str
 
-    class Settings:
-        name = "c"
-        indexes = [IndexModel([("k", 1)], name="c_k")]
+    beanie_config = DocumentConfig(
+        name="c",
+        indexes=[IndexModel([("k", 1)], name="c_k")],
+    )
 
 
 database = client.shop
@@ -303,8 +307,7 @@ class Account(Document):
     owner: str
     balance: int = 0
 
-    class Settings:
-        use_revision = True
+    beanie_config = DocumentConfig(use_revision=True)
 
 
 await init_beanie(database=client.shop, document_models=[Item, Account])

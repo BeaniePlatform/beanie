@@ -3,6 +3,7 @@
 directions."""
 
 import re
+from functools import cache
 
 from tests.ci.error_classes import classes
 from tests.support.process import REPOSITORY
@@ -11,6 +12,7 @@ PAGE = REPOSITORY / "docs" / "odm" / "errors.md"
 ROW = re.compile(r"^\| `([a-z0-9_]+)` \| `(\w+)` \|", re.MULTILINE)
 
 
+@cache
 def table() -> dict[str, str]:
     text = PAGE.read_text(encoding="utf8")
     assert "\n## Error codes\n" in text, "the page has no section Error codes"
@@ -20,6 +22,7 @@ def table() -> dict[str, str]:
     return {code: name for code, name in ROW.findall(section)}
 
 
+@cache
 def written() -> dict[str, str]:
     """The `beanie_code` written in the body of each error class (the
     exceptions package and the driver wrappers)."""
@@ -36,9 +39,10 @@ def test_every_code_of_a_class_is_a_row_of_the_table():
 
 
 def test_every_row_is_the_code_of_that_class():
+    codes = written()
     wrong = {
-        code: (name, written().get(code))
+        code: (name, codes.get(code))
         for code, name in table().items()
-        if written().get(code) != name
+        if codes.get(code) != name
     }
     assert not wrong, f"rows that do not match the classes: {wrong}"

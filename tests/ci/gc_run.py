@@ -47,6 +47,7 @@ def pytest_sessionfinish(session):
 # A client that is opened and held by a reference cycle is freed only by a
 # collector pass (no server is needed: opening starts the monitors only).
 LEAKING_MODULE = """
+import gc
 import os
 
 from pymongo import AsyncMongoClient
@@ -64,6 +65,9 @@ async def test_leaks_a_client_in_a_cycle():
     holder = {}
     holder["me"] = holder
     holder["client"] = client
+    # Promote the live cycle out of gen-0/1 so automatic gen-0 GC (e.g. Python
+    # 3.12's 700-object threshold) does not free it before a full gc.collect().
+    gc.collect(1)
 
 
 def test_clean_after():

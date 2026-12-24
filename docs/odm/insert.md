@@ -81,7 +81,7 @@ The documents of the rows that were written are saved: with state management on 
 
 ### Linked documents
 
-With `link_rule=WriteRules.WRITE` the loaded linked documents of all documents in the list are written too, as one plan: the linked documents (`Link`) first, then your documents in one request per collection, then the documents that link back (`BackLink`). A linked document that several of your documents link is written once. A linked document without an id is inserted and runs its insert actions only; one that has an id is saved, as `insert()` does.
+With `link_rule=WriteRules.WRITE` the loaded linked documents of all documents in the list are written too, as one plan: the linked documents (`Link`) first, then your documents in one request per collection, then the documents that link back (`BackLink`). A linked document that several of your documents link is written once. A linked document that is not stored is inserted and runs its insert actions only; a stored one is left as it is, as `insert()` does (see [Relations](relations.md#what-an-insert-writes)).
 
 ```python
 ann = Customer(name="Ann")

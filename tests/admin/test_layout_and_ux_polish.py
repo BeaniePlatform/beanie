@@ -13,7 +13,6 @@ from typing import Any
 
 import pytest
 import uvicorn
-from playwright.async_api import async_playwright
 from pydantic import BaseModel
 from pymongo.asynchronous.database import AsyncDatabase
 
@@ -206,7 +205,10 @@ async def test_html_ux_fixes_batch1(
         assert opened.status_code == 303
         nb_html = (await client.get(opened.headers["location"])).text
         assert "btn-danger-text" in nb_html
-        assert 'class="btn btn-secondary" type="submit">Stop the running cell' in nb_html
+        assert (
+            'class="btn btn-secondary" type="submit">Stop the running cell'
+            in nb_html
+        )
         assert 'class="btn btn-secondary" href="' in nb_html
         assert "Export .ipynb" in nb_html
 
@@ -224,7 +226,9 @@ async def test_html_ux_fixes_batch1(
             re.S,
         )
         assert select_match is not None
-        first_option = re.search(r"<option[^>]*>(.*?)</option>", select_match.group(1))
+        first_option = re.search(
+            r"<option[^>]*>(.*?)</option>", select_match.group(1)
+        )
         assert first_option is not None
         assert "alibaba" not in first_option.group(1).lower()
 
@@ -289,9 +293,14 @@ async def test_ux_fixes_batch1_in_real_chromium(
     page_errors: list[str] = []
 
     try:
+        async_playwright = pytest.importorskip(
+            "playwright.async_api"
+        ).async_playwright
         async with async_playwright() as p:
             browser = await p.chromium.launch()
-            page = await browser.new_page(viewport={"width": 1280, "height": 900})
+            page = await browser.new_page(
+                viewport={"width": 1280, "height": 900}
+            )
             page.on(
                 "console",
                 lambda msg: console_errors.append(msg.text)
@@ -401,7 +410,9 @@ async def test_ux_fixes_batch1_in_real_chromium(
             btn_box = await saved_btn.bounding_box()
             assert btn_box is not None
             await saved_btn.click()
-            saved_menu = page.locator(".query-head details[open] .adder-form.drop.menu")
+            saved_menu = page.locator(
+                ".query-head details[open] .adder-form.drop.menu"
+            )
             await saved_menu.wait_for(state="visible")
             menu_box = await saved_menu.bounding_box()
             assert menu_box is not None
@@ -409,7 +420,9 @@ async def test_ux_fixes_batch1_in_real_chromium(
                 btn_box["y"] + btn_box["height"] - 2
                 <= menu_box["y"]
                 <= btn_box["y"] + btn_box["height"] + 20
-            ), f"Saved queries menu not directly below button: btn={btn_box}, menu={menu_box}"
+            ), (
+                f"Saved queries menu not directly below button: btn={btn_box}, menu={menu_box}"
+            )
             assert menu_box["x"] >= 0
             assert menu_box["x"] + menu_box["width"] <= 1280
             assert menu_box["y"] + menu_box["height"] <= 900, (
@@ -420,15 +433,17 @@ async def test_ux_fixes_batch1_in_real_chromium(
             # Run pure MQL default -> List view by default, then switch JSON -> Table
             await page.locator('button[name="mode"][value="run"]').click()
             await page.wait_for_load_state("networkidle")
-            await page.locator("#query-doc-list .doc-card .kv-root").first.wait_for(
-                state="visible"
-            )
+            await page.locator(
+                "#query-doc-list .doc-card .kv-root"
+            ).first.wait_for(state="visible")
             await page.locator('.query-status .seg a:has-text("JSON")').click()
             await page.wait_for_load_state("networkidle")
-            await page.locator("#query-doc-list .doc-card .j-root").first.wait_for(
-                state="visible"
-            )
-            await page.locator('.query-status .seg a:has-text("Table")').click()
+            await page.locator(
+                "#query-doc-list .doc-card .j-root"
+            ).first.wait_for(state="visible")
+            await page.locator(
+                '.query-status .seg a:has-text("Table")'
+            ).click()
             await page.wait_for_load_state("networkidle")
             answer = page.locator(".query-answer")
             await answer.wait_for(state="visible")
@@ -465,7 +480,10 @@ async def test_ux_fixes_batch1_in_real_chromium(
                 row = schema_rows.nth(i)
                 types_loc = row.locator(".schema-types")
                 present_loc = row.locator(".present")
-                if await types_loc.count() == 0 or await present_loc.count() == 0:
+                if (
+                    await types_loc.count() == 0
+                    or await present_loc.count() == 0
+                ):
                     continue
                 t_box = await types_loc.bounding_box()
                 p_box = await present_loc.bounding_box()
@@ -488,7 +506,10 @@ async def test_ux_fixes_batch1_in_real_chromium(
             code_box = await model_code.bounding_box()
             assert mc_box is not None
             assert code_box is not None
-            assert code_box["x"] + code_box["width"] <= mc_box["x"] + mc_box["width"] + 2
+            assert (
+                code_box["x"] + code_box["width"]
+                <= mc_box["x"] + mc_box["width"] + 2
+            )
             code_overflow = await model_code.evaluate(
                 "el => getComputedStyle(el).overflowX"
             )
@@ -516,8 +537,12 @@ async def test_ux_fixes_batch1_in_real_chromium(
             # --- 5 & 8. Document Detail: aligned type badges, close edit pencil, diff styling
             await page.goto(f"{base_url}/c/orders/d/{first_id}?key={key}")
             await page.wait_for_load_state("networkidle")
-            top_type = await page.locator(".doc-row.fd-0 .doc-type").first.bounding_box()
-            nested_type = await page.locator(".doc-row.fd-1 .doc-type").first.bounding_box()
+            top_type = await page.locator(
+                ".doc-row.fd-0 .doc-type"
+            ).first.bounding_box()
+            nested_type = await page.locator(
+                ".doc-row.fd-1 .doc-type"
+            ).first.bounding_box()
             assert top_type is not None
             assert nested_type is not None
             assert abs(top_type["x"] - nested_type["x"]) <= 1.5, (
@@ -549,7 +574,9 @@ async def test_ux_fixes_batch1_in_real_chromium(
             assert "line-through" in text_dec
 
             # --- 8c. Inside-page: top Back to document button & underlined breadcrumbs
-            await page.goto(f"{base_url}/c/orders/d/{first_id}/in?path=items&key={key}")
+            await page.goto(
+                f"{base_url}/c/orders/d/{first_id}/in?path=items&key={key}"
+            )
             await page.wait_for_load_state("networkidle")
             back_btn = page.locator('a:has-text("Back to document")').first
             await back_btn.wait_for(state="visible")
@@ -562,7 +589,9 @@ async def test_ux_fixes_batch1_in_real_chromium(
             # --- 7. Notebook cell Run button visible without hover and not overlapping editor
             await page.goto(f"{base_url}/notebook?key={key}")
             await page.wait_for_load_state("networkidle")
-            run_btn = page.locator('.nb-cell .nb-bar button[type="submit"]').first
+            run_btn = page.locator(
+                '.nb-cell .nb-bar button[type="submit"]'
+            ).first
             await run_btn.wait_for(state="visible")
             run_opacity = float(
                 await run_btn.evaluate(
@@ -573,14 +602,17 @@ async def test_ux_fixes_batch1_in_real_chromium(
                 f"Notebook Run bar must be visible at rest without hover, got opacity={run_opacity}"
             )
             tools_opacity = float(
-                await page.locator(".nb-cell .nb-tools")
-                .first.evaluate("el => getComputedStyle(el).opacity")
+                await page.locator(".nb-cell .nb-tools").first.evaluate(
+                    "el => getComputedStyle(el).opacity"
+                )
             )
             assert tools_opacity > 0.3, (
                 f"Notebook cell tools must be visible at rest without hover, got opacity={tools_opacity}"
             )
             run_box = await run_btn.bounding_box()
-            editor_box = await page.locator(".nb-cell textarea.nb-code").first.bounding_box()
+            editor_box = await page.locator(
+                ".nb-cell textarea.nb-code"
+            ).first.bounding_box()
             assert run_box is not None
             assert editor_box is not None
             overlaps_editor = not (

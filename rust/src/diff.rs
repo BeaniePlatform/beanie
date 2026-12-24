@@ -200,8 +200,8 @@ mod tests {
     }
 
     fn assert_changes(old: &Node, new: &Node, mode: Mode, expected: &[(&str, Option<Node>)]) {
-        pyo3::prepare_freethreaded_python();
-        Python::with_gil(|py| {
+        Python::initialize();
+        Python::attach(|py| {
             let actual = changes(py, old, new, mode);
             let actual_paths: Vec<&str> = actual.iter().map(|(p, _)| p.as_str()).collect();
             let expected_paths: Vec<&str> = expected.iter().map(|(p, _)| *p).collect();
@@ -464,8 +464,8 @@ mod tests {
 
     #[test]
     fn diff_preserves_int64_when_map_is_emitted_whole_after_key_drop() {
-        pyo3::prepare_freethreaded_python();
-        Python::with_gil(|py| {
+        Python::initialize();
+        Python::attach(|py| {
             use crate::node::{node_from_py, node_to_py};
             use crate::shared::Errors;
             use pyo3::types::PyDict;
@@ -497,7 +497,7 @@ mod tests {
             assert_eq!(emitted.len(), 1);
             assert_eq!(emitted[0].0, "data");
             let data_py = node_to_py(py, emitted[0].1.expect("Some(node)")).expect("node_to_py");
-            let data_dict = data_py.downcast::<PyDict>().expect("dict");
+            let data_dict = data_py.cast::<PyDict>().expect("dict");
             let n_val = data_dict.get_item("n").expect("get_item").expect("key n");
             assert!(
                 n_val.get_type().is(&int64_cls),
@@ -510,8 +510,8 @@ mod tests {
 
     #[test]
     fn diff_detects_change_between_plain_int_and_int64() {
-        pyo3::prepare_freethreaded_python();
-        Python::with_gil(|py| {
+        Python::initialize();
+        Python::attach(|py| {
             use crate::node::{node_from_py, node_to_py};
             use crate::shared::Errors;
             use pyo3::types::{PyDict, PyInt};

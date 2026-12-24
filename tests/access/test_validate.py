@@ -579,3 +579,104 @@ def test_ordinary_queries_are_well_below_size_limit() -> None:
         )
         == ()
     )
+
+
+# ------------------------------------------- unknown fields in $group & $sort
+
+
+def test_group_warns_on_unknown_fields_in_id_and_accumulators() -> None:
+    warnings = validate_pipeline(
+        [
+            {
+                "$group": {
+                    "_id": "$regin",
+                    "revenue": {"$sum": "$revenue"},
+                    "avg_line": {"$avg": {"$multiply": ["$total", "$qtyy"]}},
+                }
+            }
+        ],
+        READ,
+        known_fields={"region", "total", "qty"},
+    )
+    assert any(
+        "regin" in w and "did you mean 'region'?" in w for w in warnings
+    )
+    assert any("revenue" in w for w in warnings)
+    assert any("qtyy" in w and "did you mean 'qty'?" in w for w in warnings)
+
+
+def test_group_ignores_system_variables_and_literals() -> None:
+    warnings = validate_pipeline(
+        [
+            {
+                "$group": {
+                    "_id": "$region",
+                    "docs": {"$push": "$$ROOT"},
+                    "tag": {"$first": {"$literal": "$not_a_field"}},
+                    "count": {"$sum": 1},
+                }
+            }
+        ],
+        READ,
+        known_fields={"region", "total"},
+    )
+    assert warnings == ()
+
+
+def test_sort_warns_on_unknown_fields_before_group_and_respects_group_outputs() -> (
+    None
+):
+    before_group = validate_pipeline(
+        [{"$sort": {"total_amount": -1, "totl": 1}}],
+        READ,
+        known_fields={"region", "total"},
+    )
+    assert any("total_amount" in w for w in before_group)
+    assert any(
+        "totl" in w and "did you mean 'total'?" in w for w in before_group
+    )
+
+    after_group_valid = validate_pipeline(
+        [
+            {"$group": {"_id": "$region", "revenue": {"$sum": "$total"}}},
+            {"$sort": {"revenue": -1}},
+        ],
+        READ,
+        known_fields={"region", "total"},
+    )
+    assert after_group_valid == ()
+
+    after_group_typo = validate_pipeline(
+        [
+            {"$group": {"_id": "$region", "revenue": {"$sum": "$total"}}},
+            {"$sort": {"revenu": -1}},
+        ],
+        READ,
+        known_fields={"region", "total"},
+    )
+    assert any(
+        "revenu" in w and "did you mean 'revenue'?" in w
+        for w in after_group_typo
+    )
+
+
+def test_sort_respects_add_fields_and_project() -> None:
+    after_add_fields = validate_pipeline(
+        [
+            {"$addFields": {"total_with_tax": {"$multiply": ["$total", 1.1]}}},
+            {"$sort": {"total_with_tax": -1}},
+        ],
+        READ,
+        known_fields={"region", "total"},
+    )
+    assert after_add_fields == ()
+
+    after_project = validate_pipeline(
+        [
+            {"$project": {"grand_total": "$total"}},
+            {"$sort": {"grand_total": -1}},
+        ],
+        READ,
+        known_fields={"region", "total"},
+    )
+    assert after_project == ()

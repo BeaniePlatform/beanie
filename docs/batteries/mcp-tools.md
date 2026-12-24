@@ -132,7 +132,7 @@ When the server knows your models (`--models`), a model with soft delete is trea
 {"collection": "orders", "pipeline": [], "with_deleted": true}
 ```
 
-A soft delete is a delete: an update that sets or clears `_deleted_at` needs the delete right too. A real delete with `hard: true` of a soft delete collection is off until the server is started with `allow_hard_delete = true` (in `[policy]`); then the same right Delete is enough. A `$lookup`, `$unionWith` or `$graphLookup` into a soft delete collection leaves its marked documents out as well, unless the query asks for `with_deleted`.
+A soft delete is a delete: an update that sets or clears `_deleted_at` needs the delete right too. A real delete with `hard: true` of a soft delete collection is off until the server is started with `allow_hard_delete = true` (in `[policy]`); then the same right Delete is enough. In a class family whose classes disagree on `use_soft_delete`, a delete without `hard` is refused when the filter reaches documents it cannot treat as asked. In a soft delete collection (the root uses soft delete) these are the documents of a class without soft delete, by query and by object. In a collection whose root does not use soft delete these are the documents of a class with soft delete by query; by object they are marked. Removing for good documents that a soft delete only marks needs `allow_hard_delete`. A `$lookup`, `$unionWith` or `$graphLookup` into a soft delete collection leaves its marked documents out as well, unless the query asks for `with_deleted`.
 
 A collection without a model cannot be written, so there is nothing to delete or restore there.
 

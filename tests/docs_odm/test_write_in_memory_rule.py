@@ -92,7 +92,9 @@ def _python_blocks(text: str) -> list[str]:
 
 def _in_memory_example_block(text: str) -> str | None:
     for block in _python_blocks(text):
-        lines = [line.strip() for line in block.splitlines()]
+        normalized = re.sub(r"\(\s+", "(", block)
+        normalized = re.sub(r"\s+\)", ")", normalized)
+        lines = [line.strip() for line in normalized.splitlines()]
         cursor = 0
         for expected in EXAMPLE_SEQUENCE:
             try:

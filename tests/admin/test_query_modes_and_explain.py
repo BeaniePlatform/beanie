@@ -17,7 +17,6 @@ from typing import Any
 
 import pytest
 import uvicorn
-from playwright.async_api import async_playwright
 from pydantic import Field
 from pymongo.asynchronous.database import AsyncDatabase
 
@@ -96,7 +95,9 @@ async def test_query_tab_label_and_mode_selector_permissions(
         assert ">Aggregation<" not in tabs_html
         assert "/c/qm_orders/query" in tabs_html
 
-        mode_nav = html.split('class="seg query-mode-seg"')[1].split("</nav>")[0]
+        mode_nav = html.split('class="seg query-mode-seg"')[1].split("</nav>")[
+            0
+        ]
         assert ">Find<" in mode_nav
         assert ">Aggregate<" in mode_nav
         assert ">Update<" in mode_nav
@@ -130,9 +131,12 @@ async def test_query_tab_label_and_mode_selector_permissions(
         )
         assert post_update.status_code == 403
         # Ensure DB was not modified
-        assert await scratch_db["qm_orders"].count_documents(
-            {"status": "pending"}
-        ) == 2
+        assert (
+            await scratch_db["qm_orders"].count_documents(
+                {"status": "pending"}
+            )
+            == 2
+        )
 
 
 # ----------------------------------------- 2. Find mode & Visual Explain
@@ -255,7 +259,9 @@ async def test_update_mode_preview_atomic_commit_and_rollback(
         assert "2" in preview.text
         assert str(docs[4].id) in preview.text
         assert (
-            await scratch_db["qm_orders"].count_documents({"status": "pending"})
+            await scratch_db["qm_orders"].count_documents(
+                {"status": "pending"}
+            )
             == 2
         )
 
@@ -271,11 +277,15 @@ async def test_update_mode_preview_atomic_commit_and_rollback(
         )
         assert applied.status_code == 200
         assert (
-            await scratch_db["qm_orders"].count_documents({"status": "shipped"})
+            await scratch_db["qm_orders"].count_documents(
+                {"status": "shipped"}
+            )
             == 2
         )
         assert (
-            await scratch_db["qm_orders"].count_documents({"status": "pending"})
+            await scratch_db["qm_orders"].count_documents(
+                {"status": "pending"}
+            )
             == 0
         )
         journal = client.app.state.admin.journal
@@ -304,9 +314,13 @@ async def test_update_mode_preview_atomic_commit_and_rollback(
         assert "rolled back" in bad_text.lower()
         assert "notice-danger" in bad_resp.text
         # Verify EVERY paid document still has its original integer qty!
-        paid_docs = await scratch_db["qm_orders"].find({"status": "paid"}).to_list()
+        paid_docs = (
+            await scratch_db["qm_orders"].find({"status": "paid"}).to_list()
+        )
         assert len(paid_docs) == 4
-        assert all(isinstance(d["qty"], int) and d["qty"] > 0 for d in paid_docs)
+        assert all(
+            isinstance(d["qty"], int) and d["qty"] > 0 for d in paid_docs
+        )
 
         # Also test partial failure: $inc qty by -2 makes doc 0 (qty=1 -> -1, invalid gt=0)
         # while docs 1..3 would be valid (>= 0..2). Entire transaction MUST roll back!
@@ -323,7 +337,9 @@ async def test_update_mode_preview_atomic_commit_and_rollback(
         partial_text = unescape(partial_resp.text)
         assert str(docs[0].id) in partial_text
         assert "rolled back" in partial_text.lower()
-        paid_after = await scratch_db["qm_orders"].find({"status": "paid"}).to_list()
+        paid_after = (
+            await scratch_db["qm_orders"].find({"status": "paid"}).to_list()
+        )
         assert sorted(d["qty"] for d in paid_after) == [1, 2, 3, 4]
 
         # 4d. Sensitive field update is refused
@@ -452,14 +468,18 @@ async def test_update_mode_sort_skip_limit_preview_commit_and_rollback(
         )
         assert applied.status_code == 200
         assert "Updated 1 of 1 matched documents." in applied.text
-        vip_docs = await scratch_db["qm_orders"].find({"status": "vip"}).to_list()
+        vip_docs = (
+            await scratch_db["qm_orders"].find({"status": "vip"}).to_list()
+        )
         assert [d["_id"] for d in vip_docs] == [docs[2].id]
         assert (
             await scratch_db["qm_orders"].count_documents({"status": "paid"})
             == 3
         )
         assert (
-            await scratch_db["qm_orders"].count_documents({"status": "pending"})
+            await scratch_db["qm_orders"].count_documents(
+                {"status": "pending"}
+            )
             == 2
         )
 
@@ -523,6 +543,9 @@ async def test_query_modes_and_visual_explain_in_chromium(
     page_errors: list[str] = []
 
     try:
+        async_playwright = pytest.importorskip(
+            "playwright.async_api"
+        ).async_playwright
         async with async_playwright() as p:
             browser = await p.chromium.launch()
             context = await browser.new_context(
@@ -542,7 +565,9 @@ async def test_query_modes_and_visual_explain_in_chromium(
             await page.wait_for_load_state("networkidle")
 
             # Tab label is "Query"
-            active_tab = await page.locator("nav.tabs a.tab.active").inner_text()
+            active_tab = await page.locator(
+                "nav.tabs a.tab.active"
+            ).inner_text()
             assert active_tab.strip() == "Query"
 
             # Find mode -> Explain -> Visual Explain KPI strip + stage cards visible, zero overflow
@@ -551,10 +576,12 @@ async def test_query_modes_and_visual_explain_in_chromium(
             await page.wait_for_load_state("networkidle")
             await page.locator(".explain-card").wait_for(state="visible")
             await page.locator(".explain-kpis").wait_for(state="visible")
-            await page.locator(".explain-stages .explain-stage").first.wait_for(
-                state="visible"
+            await page.locator(
+                ".explain-stages .explain-stage"
+            ).first.wait_for(state="visible")
+            assert "IXSCAN" in (
+                await page.locator(".explain-card").inner_text()
             )
-            assert "IXSCAN" in (await page.locator(".explain-card").inner_text())
             dims = await page.evaluate(
                 "() => ({ sw: document.documentElement.scrollWidth, iw: window.innerWidth })"
             )
@@ -563,10 +590,12 @@ async def test_query_modes_and_visual_explain_in_chromium(
             )
 
             # Switch to Aggregate mode -> Explain
-            await page.locator('.query-mode-seg a:has-text("Aggregate")').click()
-            await page.locator('.query-card-title:has-text("Pipeline")').wait_for(
-                state="visible"
-            )
+            await page.locator(
+                '.query-mode-seg a:has-text("Aggregate")'
+            ).click()
+            await page.locator(
+                '.query-card-title:has-text("Pipeline")'
+            ).wait_for(state="visible")
             await page.locator('button[name="mode"][value="plan"]').click()
             await page.locator(".explain-card").wait_for(state="visible")
             dims_agg = await page.evaluate(
@@ -587,7 +616,9 @@ async def test_query_modes_and_visual_explain_in_chromium(
             await page.locator('textarea[name="update"]').fill(
                 '{"$set": {"status": "shipped"}}'
             )
-            await page.locator('button[name="action"][value="preview"]').click()
+            await page.locator(
+                'button[name="action"][value="preview"]'
+            ).click()
             await page.wait_for_load_state("networkidle")
             preview_card = page.locator(".update-preview")
             await preview_card.wait_for(state="visible")

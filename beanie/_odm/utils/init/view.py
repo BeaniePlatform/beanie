@@ -13,6 +13,10 @@ from beanie._odm import binding
 from beanie._odm.cache import cache_state_of, restore_cache
 from beanie._odm.enums import ViewChange
 from beanie._odm.fields import FieldHandle
+from beanie._odm.settings.config import (
+    nearest_declared_settings,
+    own_declared_settings,
+)
 from beanie._odm.utils.error_context import E, with_place
 from beanie._odm.utils.init.link_detector import LinkDetector
 from beanie._odm.utils.init.model_checks import (
@@ -24,9 +28,7 @@ from beanie._odm.utils.init.shared import (
     PutBack,
     build_view_settings,
     init_cache,
-    settings_attributes,
 )
-from beanie._odm.utils.inner_class import inner_class, own_inner_class
 from beanie._odm.views import View
 from beanie.documents import Document
 from beanie.exceptions import InitError, NotSupportedError, ViewChangedError
@@ -37,9 +39,10 @@ _NAMESPACE_EXISTS = 48
 
 
 def _declared_name(model: type) -> str:
-    """The collection name a model declares: `Settings.name`, else the class
-    name (the default of both documents and views)."""
-    declared = settings_attributes(inner_class(model, "Settings")).get("name")
+    """The collection name a model declares: `beanie_config.name` or
+    `Settings.name`, else the class name (the default of both documents and
+    views)."""
+    declared = nearest_declared_settings(model).get("name")
     return declared if isinstance(declared, str) else model.__name__
 
 
@@ -48,8 +51,7 @@ def _owns_its_collection(model: type) -> bool:
     unless it names a collection of its own."""
     if not issubclass(model, Document):
         return True
-    own_settings = own_inner_class(model, "Settings")
-    if own_settings is not None and "name" in vars(own_settings):
+    if "name" in own_declared_settings(model):
         return True
     return not any(
         base is not Document and issubclass(base, Document)
@@ -59,7 +61,7 @@ def _owns_its_collection(model: type) -> bool:
 
 def _view_definition(view: type) -> tuple[Any, Any]:
     """What makes a view the one it is: its source and its pipeline."""
-    attributes = settings_attributes(inner_class(view, "Settings"))
+    attributes = nearest_declared_settings(view)
     source = attributes.get("source")
     if isinstance(source, type):
         source = _declared_name(source)

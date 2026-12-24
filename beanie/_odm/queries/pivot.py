@@ -94,9 +94,11 @@ def _dig(value: Any, *path: str | int) -> Any:
         if isinstance(step, int):
             if not isinstance(value, list) or step >= len(value):
                 return None
-        elif not isinstance(value, Mapping) or step not in value:
-            return None
-        value = value[step]
+            value = value[step]
+        else:
+            if not isinstance(value, Mapping) or step not in value:
+                return None
+            value = value[step]
     return value
 
 

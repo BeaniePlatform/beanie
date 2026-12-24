@@ -383,7 +383,10 @@ async def test_document_lifecycle_sites_carry_place(sites_db: Any) -> None:
         sites_db.name,
         "error_sites_tracked",
     )
-    assert delete_no_id.beanie_hint == "Call insert() or save() first."
+    assert (
+        delete_no_id.beanie_hint
+        == "Call insert() or save() first before calling delete()."
+    )
 
     replace_none = await _expect_beanie_error(
         TrackedRecord.find_one({"code": "missing"}).replace_one(
@@ -678,6 +681,7 @@ NOT_A_DOCUMENT: dict[str, str] = {
     "MongoKeyedCounter._delete_where": AUTH_REASON,
     "MongoKeyedCounter.reset": AUTH_REASON,
     "MongoThrottle.wait": AUTH_REASON,
+    "MongoThrottle._lock_wait": AUTH_REASON,
     "MongoThrottle.attempt": AUTH_REASON,
     "MongoThrottle.failed": AUTH_REASON,
     "MongoThrottle.failed_address": AUTH_REASON,

@@ -17,7 +17,6 @@ from typing import Any
 
 import pytest
 import uvicorn
-from playwright.async_api import async_playwright
 from pydantic import BaseModel
 from pymongo.asynchronous.database import AsyncDatabase
 
@@ -144,17 +143,33 @@ def test_developer_grade_operator_labels_and_filters() -> None:
     assert condition_filter(parse_condition("stock|lte|10"), None) == {
         "stock": {"$lte": 10}
     }
-    assert condition_filter(
-        parse_condition("name|starts_with|a.b"), None
-    ) == {"name": {"$regex": r"^a\.b", "$options": "i"}}
+    assert condition_filter(parse_condition("name|starts_with|a.b"), None) == {
+        "name": {"$regex": r"^a\.b", "$options": "i"}
+    }
 
 
 def test_type_dependent_operators_match_schema_types() -> None:
     registry = ModelCatalog.build(MODELS)
     root = registry.views["products"].schema.root
 
-    numeric_ops = ("is", "is_not", "above", "gte", "below", "lte", "exists", "missing")
-    string_ops = ("is", "is_not", "contains", "starts_with", "exists", "missing")
+    numeric_ops = (
+        "is",
+        "is_not",
+        "above",
+        "gte",
+        "below",
+        "lte",
+        "exists",
+        "missing",
+    )
+    string_ops = (
+        "is",
+        "is_not",
+        "contains",
+        "starts_with",
+        "exists",
+        "missing",
+    )
     equality_ops = ("is", "is_not", "exists", "missing")
 
     assert ops_for_field(find_field(root, "price")) == numeric_ops
@@ -324,6 +339,9 @@ async def test_analysis_and_query_ux_in_real_chromium(
     page_errors: list[str] = []
 
     try:
+        async_playwright = pytest.importorskip(
+            "playwright.async_api"
+        ).async_playwright
         async with async_playwright() as p:
             browser = await p.chromium.launch()
             page = await browser.new_page()
@@ -365,10 +383,14 @@ async def test_analysis_and_query_ux_in_real_chromium(
             # Pick numeric field `price` from custom combobox
             field_input = filter_box.locator('input[name="a1"]')
             await field_input.click()
-            await filter_box.locator('.combo-option', has_text="price").first.click()
+            await filter_box.locator(
+                ".combo-option", has_text="price"
+            ).first.click()
 
             op_select = filter_box.locator('select[name="a2"]')
-            numeric_labels = await op_select.locator("option").all_text_contents()
+            numeric_labels = await op_select.locator(
+                "option"
+            ).all_text_contents()
             assert numeric_labels == [
                 "=",
                 "!=",
@@ -383,11 +405,15 @@ async def test_analysis_and_query_ux_in_real_chromium(
             # Switch to string field `name` -> only string ops
             await field_input.click()
             # Even with `price` already filled in, clicking opens all options!
-            assert (
-                await filter_box.locator('.combo-option', has_text="name").is_visible()
-            )
-            await filter_box.locator('.combo-option', has_text="name").first.click()
-            string_labels = await op_select.locator("option").all_text_contents()
+            assert await filter_box.locator(
+                ".combo-option", has_text="name"
+            ).is_visible()
+            await filter_box.locator(
+                ".combo-option", has_text="name"
+            ).first.click()
+            string_labels = await op_select.locator(
+                "option"
+            ).all_text_contents()
             assert string_labels == [
                 "=",
                 "!=",
@@ -399,13 +425,17 @@ async def test_analysis_and_query_ux_in_real_chromium(
 
             # Switch to bool field `active` -> equality ops only
             await field_input.click()
-            await filter_box.locator('.combo-option', has_text="active").first.click()
+            await filter_box.locator(
+                ".combo-option", has_text="active"
+            ).first.click()
             bool_labels = await op_select.locator("option").all_text_contents()
             assert bool_labels == ["=", "!=", "exists", "is missing"]
 
             # Now filter price > 30 and click Add!
             await field_input.click()
-            await filter_box.locator('.combo-option', has_text="price").first.click()
+            await filter_box.locator(
+                ".combo-option", has_text="price"
+            ).first.click()
             await op_select.select_option("above")
             await filter_box.locator('input[name="a3"]').fill("30")
             await filter_box.locator('button[type="submit"]').click()
@@ -425,13 +455,17 @@ async def test_analysis_and_query_ux_in_real_chromium(
 
             here_input = join_box.locator('input[name="a2"]')
             await here_input.click()
-            await join_box.locator('.combo-option', has_text="customer_id").first.click()
+            await join_box.locator(
+                ".combo-option", has_text="customer_id"
+            ).first.click()
             # Re-open while already filled -> dropdown must still open with all fields
             await here_input.click()
-            assert (
-                await join_box.locator('.combo-option', has_text="price").is_visible()
-            )
-            await join_box.locator('.combo-option', has_text="customer_id").first.click()
+            assert await join_box.locator(
+                ".combo-option", has_text="price"
+            ).is_visible()
+            await join_box.locator(
+                ".combo-option", has_text="customer_id"
+            ).first.click()
 
             # Target collection `customers` -> Field there offers customers' fields incl. nested
             there_input = join_box.locator('input[name="a3"]')
@@ -450,15 +484,21 @@ async def test_analysis_and_query_ux_in_real_chromium(
             await page.wait_for_url(re.compile(r"join"))
             await page.wait_for_load_state("networkidle")
             step_texts = await page.locator(".step-card").all_text_contents()
-            assert any("customers on customer_id = _id" in t for t in step_texts)
+            assert any(
+                "customers on customer_id = _id" in t for t in step_texts
+            )
 
             # 4. Documents Filter: type-dependent operators + >= operator works
             await page.goto(f"{base_url}/c/products")
             await page.wait_for_load_state("networkidle")
-            await page.locator("details.adder > summary", has_text="+ Filter").click()
+            await page.locator(
+                "details.adder > summary", has_text="+ Filter"
+            ).click()
             doc_filter = page.locator("details.adder[open] form")
             await doc_filter.locator('input[name="field"]').click()
-            await doc_filter.locator('.combo-option', has_text="price").first.click()
+            await doc_filter.locator(
+                ".combo-option", has_text="price"
+            ).first.click()
             doc_ops = await doc_filter.locator(
                 'select[name="op"] option'
             ).all_text_contents()
@@ -477,7 +517,9 @@ async def test_analysis_and_query_ux_in_real_chromium(
             await doc_filter.locator('button[type="submit"]').click()
             await page.wait_for_url(re.compile(r"gte"))
             await page.wait_for_load_state("networkidle")
-            chip_text = await page.locator(".doc-toolbar .chip").first.inner_text()
+            chip_text = await page.locator(
+                ".doc-toolbar .chip"
+            ).first.inner_text()
             assert ">=" in chip_text
 
             await browser.close()
@@ -623,6 +665,9 @@ async def test_batch2_combobox_python_copy_and_code_editor_ux_in_chromium(
     page_errors: list[str] = []
 
     try:
+        async_playwright = pytest.importorskip(
+            "playwright.async_api"
+        ).async_playwright
         async with async_playwright() as p:
             browser = await p.chromium.launch()
             page = await browser.new_page()
@@ -637,7 +682,9 @@ async def test_batch2_combobox_python_copy_and_code_editor_ux_in_chromium(
             # 1. + Filter combobox dropdown width & non-truncation on long nested paths
             await page.goto(f"{base_url}/c/orders?key={key}")
             await page.wait_for_load_state("networkidle")
-            await page.locator("details.adder > summary", has_text="+ Filter").click()
+            await page.locator(
+                "details.adder > summary", has_text="+ Filter"
+            ).click()
             doc_filter = page.locator("details.adder[open] form")
             field_input = doc_filter.locator('input[name="field"]')
             await field_input.click()
@@ -654,13 +701,16 @@ async def test_batch2_combobox_python_copy_and_code_editor_ux_in_chromium(
             assert abs(list_box["x"] - input_box["x"]) <= 2
             # Wide enough that shipping.destination.precision_meters is not truncated
             deep_opt = doc_filter.locator(
-                ".combo-option", has_text="shipping.destination.precision_meters"
+                ".combo-option",
+                has_text="shipping.destination.precision_meters",
             )
             assert await deep_opt.is_visible()
             overflows = await deep_opt.evaluate(
                 "el => el.scrollWidth > el.clientWidth + 1"
             )
-            assert not overflows, "long nested field path should not be truncated"
+            assert not overflows, (
+                "long nested field path should not be truncated"
+            )
 
             # 2. Analysis Result tab has no duplicate Python card; Python tab has Copy button
             await page.goto(f"{base_url}/c/orders/analysis")
@@ -685,14 +735,18 @@ async def test_batch2_combobox_python_copy_and_code_editor_ux_in_chromium(
             await editor.press("End")
             await editor.press("Enter")
             val_after_enter = await editor.input_value()
-            assert val_after_enter == '{\n  {"$limit": 20},\n  ', repr(val_after_enter)
+            assert val_after_enter == '{\n  {"$limit": 20},\n  ', repr(
+                val_after_enter
+            )
 
             # 3b. Enter after '{"pipeline": [' adds +2 spaces
             await editor.fill('{"pipeline": [')
             await editor.press("End")
             await editor.press("Enter")
             val_after_bracket = await editor.input_value()
-            assert val_after_bracket == '{"pipeline": [\n  ', repr(val_after_bracket)
+            assert val_after_bracket == '{"pipeline": [\n  ', repr(
+                val_after_bracket
+            )
 
             # 3c. Enter between {} puts closing brace on new line with cursor indented in between
             await editor.fill("  {}")

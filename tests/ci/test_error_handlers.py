@@ -88,6 +88,10 @@ SUPPRESSED = {
         "_shut",
     ): (1, "waiting for a writer to close: it may be broken already"),
     (
+        "beanie/notebook/_kernel/worker.py",
+        "serve",
+    ): (1, "closing the notebook client on worker shutdown is best effort"),
+    (
         "beanie/platform/admin/_notebooks.py",
         "kill",
     ): (1, "waiting for a killed process"),
@@ -190,14 +194,9 @@ def silent_handlers(source: str) -> list[tuple[int, str]]:
     ]
 
 
-def _is_broad_suppress(node: ast.AST) -> bool:
-    return (
-        isinstance(node, ast.Call)
-        and ast.unparse(node.func).split(".")[-1] == "suppress"
-        and any(
-            ast.unparse(arg) in ("Exception", "BaseException")
-            for arg in node.args
-        )
+def _is_broad_suppress(node: ast.Call) -> bool:
+    return ast.unparse(node.func).split(".")[-1] == "suppress" and any(
+        ast.unparse(arg) in ("Exception", "BaseException") for arg in node.args
     )
 
 
@@ -206,7 +205,7 @@ def suppressed(source: str) -> list[tuple[int, str]]:
     return [
         (node.lineno, where)
         for node, where in _functions(ast.parse(source))
-        if _is_broad_suppress(node)
+        if isinstance(node, ast.Call) and _is_broad_suppress(node)
     ]
 
 

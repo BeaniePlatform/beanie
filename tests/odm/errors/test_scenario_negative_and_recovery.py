@@ -146,7 +146,7 @@ async def test_unknown_nested_field_and_invalid_operators_raise_with_hints() -> 
             Not(bad_not_operand)
         assert "Not()" in str(not_err.value)
         assert "bool" in str(not_err.value)
-        assert "Compare a model field" in not_err.value.beanie_hint
+        assert "Pass a model field comparison" in not_err.value.beanie_hint
 
         with pytest.raises(QueryError) as nor_err:
             await CatalogProduct.find(Nor()).to_list()

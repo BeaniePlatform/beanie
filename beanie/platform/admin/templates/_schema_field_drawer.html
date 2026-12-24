@@ -1,0 +1,72 @@
+<section class="dist-drawer" aria-label="Field distribution for {{ field }}">
+  <div class="dist-head">
+    <div class="dist-title">
+      <span class="mono">{{ field or "Field" }}</span>
+      {% if dist and dist.sampled %}
+      <span class="tag">sample of {{ dist.sample_size | string | num }}</span>
+      {% endif %}
+    </div>
+    <button class="btn btn-quiet dist-close" type="button" data-close-drawer aria-label="Close distribution panel">Close</button>
+  </div>
+
+  {% if problem %}
+  <div class="notice notice-danger" role="alert">{{ problem }}</div>
+  {% elif dist %}
+  <div class="dist-section">
+    <div class="dist-section-title">Completeness</div>
+    {% set bar_value = dist.present_share %}{% set bar_label = "%.1f"|format(dist.present_share) ~ " percent present" %}
+    {% include "_bar.html" %}
+    <div class="dist-kpis">
+      <span>present<br><strong class="mono">{{ dist.present | string | num }} / {{ dist.total | string | num }} ({{ "%.1f"|format(dist.present_share) }}%)</strong></span>
+      <span>null<br><strong class="mono">{{ dist.nulls | string | num }}</strong></span>
+      <span>missing<br><strong class="mono">{{ dist.missing | string | num }}</strong></span>
+      {% if not dist.protected and dist.distinct_count is not none %}
+      <span>distinct<br><strong class="mono">{{ dist.distinct_count | string | num }}{% if dist.distinct_capped %}+{% endif %}</strong></span>
+      {% endif %}
+    </div>
+  </div>
+
+  {% if dist.protected %}
+  <div class="notice notice-info dist-notice" role="status">Values hidden (Sensitive / Encrypted field)</div>
+  {% else %}
+    {% if dist.numeric %}
+    <div class="dist-section">
+      <div class="dist-section-title">Numeric summary ({{ dist.numeric.count | string | num }} values)</div>
+      <div class="figures dist-figures">
+        <span>min<br><strong class="mono">{{ dist.numeric.min }}</strong></span>
+        <span>p50 (median)<br><strong class="mono">{{ dist.numeric.p50 }}</strong></span>
+        <span>mean<br><strong class="mono">{{ dist.numeric.mean }}</strong></span>
+        <span>p95<br><strong class="mono">{{ dist.numeric.p95 }}</strong></span>
+        <span>max<br><strong class="mono">{{ dist.numeric.max }}</strong></span>
+      </div>
+    </div>
+    {% endif %}
+
+    {% if dist.date %}
+    <div class="dist-section">
+      <div class="dist-section-title">Date summary ({{ dist.date.count | string | num }} values)</div>
+      <div class="figures dist-figures">
+        <span>min<br><strong class="mono">{{ dist.date.min }}</strong></span>
+        <span>p50 (median)<br><strong class="mono">{{ dist.date.p50 }}</strong></span>
+        <span>mean<br><strong class="mono">{{ dist.date.mean }}</strong></span>
+        <span>p95<br><strong class="mono">{{ dist.date.p95 }}</strong></span>
+        <span>max<br><strong class="mono">{{ dist.date.max }}</strong></span>
+      </div>
+    </div>
+    {% endif %}
+
+    <div class="dist-section">
+      <div class="dist-section-title">Top values</div>
+      {% for item in dist.top_values %}
+      <div class="stat-row">
+        <span class="mono value-name" title="{{ item.full }}">{{ item.text }}</span>
+        {% set bar_value = item.share %}{% set bar_label = "%.1f"|format(item.share) ~ " percent" %}{% include "_bar.html" %}
+        <span class="mono muted">{{ item.count | string | num }} ({{ "%.1f"|format(item.share) }}%)</span>
+      </div>
+      {% else %}
+      <p class="muted small">No non-null values in the sample.</p>
+      {% endfor %}
+    </div>
+  {% endif %}
+  {% endif %}
+</section>

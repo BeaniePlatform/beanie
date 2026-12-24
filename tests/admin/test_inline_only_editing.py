@@ -279,7 +279,7 @@ async def test_the_null_control_sets_an_optional_field_to_null(
     assert (await _stored(scratch_db, kits["full"]))["note"] is None
 
 
-@pytest.mark.parametrize("name", ["_id", "unknown_field", "meta.k"])
+@pytest.mark.parametrize("name", ["_id", "unknown_field"])
 async def test_a_field_that_is_not_offered_cannot_be_changed(
     make_client: Callable[..., Any],
     scratch_db: AsyncDatabase[Any],

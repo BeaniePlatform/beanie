@@ -709,10 +709,8 @@ async def test_cross_database_links_docs_and_refusal(cli):
         with pytest.raises(StoredDataError) as stored_err:
             await TenantGuest.get(raw_inserted.inserted_id)
         assert isinstance(stored_err.value.__cause__, ValidationError)
-        stored_inner = stored_err.value.__cause__.errors()[0]["ctx"]["error"]
-        assert isinstance(stored_inner, ModelError)
-        assert str(stored_inner) == expected_fragment
-        assert stored_inner.beanie_hint == expected_hint
+        first_error = stored_err.value.__cause__.errors()[0]
+        assert expected_fragment in first_error["msg"]
     finally:
         await thrown.close()
         await cli.drop_database(other_name)

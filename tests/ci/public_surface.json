@@ -2,8 +2,10 @@
  "beanie": [
   "Database",
   "Document",
+  "DocumentConfig",
   "InitResult",
   "View",
+  "ViewConfig",
   "init_beanie"
  ],
  "beanie.actions": [
@@ -291,12 +293,14 @@
  ],
  "beanie.documents": [
   "Document",
+  "DocumentConfig",
   "DocumentState",
   "Lifecycle",
   "MergeStrategy",
   "Origin",
   "View",
-  "ViewChange"
+  "ViewChange",
+  "ViewConfig"
  ],
  "beanie.embedding_worker": [
   "run_embedding_worker"
@@ -554,6 +558,17 @@
  ],
  "beanie.odm": [],
  "beanie.odm.actions": [
+  "ActionDirections",
+  "After",
+  "Before",
+  "Delete",
+  "EventTypes",
+  "Insert",
+  "Replace",
+  "Save",
+  "SaveChanges",
+  "Update",
+  "ValidateOnSave",
   "after_event",
   "before_event",
   "register_action"
@@ -561,7 +576,12 @@
  "beanie.odm.bulk": [
   "BulkWriter"
  ],
- "beanie.odm.custom_types": [
+ "beanie.odm.custom_types": [],
+ "beanie.odm.custom_types.bson": [],
+ "beanie.odm.custom_types.bson.binary": [
+  "BsonBinary"
+ ],
+ "beanie.odm.custom_types.decimal": [
   "DecimalAnnotation"
  ],
  "beanie.odm.documents": [

@@ -91,10 +91,10 @@ Order.find().frame().filter({"paid": True}).count(
     "n"
 )  # one row with the number
 
-# time series and ranges
+# time series and ranges (output column is named "bucket" by default)
 Order.find().frame().time_bucket(Order.placed, "month").agg(
     revenue=agg.Sum(Order.total)
-)
+).sort("bucket")
 Order.find().frame().bucket(Order.total, boundaries=[0, 10, 100]).agg()
 
 # a table of one value against another
@@ -123,10 +123,12 @@ Order.find().frame().facet(
   `{"count": 0}`, so `rows[0]["count"]` is safe (it needs MongoDB 6.0).
   Inside a `facet` branch it is a plain `$count` and no rows give an empty
   list, because MongoDB refuses `$unionWith` there.
-- `time_bucket(field, unit, every=, as_=, timezone=, by=)` (`by` is one field
-  or a list of fields, and no key may be named like `as_`) and
-  `bucket(field, boundaries=... or auto=...)` return a group; finish with
-  `.agg(...)`, and with no accumulators they count.
+- `time_bucket(field, unit, every=, as_="bucket", timezone=, by=)` names its
+  output column `"bucket"` by default (pass `as_="month"` to rename it, and
+  sort or reference it by that name instead of the input field; `by` is one
+  field or a list of fields, and no key may be named like `as_`).
+  `bucket(field, boundaries=... or auto=...)` returns a group too; finish
+  either with `.agg(...)`, and with no accumulators they count.
 - A window by value, not by rows: `window=agg.Range(-7, 0, unit="day")` takes
   the rows whose date is at most 7 days before this one, `agg.Range(-10, 10)`
   the rows whose number is within 10. `agg.Rows(-2, 0)` is the same as the

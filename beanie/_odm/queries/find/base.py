@@ -45,6 +45,7 @@ from beanie._odm.queries.scope import (
 from beanie._odm.queries.session import SessionQueryInterface
 from beanie._odm.queries.spec import QuerySpec
 from beanie._odm.queries.text_place import check_text_place
+from beanie._odm.queries.unawaited import UnawaitedRead
 from beanie._odm.queries.update import (
     UpdateMany,
     UpdateOne,
@@ -63,7 +64,6 @@ from beanie._odm.utils.query_checks import (
     check_raw_and_on_error,
     check_raw_projection,
     refuse_on_conflict,
-    refuse_query_bool,
     require_bool,
 )
 from beanie._odm.utils.raw_decode import RawDecoder, raw_decoder_for_read
@@ -181,13 +181,11 @@ class FindQuery(
     SessionQueryInterface,
     DatabaseQueryInterface,
     ReadSpecFieldsInterface,
+    UnawaitedRead,
 ):
     """
     Find Query base class
     """
-
-    def __bool__(self) -> bool:
-        raise refuse_query_bool(self)
 
     def _scoped_like_this(self, other: Any) -> Any:
         """`other`, a query of the same model, with the scope of this query."""

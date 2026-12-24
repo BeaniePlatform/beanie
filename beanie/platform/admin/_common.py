@@ -14,6 +14,7 @@ from fastapi import Request
 from fastapi.responses import HTMLResponse
 
 from beanie._codec.ids import id_text
+from beanie._modes import RunMode
 from beanie._rights import Right
 from beanie.exceptions import PolicyError
 from beanie.platform.access import describe_error
@@ -126,9 +127,11 @@ async def check_collection(
     if service is None:
         return None, Refusal(503, UNREACHABLE, state.error or UNREACHABLE)
     if collection not in await service.collection_names():
-        if state.models.view(
-            collection
-        ) is not None and not service.policy.collection_allowed(collection):
+        if (
+            state.config.run is RunMode.LOCAL
+            and state.models.view(collection) is not None
+            and not service.policy.collection_allowed(collection)
+        ):
             return None, Refusal(
                 404,
                 "This collection is not available",

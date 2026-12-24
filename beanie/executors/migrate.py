@@ -6,7 +6,7 @@ import tomllib
 from collections.abc import Sequence
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
 import click
 from pymongo.errors import PyMongoError
@@ -14,6 +14,7 @@ from pymongo.errors import PyMongoError
 from beanie._deprecation import warn_deprecated
 from beanie._env_names import DB_ENV_NAMES, URI_ENV_NAMES, EnvName
 from beanie._odm.fields.encrypted import Keys
+from beanie._odm.utils.driver_errors import wrap as wrap_driver_error
 from beanie._odm.utils.error_text import with_hint
 from beanie._text import comma_list
 from beanie.exceptions import BeanieError
@@ -566,7 +567,9 @@ def migrate(
     except BeanieError as error:
         raise click.ClickException(with_hint(error)) from error
     except PyMongoError as error:
-        raise click.ClickException(f"Database error: {error}") from error
+        raise click.ClickException(
+            with_hint(cast(BeanieError, wrap_driver_error(error)))
+        ) from error
 
 
 @click.command("new", help="Create an empty migration file in a folder.")

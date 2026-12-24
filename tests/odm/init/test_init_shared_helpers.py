@@ -131,7 +131,7 @@ def test_pipeline_dependencies_reads_lookup_and_graph_lookup_by_from():
 def test_pipeline_dependencies_reads_collection_of_object_from():
     stages = [
         {"$lookup": {"from": {"db": "other", "coll": "orders"}, "as": "out"}},
-        {"$lookup": {"as": "empty"}},
+        {"$lookup": {"pipeline": [{"$documents": [{"x": 1}]}], "as": "empty"}},
     ]
     assert pipeline_dependencies(stages) == {"orders"}
 

@@ -200,9 +200,9 @@ async def test_a_new_chat_keeps_the_mode_the_person_chose(
     provider: list[dict[str, Any]],
 ) -> None:
     client = await make_client(models=[ChatNote])
-    await post(client, "/assistant/mode", mode="auto")
+    await post(client, "/assistant/mode", mode="auto", agreed="yes")
     fresh = await post(client, "/assistant/new")
-    assert "Auto: small changes" in fresh.text
+    assert "Auto: changes run without asking" in fresh.text
 
 
 async def test_a_chat_with_a_running_request_refuses_the_next_question(

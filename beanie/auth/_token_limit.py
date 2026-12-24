@@ -80,7 +80,7 @@ class TokenLimit(BaseModel):
                 hint="Start the scope with read-only, no-delete or full.",
             ) from error
         types = tuple(right_types)
-        rights = {resolve_right(word, types) for word in words[1:]}
+        rights = frozenset(resolve_right(word, types) for word in words[1:])
         listed = wire.get("collections")
         return cls(
             mode=mode,

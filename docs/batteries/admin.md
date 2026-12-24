@@ -17,7 +17,7 @@ Define a `ModelAdmin` class for each Beanie `Document` you want to customize and
 === "Python (`admin.py`)"
 
     ```python title="admin.py"
-    from beanie import Document
+    from beanie import Document, DocumentConfig
     from beanie.platform.admin import (
         AdminConfig,
         ModelAdmin,
@@ -30,16 +30,14 @@ Define a `ModelAdmin` class for each Beanie `Document` you want to customize and
         price: float
         stock: int = 0
 
-        class Settings:
-            name = "products"
+        beanie_config = DocumentConfig(name="products")
 
 
     class Order(Document):
         number: str
         total: float
 
-        class Settings:
-            name = "orders"
+        beanie_config = DocumentConfig(name="orders")
 
 
     class ProductAdmin(ModelAdmin):

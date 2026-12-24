@@ -1890,6 +1890,68 @@ form.inline {
   overflow-wrap: anywhere;
 }
 
+.chat-md {
+  white-space: normal;
+}
+
+.chat-md p {
+  margin: 0 0 8px;
+}
+
+.chat-md p:last-child,
+.chat-md ul:last-child,
+.chat-md pre:last-child,
+.chat-md table:last-child {
+  margin-bottom: 0;
+}
+
+.chat-md code {
+  font-family: var(--mono);
+  font-size: 0.9em;
+  padding: 1px 4px;
+  border-radius: 4px;
+  background: var(--surface-2);
+}
+
+.chat-md pre.chat-code {
+  margin: 8px 0;
+  padding: 8px 10px;
+  border-radius: 6px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  overflow-x: auto;
+  white-space: pre;
+}
+
+.chat-md pre.chat-code code {
+  padding: 0;
+  background: transparent;
+}
+
+.chat-md ul.chat-md-list {
+  margin: 6px 0 8px;
+  padding-left: 20px;
+}
+
+.chat-md table.chat-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 8px 0;
+  font-size: 13px;
+}
+
+.chat-md table.chat-table th,
+.chat-md table.chat-table td {
+  border: 1px solid var(--border);
+  padding: 4px 8px;
+  text-align: left;
+}
+
+.chat-md table.chat-table th {
+  background: var(--surface-2);
+  font-weight: 600;
+}
+
 .chat-run {
   display: flex;
   align-items: center;
@@ -1986,6 +2048,15 @@ form.inline {
 .chat-approval .btn-quiet {
   border: 1px solid var(--warn-border);
   color: var(--warn-fg);
+}
+
+.chat-warning {
+  max-width: 24rem;
+  padding: 16px;
+  background: var(--surface);
+  color: inherit;
+  border: 1px solid var(--border);
+  border-radius: 8px;
 }
 
 .chat-foot {
@@ -3031,6 +3102,96 @@ a.id-open:hover {
   display: flex;
   flex-direction: column;
   gap: 14px;
+}
+
+.schema-main {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.schema-fields-card .schema-head,
+.schema-fields-card .schema-row {
+  grid-template-columns: minmax(120px, 1.1fr) minmax(140px, 1.2fr) 64px minmax(80px, 0.75fr) auto;
+}
+
+.schema-fields-card .schema-row {
+  cursor: pointer;
+}
+
+.schema-fields-card .schema-row:hover {
+  background: var(--surface-2);
+}
+
+.schema-fields-card .schema-row.is-active {
+  background: var(--soft);
+}
+
+.schema-action {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.schema-field-drawer:empty {
+  display: none;
+}
+
+.dist-drawer {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.dist-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border-bottom: 1px solid var(--border-soft);
+  padding-bottom: 10px;
+}
+
+.dist-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.dist-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.dist-section-title {
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--muted);
+}
+
+.dist-kpis {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+.dist-kpis strong {
+  color: var(--text);
+}
+
+.dist-notice {
+  margin: 0;
 }
 
 @media (max-width: 1120px) {

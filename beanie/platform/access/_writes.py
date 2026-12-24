@@ -214,12 +214,6 @@ class Writes:
             )
 
     @staticmethod
-    def _family(model: type[Document]) -> list[type[Document]]:
-        """The classes a write to the collection of `model` may reach: the
-        model and the children of its class family."""
-        return [model, *binding.family_of(model).children.values()]
-
-    @staticmethod
     def _refuse_undeclared(
         models: Sequence[type[Document]],
         documents: Sequence[Mapping[str, Any]],
@@ -747,17 +741,10 @@ class Writes:
         async def run() -> WriteResult:
             svc._require(collection, Right.DELETE)
             model = self._model(collection)
-            if hard and collection in svc.soft_delete:
-                # a real delete of rows a soft delete only marks is allowed
-                # only when the server is told once that it is
-                if not svc.policy.allow_hard_delete:
-                    raise PolicyError(
-                        "a hard delete of a soft delete collection is off "
-                        "on this server",
-                        hint="Mark the rows as deleted (without hard), or "
-                        "set allow_hard_delete in the policy.",
-                    )
             prepared, _ = svc._filter(collection, filter)
+            selecting = await self._delete_scope(
+                collection, model, prepared, hard=hard, way=way
+            )
             skipped = self._skipped(collection)
             write, partial = self._objects(
                 lambda item: self._delete_object(item, hard, skipped)
@@ -766,14 +753,14 @@ class Writes:
                 None
                 if many or dry_run
                 else await self._stored_document(
-                    model, prepared, with_deleted=hard
+                    model, selecting, with_deleted=hard
                 )
             )
             return await self._write_rows(
                 collection,
                 model,
                 prepared,
-                prepared,
+                selecting,
                 operation="delete",
                 action="hard_delete" if hard else "delete",
                 many=many,
@@ -889,6 +876,86 @@ class Writes:
             lambda r: r.affected,
             lambda r: _ids_detail(r.ids),
         )
+
+    async def _delete_scope(
+        self,
+        collection: str,
+        model: type[Document],
+        prepared: Mapping[str, Any],
+        *,
+        hard: bool,
+        way: Way,
+    ) -> Mapping[str, Any]:
+        """The filter a delete may write with, refusing one that would not do
+        what it says. The classes of one family may disagree on soft delete.
+        Without `hard`, a delete in a soft delete collection (the root's
+        setting) never touches a class without soft delete, by query or by
+        object; in any other collection a delete by query never touches a
+        class with soft delete, and a delete by object marks its documents.
+        A permanent delete of documents a soft delete only marks needs
+        `allow_hard_delete`; without it they are never touched, even those
+        that start to match after the check."""
+        svc = self._service
+        soft = collection in svc.soft_delete
+        members = self._service._family(model)
+        key = class_key_of(model)
+
+        def ids(classes: list[type[Document]]) -> list[Any]:
+            return [binding.family_of(m).class_id for m in classes]
+
+        async def reaches(classes: list[type[Document]]) -> bool:
+            if not classes:
+                return False
+            found = scoped_find(
+                svc.database,
+                model,
+                {"$and": [prepared, {str(key): {"$in": ids(classes)}}]},
+                with_deleted=hard,
+                max_time_ms=svc.policy.max_time_ms,
+                ignore_cache=True,
+            )
+            return await found.limit(1).count() > 0
+
+        marking = [m for m in members if binding.has_soft_delete(m)]
+        if hard:
+            if not svc.policy.allow_hard_delete and (
+                soft or await reaches(marking)
+            ):
+                what = (
+                    "a soft delete collection"
+                    if soft
+                    else "documents a soft delete only marks"
+                )
+                raise PolicyError(
+                    f"a hard delete of {what} is off on this server",
+                    hint="Mark the rows as deleted (without hard), or "
+                    "set allow_hard_delete in the policy.",
+                )
+            if svc.policy.allow_hard_delete or not marking:
+                return prepared
+            return {"$and": [prepared, {str(key): {"$nin": ids(marking)}}]}
+        if way is Way.QUERY:
+            odd = [m for m in members if binding.has_soft_delete(m) != soft]
+        else:
+            odd = [m for m in members if soft and m not in marking]
+        if not odd:
+            return prepared
+        if await reaches(odd):
+            names = ", ".join(m.__name__ for m in odd)
+            raise PolicyError(
+                f"the filter reaches documents of {names} in '{collection}': "
+                + (
+                    "that class has no soft delete, so they cannot be "
+                    "marked as deleted"
+                    if soft
+                    else "a delete by query would remove them for good, "
+                    "while their class only marks them"
+                ),
+                hint="Narrow the filter to leave them out, or delete them "
+                "for good with hard: true (the policy must allow "
+                "allow_hard_delete).",
+            )
+        return {"$and": [prepared, {str(key): {"$nin": ids(odd)}}]}
 
     async def _delete_object(
         self, item: Document, hard: bool, skipped: SkipActionsOn | None
@@ -1076,7 +1143,7 @@ class Writes:
                     hint='For example {"status": "done"}.',
                 )
             changes = from_ejson(dict(values))
-            family = self._family(model)
+            family = self._service._family(model)
             self._refuse_undeclared(family, [changes])
             named = self._stored_names(family, changes)
             stored = {key: value for key, (_, value) in named.items()}
@@ -1231,7 +1298,7 @@ class Writes:
         """Refuse bulk query updates that target any `Sensitive[T]` field on
         `model` or its class family."""
         sensitive: set[str] = set()
-        for member in self._family(model):
+        for member in self._service._family(model):
             sensitive.update(hidden_paths(member))
         if not sensitive:
             return

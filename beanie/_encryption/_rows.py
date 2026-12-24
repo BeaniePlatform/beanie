@@ -23,7 +23,7 @@ from bson import Binary
 from pydantic import BaseModel
 
 from beanie._encryption._backend import Algorithm, header_of, seal, unseal
-from beanie._encryption._driver import DriverBackend
+from beanie._encryption._driver import DriverBackend, unwrap_context
 from beanie._encryption._keys import derive
 from beanie._encryption._queryable import add_queryable, seal_queryable
 from beanie._odm import binding, process_state
@@ -86,11 +86,18 @@ class _Registered:
     from them (a derivation is made once for one algorithm, name and
     version)."""
 
-    __slots__ = ("cache", "driver", "keys")
+    __slots__ = ("auto_decrypt", "cache", "driver", "keys")
 
-    def __init__(self, keys: Keys, driver: DriverBackend | None) -> None:
+    def __init__(
+        self,
+        keys: Keys,
+        driver: DriverBackend | None,
+        *,
+        auto_decrypt: bool = False,
+    ) -> None:
         self.keys = keys
         self.driver = driver
+        self.auto_decrypt = auto_decrypt
         self.cache: dict[tuple[str, str, int], bytes] = {}
 
     def key(self, algorithm: Algorithm, name: str, version: int) -> bytes:
@@ -101,6 +108,13 @@ class _Registered:
                 self.keys, algorithm, name, version
             )
         return found
+
+
+def registered_keys(model: type) -> Keys | None:
+    """The `Keys` registered for `model` by `init_beanie`, or None."""
+    with _lock:
+        found = _keys.get(model)
+    return found.keys if found is not None else None
 
 
 def _owner_of(model: type) -> str:
@@ -179,12 +193,16 @@ def forget(model: type) -> None:
 
 
 def register(
-    model: type, keys: Keys, driver: DriverBackend | None = None
+    model: type,
+    keys: Keys,
+    driver: DriverBackend | None = None,
+    *,
+    auto_decrypt: bool = False,
 ) -> None:
     """Remember the keys `init_beanie` was given for `model`, and the
     backend of its `MongoExplicit` fields when it has some."""
     with _lock:
-        _keys[model] = _Registered(keys, driver)
+        _keys[model] = _Registered(keys, driver, auto_decrypt=auto_decrypt)
 
 
 def _forget_classes(classes: set[type]) -> None:
@@ -270,6 +288,24 @@ def open_value(model: type, place: Place, stored: Any) -> Any:
     envelope, another algorithm than the field declares, or a wrong key or
     field is a StoredDataError without the value."""
     where = f"{place.owner}.{place.field}"
+    if isinstance(place.marker.algorithm, MongoExplicit):
+        registered = _registered(model)
+        if (
+            registered.auto_decrypt
+            and isinstance(stored, dict)
+            and set(stored) == {"c", "v"}
+        ):
+            return unwrap_context(where, place.field, place.context, stored)
+        if not isinstance(stored, bytes | Binary):
+            raise StoredDataError(
+                f"{where} is stored without encryption",
+                hint="The value was written outside Beanie or before the field "
+                "was encrypted: encrypt it by writing the document again.",
+                field=place.field,
+            )
+        return _driver_of(registered, place).unseal(
+            where, place.field, place.context, stored
+        )
     if not isinstance(stored, bytes | Binary):
         raise StoredDataError(
             f"{where} is stored without encryption",
@@ -278,10 +314,6 @@ def open_value(model: type, place: Place, stored: Any) -> Any:
             field=place.field,
         )
     registered = _registered(model)
-    if isinstance(place.marker.algorithm, MongoExplicit):
-        return _driver_of(registered, place).unseal(
-            where, place.field, place.context, stored
-        )
     if isinstance(stored, Binary) and stored.subtype == 6:
         raise StoredDataError(
             f"{where} is stored with the driver encryption, but the field "
@@ -498,6 +530,11 @@ def _queryable_owner(model: type) -> str | None:
         if isinstance(place.marker.algorithm, MongoQueryable):
             return place.owner
     return None
+
+
+def has_queryable_fields(model: type) -> bool:
+    """Whether the collection of the model has Queryable Encryption fields."""
+    return _queryable_owner(model) is not None
 
 
 def _queryable_paths(model: type) -> dict[str, Place]:

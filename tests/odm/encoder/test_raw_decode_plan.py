@@ -7,7 +7,7 @@ validator guards all come from one walker."""
 import dataclasses
 import re
 from decimal import Decimal
-from typing import TYPE_CHECKING, Annotated, Any, TypedDict
+from typing import TYPE_CHECKING, Annotated, Any
 
 import bson
 import pytest
@@ -23,6 +23,7 @@ from pydantic import (
     WrapValidator,
     model_validator,
 )
+from typing_extensions import TypedDict
 
 from beanie import Document
 from beanie._odm.fields.object_id import BeanieObjectId

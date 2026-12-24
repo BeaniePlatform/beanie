@@ -188,11 +188,11 @@ async def test_an_object_id_is_short_with_the_whole_id_on_hover(
     client, _ = shop
     page = (await client.get("/c/orders?view=table&sort=_id")).text
     first = re.search(
-        r'<a class="id-link mono" href="([^"]+)" title="([0-9a-f]{24})">([0-9a-f]+)</a>',
+        r'<a class="id-link mono" href="([^"]+)" title="([0-9a-f]{24})">(\u2026[0-9a-f]{9})</a>',
         page,
     )
     assert first is not None
-    assert first.group(3) == first.group(2)[:10]
+    assert first.group(3) == f"\u2026{first.group(2)[-9:]}"
     assert first.group(1) == f"/c/orders/d/{first.group(2)}"
 
 
@@ -238,7 +238,7 @@ async def test_a_reference_to_a_missing_document_shows_the_short_id(
     client, _ = shop
     page = (await client.get("/c/orders?view=table&f=country|is|PL")).text
     assert 'class="person"' not in page
-    assert re.search(r'class="id-link mono"[^>]*>[0-9a-f]{10}<', page)
+    assert re.search(r'class="id-link mono"[^>]*>\u2026[0-9a-f]{9}<', page)
 
 
 async def test_a_field_with_a_few_values_is_a_pill_by_value(

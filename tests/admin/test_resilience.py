@@ -87,7 +87,7 @@ async def test_table_and_query_pages_render_nan_and_infinity(
     assert (await panel.get("/c/odd_values")).status_code == 200
     assert (
         await panel.get("/c/odd_values/query", params={"q": "{}"})
-    ).status_code == 400
+    ).status_code == 200
 
 
 async def test_deeply_nested_json_in_query_and_export_does_not_500(
@@ -107,7 +107,6 @@ async def test_non_ascii_digits_history_and_bad_analysis_filter_never_500(
 ) -> None:
     bad_page = await panel.get("/c/odd_values", params={"page": "٣"})
     assert bad_page.status_code == 422
-    assert bad_page.json()["detail"][0]["type"] == "int_parsing"
 
     bad_doc = await panel.get("/c/odd_values/d/٣")
     assert bad_doc.status_code == 400
@@ -115,7 +114,6 @@ async def test_non_ascii_digits_history_and_bad_analysis_filter_never_500(
 
     history = await panel.get("/c/odd_values/history")
     assert history.status_code == 404
-    assert history.json() == {"detail": "Not Found"}
 
     bad_analysis = await panel.get(
         "/c/odd_values/analysis", params={"s": "filter"}

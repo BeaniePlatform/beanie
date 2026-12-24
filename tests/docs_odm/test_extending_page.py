@@ -107,9 +107,9 @@ async def test_the_accumulator_example_runs_through_a_frame():
         source = re.search(
             r"```python\n(.*?)```", section("An accumulator"), re.S
         ).group(1)
-        lines = source.rstrip().splitlines()
-        assert lines[-1].startswith("await Order.find()")
-        definition = "\n".join(lines[:-1])
+        definition, _, query_tail = source.partition("\nawait ")
+        assert query_tail.strip()
+        assert "Order.find()" in query_tail
         scope: dict = {"agg": agg}
         exec(definition, scope)
         rows = await (

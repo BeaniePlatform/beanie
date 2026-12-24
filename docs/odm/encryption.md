@@ -92,6 +92,8 @@ libmongocrypt seals the value (random, AES-256-CBC with HMAC-SHA-512). Beanie ke
 
 The libmongocrypt that the `pymongocrypt` wheel brings is the one that runs. Beanie requires `pymongocrypt>=1.21.4,<2.0.0` (via `beanie[encryption]`). If you need a newer libmongocrypt, install a newer `pymongocrypt` release within that range.
 
+A model with `MongoExplicit()` can also share an `AsyncMongoClient` built with `auto_encryption_opts` (for example, alongside a `MongoQueryable(...)` model): the driver decrypts the subtype-6 ciphertext on read and Beanie still verifies the field context.
+
 ### Driver automatic: `MongoAutomatic()`
 
 Beanie only marks the field. You build the client with `auto_encryption_opts` and the driver encrypts and decrypts. Beanie touches no value: it does not seal it, translate a search or refuse an update. `init_beanie` refuses a client built without `auto_encryption_opts` (the hint says how to build it), and a server that is not Enterprise or Atlas (the hint names the other two modes). Keep `bypass_auto_encryption` at `False`: Beanie does not check it, and `True` writes plain text.

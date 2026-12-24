@@ -43,6 +43,12 @@ WRAPPING_DECORATORS = {"wrap_driver_errors"}
 HANDLED = {"DRIVER_CALL_ERRORS", "BaseException"}
 TRANSLATORS = {"reraise", "_fail"}
 
+# The one call of the gateway on itself: `self.insert_one(...)` inside
+# `RowGateway` is its own method, whose driver call the scan checks where it
+# stands. No other receiver and no other class gets this.
+GATEWAY_CLASS = "RowGateway"
+GATEWAY_OWN_CALL = "self.insert_one"
+
 # (file, function) -> why the call is safe. Empty means every call is wrapped.
 LEDGER: dict[tuple[str, str], str] = {}
 
@@ -59,6 +65,12 @@ def _is_driver_write(node: ast.AST) -> TypeGuard[ast.Call]:
     ):
         return False
     return not _text(node.func.value).startswith(BEANIE_RECEIVERS)
+
+
+def _is_gateway_own_call(node: ast.Call, scopes: list[str]) -> bool:
+    return (
+        scopes[:1] == [GATEWAY_CLASS] and _text(node.func) == GATEWAY_OWN_CALL
+    )
 
 
 def _translates(handler: ast.ExceptHandler) -> bool:
@@ -110,7 +122,11 @@ def _unwrapped(source: str) -> list[tuple[str, int]]:
             for child in [*node.handlers, *node.orelse, *node.finalbody]:
                 visit(child, scopes, wrapped)
             return
-        if _is_driver_write(node) and not wrapped:
+        if (
+            _is_driver_write(node)
+            and not wrapped
+            and not _is_gateway_own_call(node, scopes)
+        ):
             found.append((".".join(scopes) or "<module>", node.lineno))
         for child in ast.iter_child_nodes(node):
             visit(child, scopes, wrapped)
@@ -195,3 +211,26 @@ def test_the_scan_finds_a_driver_write_on_any_receiver_name():
     assert _unwrapped("async def f(c):\n    await c.insert_many([])\n") == [
         ("f", 2)
     ]
+
+
+def test_the_scan_accepts_the_gateway_calling_its_own_insert_one():
+    assert (
+        _unwrapped(
+            "class RowGateway:\n    async def f(self):\n"
+            "        await self.insert_one({})\n"
+        )
+        == []
+    )
+
+
+def test_the_scan_still_refuses_a_raw_write_near_the_gateway():
+    for name, call in (
+        ("RowGateway", "self._collection().insert_one({})"),
+        ("RowGateway", "self.collection.insert_one({})"),
+        ("RowGateway", "self.update_one({}, {})"),
+        ("Other", "self.insert_one({})"),
+    ):
+        source = (
+            f"class {name}:\n    async def f(self):\n        await {call}\n"
+        )
+        assert _unwrapped(source) == [(f"{name}.f", 3)]

@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import contextlib
 import re
-from collections.abc import Mapping, Sequence
+from collections.abc import Iterable, Mapping, Sequence
 from typing import Any
 
 from pydantic import BaseModel
@@ -27,11 +27,11 @@ Output = dict[str, Any]
 _scrubber: Scrubber | None = None
 
 
-def use_scrubber(uri: str | None) -> None:
-    """Keep the connection string of this session (and its password) out of
-    every text this module cuts, or (None) stop doing so."""
+def use_scrubber(uri: str | None, extra: Iterable[str] = ()) -> None:
+    """Keep the connection string of this session (and its password, plus any
+    extra secrets) out of every text this module cuts, or (None) stop doing so."""
     global _scrubber
-    _scrubber = None if uri is None else for_uri(uri)
+    _scrubber = None if uri is None else for_uri(uri, extra=extra)
 
 
 def current_scrubber() -> Scrubber | None:

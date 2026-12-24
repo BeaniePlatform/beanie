@@ -147,9 +147,15 @@ await (
 A model with a `Link` field needs no join. A Frame of the model opens the link where a step needs it, and the row then holds the linked document in place of the reference.
 
 ```python
+from beanie import Document
+from beanie.fields import Link
+from beanie.queries import Frame
+
+
 class Order(Document):
     total: float
     customer: Link[Customer]
+
 
 rows = await Frame(Order).select("total", "customer.name").to_list()
 # [{"_id": ..., "total": 5.0, "customer": {"name": "Ann"}}]

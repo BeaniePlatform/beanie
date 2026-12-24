@@ -513,9 +513,11 @@ def test_parallel_import_setting_config_and_docs(tmp_path: Path) -> None:
         (DOCS / "admin-config.md").read_text(encoding="utf-8").split()
     )
     assert "`notebook_import_parallel`" in text
-    start = text.index("`[admin.notebook_limits]`")
+    start = text.index("[admin.notebook_limits]")
     assert "notebook_import_parallel" in text[start : start + 1500]
-    found = re.search(r"run at once, (\d+) unless set", text)
+    found = re.search(
+        r"notebook_import_parallel\s*=\s*\d+\s*#\s*default\s+(\d+)", text
+    )
     assert found is not None
     assert int(found[1]) == NotebookLimits().notebook_import_parallel
 

@@ -16,7 +16,6 @@ from typing import Any, Literal
 import pytest
 import uvicorn
 from bson import Decimal128
-from playwright.async_api import async_playwright
 from pydantic import BaseModel, Field
 from pymongo.asynchronous.database import AsyncDatabase
 
@@ -123,7 +122,9 @@ async def _insert_shipment(db: AsyncDatabase[Any]) -> dict[str, Any]:
         "tags": ["urgent", "fragile"],
     }
     inserted = await db["nested_shipments"].insert_one(doc)
-    found = await db["nested_shipments"].find_one({"_id": inserted.inserted_id})
+    found = await db["nested_shipments"].find_one(
+        {"_id": inserted.inserted_id}
+    )
     assert found is not None
     return found
 
@@ -208,7 +209,9 @@ async def test_list_json_and_detail_views_offer_nested_sub_element_pencils(
             "FedEx",
         ]
         assert offered["shipping.expedited"]["data-widget"] == "bool", path
-        assert offered["shipping.shipped_at"]["data-widget"] == "datetime", path
+        assert offered["shipping.shipped_at"]["data-widget"] == "datetime", (
+            path
+        )
         assert "data-nullable" in offered["shipping.destination.apartment"]
         assert "data-null" in offered["shipping.destination.apartment"]
         assert offered["shipping.destination.city"]["data-old"] == "Rome", path
@@ -421,6 +424,9 @@ async def test_playwright_nested_sub_element_and_outer_json_inline_editing(
     doc_id = str(row["_id"])
     executable = _chromium_executable()
 
+    async_playwright = pytest.importorskip(
+        "playwright.async_api"
+    ).async_playwright
     async with (
         _live_server(client.app) as base_url,
         async_playwright() as pw,

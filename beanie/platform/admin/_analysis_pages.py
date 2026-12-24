@@ -216,7 +216,11 @@ def _show_detail(show: str, x: str, y: str, value: str) -> str:
     if show == "histogram":
         return f"{label}: {x}" if x else label
     if show == "heatmap":
-        return f"{label}: {value} by {x} and {y}" if (x and y and value) else label
+        return (
+            f"{label}: {value} by {x} and {y}"
+            if (x and y and value)
+            else label
+        )
     if show == "scatter":
         return f"{label}: {y} vs {x}" if (x and y) else label
     return f"{label}: {y} by {x}" if (x and y) else label
@@ -577,6 +581,17 @@ class AnalysisPages:
         )
         if again is not None:
             return again
+        failed_add = (
+            {
+                "kind": add.strip().lower(),
+                "a1": a1,
+                "a2": a2,
+                "a3": a3,
+                "a4": a4,
+            }
+            if add and problems
+            else None
+        )
         edited = self.edit_step(
             request,
             path,
@@ -676,6 +691,7 @@ class AnalysisPages:
             notebook_title=f"Analysis of {collection}",
             steps=self.step_cards(request, path, texts, outcome.steps),
             keep=[("s", t) for t in texts],
+            failed_add=failed_add,
             problems=problems,
             notes=outcome.notes,
             columns=columns,

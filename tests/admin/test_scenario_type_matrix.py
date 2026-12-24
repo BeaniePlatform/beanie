@@ -450,8 +450,8 @@ async def test_adm_20_nested_values_are_shown_sorted_searched_and_edited(
     assert drill.status_code == 200
     assert (
         f'<a href="/c/tm_shops">tm_shops</a><span aria-hidden="true">/</span>'
-        f'\n  <a class="mono" href="{base}">{north["_id"]}</a>'
-        f'\n  <span aria-hidden="true">/</span>'
+        f'\n    <a class="mono" href="{base}">{north["_id"]}</a>'
+        f'\n    <span aria-hidden="true">/</span>'
         f'<span class="current-doc mono" aria-current="page">tags</span>'
     ) in drill.text
     deeper = await client.get(f"{base}/in?path=address.city")

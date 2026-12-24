@@ -13,8 +13,7 @@ from beanie._odm.queries.database import DatabaseQueryInterface
 from beanie._odm.queries.linked_write import Selection
 from beanie._odm.queries.session import SessionQueryInterface
 from beanie._odm.queries.spec import QuerySpec
-from beanie._odm.queries.unawaited import UnawaitedWatch
-from beanie._odm.utils.query_checks import refuse_query_bool
+from beanie._odm.queries.unawaited import NoTruthValue, UnawaitedWatch
 
 if TYPE_CHECKING:
     from beanie._odm.actions import AfterWrite
@@ -25,13 +24,11 @@ class DeleteQuery(
     UnawaitedWatch,
     SessionQueryInterface,
     DatabaseQueryInterface,
+    NoTruthValue,
 ):
     """
     Deletion Query
     """
-
-    def __bool__(self) -> bool:
-        raise refuse_query_bool(self)
 
     def __init__(
         self,

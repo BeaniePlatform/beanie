@@ -51,7 +51,8 @@ def _page(name: str) -> str:
 
 
 def _flat(text: str) -> str:
-    return " ".join(text.split())
+    lines = [re.sub(r"^>\s*", "", line) for line in text.splitlines()]
+    return " ".join(" ".join(lines).split())
 
 
 def _sections(text: str) -> dict[str, str]:
@@ -106,18 +107,18 @@ REVIEW_FACTS = [
     "three old read-only ones",
     "`system.js`, `system.indexes`, `system.namespaces`",
     "30 seconds",
-    "ends within a few seconds",
+    "stopping a running container within a few seconds",
     "`timeoutMS`",
-    "not** against a person who wants the login",
-    "four characters or more",
+    "Intentional re-encoding",
+    "Passwords of 4+ characters",
     "64,000 characters",
     "`from beanie import agg`",
     "`/proc/<pid>/environ`",
     "mode 0700",
     "HMAC",
-    "may run on until its time limit",
+    "may run on until the limit of the server",
     "the login is readable by the cell",
-    "base64, hex, reversed, upper case",
+    "base64, hex, reversed, uppercase",
     "forge its own `cell.done`",
     "at least 4",
     "20 new connections in a second",

@@ -414,16 +414,6 @@ EXPR_CHANGE: dict[str, Any] = {
 }
 
 
-async def test_a_change_with_an_expression_filter_waits_in_auto_mode(
-    notes: AsyncDatabase[Any],
-) -> None:
-    script = Script(call("change", **EXPR_CHANGE), say("Done."))
-    chat = Chat(provider="anthropic", model="test", mode="auto")
-    chat, _ = await ask(script, toolbox(notes), "change", chat=chat)
-    assert chat.pending is not None
-    assert await count(notes, text="changed") == 0
-
-
 async def test_an_approved_change_with_an_expression_filter_runs(
     notes: AsyncDatabase[Any],
 ) -> None:
@@ -1055,80 +1045,6 @@ async def test_write_mode_still_asks_for_the_same_small_change(
     script = Script(call("change", **ONE), say("ok"))
     chat, _ = await ask(script, toolbox(notes), "change the third")
     assert chat.pending is not None
-    assert await count(notes, text="changed") == 0
-
-
-CRITICAL: dict[str, dict[str, Any]] = {
-    "a delete": {
-        "way": "query",
-        "step": "delete",
-        "collection": "notes",
-        "filter": {"text": "third"},
-    },
-    "a restore": {
-        "way": "query",
-        "step": "restore",
-        "collection": "notes",
-        "filter": {"text": "third"},
-    },
-    "many documents": {**ONE, "filter": {"owner": "ann"}, "many": True},
-    "no filter": {**ONE, "filter": {}, "many": True},
-    "many as the number 1": {**ONE, "filter": {"owner": "ann"}, "many": 1},
-    "many as the text yes": {**ONE, "filter": {"owner": "ann"}, "many": "yes"},
-    "many as the text true": {
-        **ONE,
-        "filter": {"owner": "ann"},
-        "many": "true",
-    },
-    "an insert of more than ten": {
-        "way": "object",
-        "step": "insert",
-        "collection": "notes",
-        "documents": [{"text": f"n{i}"} for i in range(11)],
-    },
-}
-
-
-@pytest.mark.parametrize("name", list(CRITICAL))
-async def test_auto_stops_and_asks_on_a_critical_change(
-    notes: AsyncDatabase[Any], name: str
-) -> None:
-    script = Script(call("change", **CRITICAL[name]), say("ok"))
-    chat = Chat(provider="anthropic", model="test", mode="auto")
-    chat, _ = await ask(script, toolbox(notes), "do it", chat=chat)
-    assert chat.pending is not None, name
-    assert await logged(notes) == []
-    assert await count(notes) == 3
-
-
-async def test_auto_stops_when_a_filter_matches_more_than_ten(
-    scratch_db: AsyncDatabase[Any],
-) -> None:
-    await scratch_db["notes"].insert_many(
-        [{"text": "x", "seq": i} for i in range(12)]
-    )
-    one_by_one = {
-        "way": "query",
-        "step": "update",
-        "collection": "notes",
-        "filter": {"text": "x"},
-        "update": {"$set": {"text": "y"}},
-    }
-    script = Script(call("change", **one_by_one), say("ok"))
-    chat = Chat(provider="anthropic", model="test", mode="auto")
-    chat, _ = await ask(script, toolbox(scratch_db), "do it", chat=chat)
-    assert chat.pending is not None
-
-
-async def test_auto_stops_when_the_size_cannot_be_checked(
-    notes: AsyncDatabase[Any],
-) -> None:
-    broken = {**ONE, "filter": "not a filter"}
-    script = Script(call("change", **broken), say("ok"))
-    chat = Chat(provider="anthropic", model="test", mode="auto")
-    chat, _ = await ask(script, toolbox(notes), "do it", chat=chat)
-    assert chat.pending is not None
-    assert chat.pending.summary["step"] == "update"
     assert await count(notes, text="changed") == 0
 
 

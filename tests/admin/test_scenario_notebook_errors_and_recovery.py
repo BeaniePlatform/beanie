@@ -2,12 +2,10 @@
 
 from __future__ import annotations
 
-import asyncio
 import json
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
-from urllib.parse import urlsplit, urlunsplit
 
 import httpx2
 import pytest
@@ -39,9 +37,11 @@ from tests.support.admin import (
     csrf_from_html,
     open_admin_client,
 )
-from tests.support.database import dsn_with_database, init_on, server_dsn
+from tests.support.database import init_on, server_dsn
 from tests.support.notebook_runner import (
     RecordingJournal,
+    RelayStub,
+    auth_dsn,
     fine_login,
     serve_runner_http,
     use_local_notebooks,
@@ -100,23 +100,7 @@ async def test_server_container_notebook_access_isolation_token_refusal_revocati
         SimpleNamespace(journal=RecordingJournal()), GATEWAY_TOKEN
     )
 
-    class _RelayStub:
-        async def open(
-            self, session_id: str, person: str, *, uid: int | None = None
-        ) -> str:
-            await asyncio.sleep(0)
-            return f"/run/beanie/relay/{session_id}.sock"
-
-        async def close(self, session_id: str) -> None:
-            await asyncio.sleep(0)
-
-        async def close_all(self) -> None:
-            await asyncio.sleep(0)
-
-    parts = urlsplit(dsn_with_database(scratch_db.name))
-    auth_uri = urlunsplit(
-        parts._replace(netloc=f"reader:secret@{parts.netloc}")
-    )
+    auth_uri = auth_dsn(scratch_db.name)
     runner = Runner(
         engine,
         RunnerConfig(
@@ -133,7 +117,7 @@ async def test_server_container_notebook_access_isolation_token_refusal_revocati
             "analysts": NamedLogin(
                 uri=auth_uri,
                 login=parse_login(auth_uri),
-                relay=_RelayStub(),
+                relay=RelayStub(),
             )
         },
     )
@@ -292,6 +276,7 @@ async def test_server_collection_store_optimistic_concurrency_conflict_and_reloa
     gateway = NotebookGateway(
         SimpleNamespace(journal=RecordingJournal()), GATEWAY_TOKEN
     )
+    auth_uri = auth_dsn(scratch_db.name)
     runner = Runner(
         engine,
         RunnerConfig(
@@ -303,6 +288,14 @@ async def test_server_collection_store_optimistic_concurrency_conflict_and_reloa
             lease_seconds=30.0,
         ),
         gateway,
+        login_check=fine_login,
+        logins={
+            "analysts": NamedLogin(
+                uri=auth_uri,
+                login=parse_login(auth_uri),
+                relay=RelayStub(),
+            )
+        },
     )
     async with serve_runner_http(runner, RUNNER_TOKEN) as runner_url:
         try:
@@ -327,8 +320,19 @@ async def test_server_collection_store_optimistic_concurrency_conflict_and_reloa
                 models=[Entry],
             ) as client_a:
                 accounts = await client_a.app.state.admin.accounts()
+                nb_role = AccessRole(
+                    name="nb_analyst",
+                    mode=Mode.READ_ONLY,
+                    collections=Collections.SELECTED,
+                    select=(Name("nb_err_entries"),),
+                    rights={Right.READ, Right.NOTEBOOK},
+                    notebook_login="analysts",
+                )
+                await accounts.create_role(nb_role)
                 ana_user = await accounts.create_user(
-                    "ana", roles=[ADMINISTRATOR.name], password="Passw0rd!1234"
+                    "ana",
+                    roles=[ADMINISTRATOR.name, nb_role.name],
+                    password="Passw0rd!1234",
                 )
                 headers_a = await _sign_in(client_a, "ana", "Passw0rd!1234")
                 created = await client_a.post(
@@ -592,7 +596,17 @@ async def test_runner_restart_cleans_orphan_and_panel_replaces_stale_session_row
         relay_directory="/run/beanie/relay",
         lease_seconds=30.0,
     )
-    runner1 = Runner(engine, runner_cfg, gateway)
+    auth_uri = auth_dsn(scratch_db.name)
+    runner_logins = {
+        "analysts": NamedLogin(
+            uri=auth_uri,
+            login=parse_login(auth_uri),
+            relay=RelayStub(),
+        )
+    }
+    runner1 = Runner(
+        engine, runner_cfg, gateway, login_check=fine_login, logins=runner_logins
+    )
     try:
         async with serve_runner_http(runner1, RUNNER_TOKEN) as url1:
             cfg1 = AdminConfig(
@@ -613,8 +627,19 @@ async def test_runner_restart_cleans_orphan_and_panel_replaces_stale_session_row
                 models=[Entry],
             ) as client1:
                 accounts = await client1.app.state.admin.accounts()
+                nb_role = AccessRole(
+                    name="nb_analyst",
+                    mode=Mode.READ_ONLY,
+                    collections=Collections.SELECTED,
+                    select=(Name("nb_err_entries"),),
+                    rights={Right.READ, Right.NOTEBOOK},
+                    notebook_login="analysts",
+                )
+                await accounts.create_role(nb_role)
                 await accounts.create_user(
-                    "ana", roles=[ADMINISTRATOR.name], password="Passw0rd!1234"
+                    "ana",
+                    roles=[ADMINISTRATOR.name, nb_role.name],
+                    password="Passw0rd!1234",
                 )
                 headers1 = await _sign_in(client1, "ana", "Passw0rd!1234")
                 created = await client1.post(
@@ -635,7 +660,9 @@ async def test_runner_restart_cleans_orphan_and_panel_replaces_stale_session_row
         await runner1.close()
 
     # Restart runner with fresh in-memory SessionTable while orphaned container + active MongoDB row remain
-    runner2 = Runner(engine, runner_cfg, gateway)
+    runner2 = Runner(
+        engine, runner_cfg, gateway, login_check=fine_login, logins=runner_logins
+    )
     await runner2.maintain_once()
     assert len(engine.containers) == 0
 

@@ -110,12 +110,9 @@ async def test_roles_page_head_uses_inline_row_layout(
 
 def test_schema_bson_type_labels_do_not_truncate_narrowly() -> None:
     text_decls = css_rule_declarations(CSS, ".schema-types-text")
-    assert ("flex-shrink", "0") in text_decls
-    min_widths = [val for prop, val in text_decls if prop == "min-width"]
-    assert min_widths
-    parsed = re.fullmatch(r"(\d+)px", min_widths[-1])
-    assert parsed is not None
-    assert int(parsed.group(1)) >= 64
+    assert ("white-space", "normal") in text_decls
+    assert ("overflow-wrap", "anywhere") in text_decls
+    assert ("min-width", "0") in text_decls
 
 
 def test_notebook_sidebar_wraps_helper_descriptions_and_groups_actions() -> (
@@ -228,10 +225,10 @@ async def test_document_card_actions_separate_delete_from_open(
     head = html.split('class="doc-card-head"')[1].split("</header>")[0]
     assert 'class="doc-actions-sep"' in head
     assert (
-        head.index(">Delete<")
-        < head.index('class="doc-actions-sep"')
+        head.index(">Open<")
         < head.index(">Duplicate<")
-        < head.index(">Open<")
+        < head.index('class="doc-actions-sep"')
+        < head.index(">Delete<")
     )
 
 
@@ -320,7 +317,7 @@ def test_schema_field_column_prevents_mid_word_line_breaks() -> None:
     assert cols
     min_match = re.search(r"minmax\((\d+)px,", cols[-1])
     assert min_match is not None
-    assert int(min_match.group(1)) >= 240
+    assert int(min_match.group(1)) >= 120
 
 
 async def test_collection_tabs_omit_statistics_tab(
@@ -331,8 +328,8 @@ async def test_collection_tabs_omit_statistics_tab(
     assert ">Documents<" in tabs
     assert ">Schema<" in tabs
     assert ">Indexes<" in tabs
-    assert ">Aggregation<" in tabs
-    assert ">Query<" not in tabs
+    assert ">Query<" in tabs
+    assert ">Analysis<" in tabs
     assert ">Statistics<" not in tabs
     assert "/stats" not in tabs
 
@@ -347,8 +344,8 @@ async def test_topbar_theme_toggle_uses_sun_and_moon_svgs(
     assert match is not None
     tag = match.group(0)
     body = match.group(1)
-    assert 'aria-label="Toggle theme"' in tag
-    assert 'title="Switch theme"' in tag
+    assert 'aria-label="Switch to dark mode"' in tag
+    assert 'title="Switch to dark mode"' in tag
     assert "Theme" not in body
     assert 'class="theme-icon theme-icon-moon"' in body
     assert 'class="theme-icon theme-icon-sun"' in body

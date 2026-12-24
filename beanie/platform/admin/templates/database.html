@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-head">
+  <h1 class="page-title">Database</h1>
+  <p class="muted small">Inspection of <span class="mono">{{ database }}</span>. Per-collection and index tables include only collections visible to your role.</p>
+</div>
+
+<div class="grid">
+  <div class="card">
+    <div class="card-title">Database summary</div>
+    {% if db_stats %}
+    <div class="figures">
+      <span>Database<br><strong class="mono">{{ db_stats.database }}</strong></span>
+      <span>Collections<br><strong class="mono">{{ db_stats.collections | string | num }}</strong></span>
+      <span>Objects<br><strong class="mono">{{ db_stats.objects | string | num }}</strong></span>
+      <span>Data size<br><strong class="mono">{{ db_stats.data_size }}</strong></span>
+      <span>Storage size<br><strong class="mono">{{ db_stats.storage_size }}</strong></span>
+      <span>Index size<br><strong class="mono">{{ db_stats.index_size }}</strong></span>
+      <span>Avg object size<br><strong class="mono">{{ db_stats.avg_obj_size }}</strong></span>
+    </div>
+    {% elif db_stats_note %}
+    <div class="callout callout-info">{{ db_stats_note }}</div>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <div class="card-title">Server summary</div>
+    <div class="figures">
+      <span>MongoDB version<br><strong class="mono">{{ server.version or "-" }}</strong></span>
+      {% if server.status_note is none %}
+      <span>Uptime<br><strong class="mono">{{ server.uptime or "-" }}</strong></span>
+      <span>Connections<br><strong class="mono">{% if server.connections_current is not none %}{{ server.connections_current | string | num }}{% if server.connections_available is not none %} / {{ server.connections_available | string | num }} avail{% endif %}{% else %}-{% endif %}</strong></span>
+      <span>Memory (res / virt)<br><strong class="mono">{% if server.memory_resident_mb is not none %}{{ server.memory_resident_mb | string | num }} MB{% else %}-{% endif %} / {% if server.memory_virtual_mb is not none %}{{ server.memory_virtual_mb | string | num }} MB{% else %}-{% endif %}</strong></span>
+      {% endif %}
+    </div>
+    {% if server.status_note %}
+    <div class="callout callout-info">{{ server.status_note }}</div>
+    {% endif %}
+  </div>
+</div>
+
+<div class="page-head">
+  <h2>Collections</h2>
+</div>
+{% if collection_stats %}
+<div class="table-card">
+  <table class="table">
+    <thead>
+      <tr>
+        <th scope="col">Collection</th>
+        <th scope="col">Documents</th>
+        <th scope="col">Data size</th>
+        <th scope="col">Storage size</th>
+        <th scope="col">Index size</th>
+        <th scope="col">Avg obj size</th>
+        <th scope="col">Indexes</th>
+      </tr>
+    </thead>
+    <tbody>
+    {% for row in collection_stats %}
+      <tr>
+        <td class="mono"><a href="{{ row.href }}">{{ row.label }}</a>{% if row.note %} <span class="tag">{{ row.note }}</span>{% endif %}</td>
+        <td class="mono muted">{{ row.count | string | num if row.count is not none else "-" }}</td>
+        <td class="mono muted">{{ row.data_size }}</td>
+        <td class="mono muted">{{ row.storage_size }}</td>
+        <td class="mono muted">{{ row.index_size }}</td>
+        <td class="mono muted">{{ row.avg_obj_size }}</td>
+        <td class="mono muted">{{ row.index_count | string | num if row.index_count is not none else "-" }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<p class="muted">No readable collections are available under your role.</p>
+{% endif %}
+
+<div class="page-head">
+  <h2>Cross-collection indexes</h2>
+</div>
+{% if cross_indexes %}
+<div class="table-card">
+  <table class="table">
+    <thead>
+      <tr>
+        <th scope="col">Collection</th>
+        <th scope="col">Index</th>
+        <th scope="col">Keys</th>
+        <th scope="col">Flags</th>
+        <th scope="col">Size</th>
+        <th scope="col">Accesses</th>
+      </tr>
+    </thead>
+    <tbody>
+    {% for idx in cross_indexes %}
+      <tr>
+        <td class="mono"><a href="{{ idx.collection_href }}">{{ idx.collection_label }}</a></td>
+        <td class="mono">{{ idx.name }}</td>
+        <td class="mono">{{ idx.keys }}</td>
+        <td>
+          <span class="schema-tags">
+            {% if idx.name == "_id_" %}<span class="tag">primary key</span>{% endif %}
+            {% for flag in idx.flags %}<span class="tag">{{ flag }}</span>{% endfor %}
+          </span>
+        </td>
+        <td class="mono muted">{{ idx.size or "-" }}</td>
+        <td>
+          {% if idx.ops is none %}
+          <span class="muted">not known</span>
+          {% elif idx.unused %}
+          <span class="tag tag-mixed">0{% if idx.since %} since {{ idx.since }}{% endif %}</span>
+          {% else %}
+          <span class="mono">{{ idx.ops | string | num }}</span>{% if idx.since %} <span class="muted small">since {{ idx.since }}</span>{% endif %}
+          {% endif %}
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<p class="muted">No indexes found across your readable collections.</p>
+{% endif %}
+{% endblock %}

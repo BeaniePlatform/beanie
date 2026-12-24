@@ -106,7 +106,7 @@ async def test_the_redirect_after_a_save_opens_the_query_just_saved(
     assert page.status_code == 200
     shown = unescape(page.text)
     assert '"$match"' in shown, "the page of the redirect is not the new query"
-    assert '"$count"' not in shown, "the query of another owner was opened"
+    assert '"$count": "n"' not in shown, "the query of another owner was opened"
 
 
 async def test_the_redirect_opens_the_query_of_that_name_not_another_of_mine(
@@ -119,7 +119,7 @@ async def test_the_redirect_opens_the_query_of_that_name_not_another_of_mine(
     assert saved.status_code == 303
     shown = unescape((await root.get(saved.headers["location"])).text)
     assert '"$match"' in shown
-    assert '"$count"' not in shown, "another saved query of mine was opened"
+    assert '"$count": "n"' not in shown, "another saved query of mine was opened"
 
 
 async def test_the_redirect_after_saving_an_analysis_opens_that_query(
@@ -137,4 +137,4 @@ async def test_the_redirect_after_saving_an_analysis_opens_that_query(
     assert page.status_code == 200
     shown = unescape(page.text)
     assert '"$match"' in shown, "the page of the redirect is not the new query"
-    assert '"$count"' not in shown, "the query of another owner was opened"
+    assert '"$count": "n"' not in shown, "the query of another owner was opened"

@@ -25,8 +25,8 @@ config = McpConfig(
         name="local",
         mode=Mode.NO_DELETE,
         collections=Collections.SELECTED,
-        select=[Prefix("orders")],
-        rights={Right.READ, Right.QUERY, Right.EDIT},
+        select=(Prefix("orders"),),
+        rights=frozenset({Right.READ, Right.QUERY, Right.EDIT}),
     ),
 )
 ```

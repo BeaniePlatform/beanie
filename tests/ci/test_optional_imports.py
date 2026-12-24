@@ -206,6 +206,7 @@ def test_missing_gives_the_error_with_the_extra_for_a_library_of_the_table():
     assert isinstance(given, MissingDependencyError)
     assert "pip install 'beanie[admin]'" in given.message
     other = missing(error, extra="fastapi")
+    assert isinstance(other, MissingDependencyError)
     assert "pip install 'beanie[fastapi]'" in other.message
 
 

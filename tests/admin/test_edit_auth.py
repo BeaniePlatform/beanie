@@ -11,10 +11,17 @@ from urllib.parse import quote, urlsplit, urlunsplit
 import pytest
 from pymongo import AsyncMongoClient
 
+from beanie import Document, DocumentConfig
 from beanie.platform.access._accounts import SERVICE_COLLECTION
+from beanie.platform.access._journal import journal_collection
 from beanie.platform.admin import AdminConfig
 from beanie.platform.admin._security import csrf_token
-from tests.support.admin import KEY, AdminClient, open_admin_client
+from tests.support.admin import (
+    KEY,
+    AdminClient,
+    open_admin_client,
+    open_embedded_client,
+)
 from tests.support.admin_flow import edit_inline
 from tests.support.database import unique_database_name
 
@@ -29,6 +36,13 @@ pytestmark = [
 
 PASSWORD = "pw-" + uuid.uuid4().hex
 TOKEN = {"X-CSRF-Token": csrf_token(KEY)}
+JOURNAL_COLLECTION = journal_collection(SERVICE_COLLECTION)
+
+
+class Order(Document):
+    beanie_config = DocumentConfig(name="orders")
+    num: int
+    status: str
 
 
 def _uri_for(user: str, database: str) -> str:
@@ -71,6 +85,23 @@ async def world() -> AsyncIterator[str]:
                 "resource": {"db": name, "collection": ""},
                 "actions": ["listCollections"],
             },
+            *(
+                {
+                    "resource": {
+                        "db": name,
+                        "collection": SERVICE_COLLECTION + suffix,
+                    },
+                    "actions": [
+                        "find",
+                        "insert",
+                        "update",
+                        "remove",
+                        "createIndex",
+                        "listIndexes",
+                    ],
+                }
+                for suffix in ("_panel_sessions", "_panel_notebook_rights")
+            ),
         ],
         roles=[],
     )
@@ -117,33 +148,41 @@ async def _status_of(
 async def test_a_user_who_may_write_everything_can_edit_and_is_journaled(
     world: str,
 ) -> None:
-    async with open_admin_client(
-        config=AdminConfig(key=KEY, connect_timeout_ms=5000),
-        uri=_uri_for("all", world),
-        database_name=world,
-    ) as client:
-        doc, response = await _change_status(client, world)
+    mongo: AsyncMongoClient[Any] = AsyncMongoClient(_uri_for("all", world))
+    try:
+        async with open_embedded_client(
+            mongo[world],
+            config_options={"connect_timeout_ms": 5000},
+            models=[Order],
+        ) as client:
+            doc, response = await _change_status(client, world)
+    finally:
+        await mongo.close()
     assert response["status"] == "saved", response
     status, names = await _status_of(world, doc)
     assert status == "refunded"
-    assert SERVICE_COLLECTION in names
+    assert JOURNAL_COLLECTION in names
 
 
 async def test_a_user_who_may_not_write_the_journal_cannot_change_anything(
     world: str,
 ) -> None:
-    async with open_admin_client(
-        config=AdminConfig(key=KEY, connect_timeout_ms=5000),
-        uri=_uri_for("data", world),
-        database_name=world,
-    ) as client:
-        doc, response = await _change_status(client, world)
+    mongo: AsyncMongoClient[Any] = AsyncMongoClient(_uri_for("data", world))
+    try:
+        async with open_embedded_client(
+            mongo[world],
+            config_options={"connect_timeout_ms": 5000},
+            models=[Order],
+        ) as client:
+            doc, response = await _change_status(client, world)
+    finally:
+        await mongo.close()
     assert response["status"] == "error"
     assert "nothing was changed" in response["errors"][0]
-    assert SERVICE_COLLECTION in response["errors"][0]
+    assert JOURNAL_COLLECTION in response["errors"][0]
     status, names = await _status_of(world, doc)
     assert status == "paid"
-    assert SERVICE_COLLECTION not in names
+    assert JOURNAL_COLLECTION not in names
 
 
 async def test_a_user_who_may_only_read_gets_no_editor_and_no_save(
@@ -159,6 +198,7 @@ async def test_a_user_who_may_only_read_gets_no_editor_and_no_save(
         config=AdminConfig(key=KEY, connect_timeout_ms=5000),
         uri=_uri_for("looker", world),
         database_name=world,
+        models=[Order],
     ) as client:
         page = await client.get(f"/c/orders/d/{doc['_id']}")
         saved = await client.post(

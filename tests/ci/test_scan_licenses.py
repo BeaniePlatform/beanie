@@ -1299,7 +1299,7 @@ def test_copyright_lines_with_several_holders_are_dropped(
         assert rows[name].license == "MIT", name
 
 
-COPYRIGHT_EXPLOITS = (
+COPYRIGHT_EXPLOITS: tuple[str, ...] = (
     "Copyright (c) 2020 Foo Commercial Use Prohibited",
     "Copyright (c) 2020 The Use Of This Software Is Prohibited",
     "Copyright (c) 2020 Foo Redistribution Is Forbidden Without Payment",

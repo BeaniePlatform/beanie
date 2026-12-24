@@ -511,7 +511,13 @@ test("export keeps nothing of the page: no time, address or user data", async ()
   const p = load(page(chart().html), { font: FONT });
   await exportFile(p, "svg");
   const text = await p.env.blobs[0].text();
-  assert.ok(!/example\.test|https?:|data-beanie|bc-spec|<metadata|<desc/.test(text.replace('xmlns="http://www.w3.org/2000/svg"', "")));
+  const stripped = text
+    .replace('xmlns="http://www.w3.org/2000/svg"', "")
+    .replace(
+      "/* Inter, Copyright (c) 2016 The Inter Project Authors (https://github.com/rsms/inter), SIL Open Font License 1.1 (http://scripts.sil.org/OFL) */",
+      "",
+    );
+  assert.ok(!/example\.test|https?:|data-beanie|bc-spec|<metadata|<desc/.test(stripped));
 });
 
 test("export PNG: the svg goes through a data URL into a 2x canvas and out as a download", async () => {

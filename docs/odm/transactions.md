@@ -28,7 +28,7 @@ A rolled-back raw PyMongo transaction does not auto-revert in-memory `Document` 
 In addition, `use_state_management` and `use_revision` update in-memory state (the saved snapshot, `beanie_state.revision_id`, and `beanie_state.lifecycle`) as soon as `save()`, `save_changes()`, `insert()`, `replace()`, or `delete()` returns, **before** the transaction commits. Beanie keeps this explicit and does not install hidden PyMongo session hooks. If the transaction is later aborted or retried on a transient error:
 
 - With `use_state_management = True`, calling `save_changes()` again on the same object sees no diff against the uncommitted snapshot and skips the write.
-- With `use_revision = True`, calling `save()` again on the same object sends the uncommitted `revision_id` and fails with `RevisionConflictError`.
+- With `use_revision = True`, calling `save()` again on the same object sends the uncommitted `beanie_state.revision_id` and fails with `RevisionConflictError`.
 - After a rolled-back `insert()`, `beanie_state.lifecycle` is `STORED` even though the document was never committed.
 
 Use one of these two patterns:

@@ -53,6 +53,7 @@ def local_owner() -> Effective:
 def role_form_data(**more: Any) -> dict[str, Any]:
     return {
         "name": "nb-admin",
+        "replace": "1",
         "mode": "full",
         "collections": "all",
         "all": [r.name for r in ALL_DATA],

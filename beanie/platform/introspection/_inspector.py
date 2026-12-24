@@ -56,7 +56,7 @@ from beanie.platform.introspection._validators import (
 
 _NAMESPACE_NOT_FOUND = 26
 _OPTIONS_NOT_IN_OPTIONS = frozenset({"validator", "viewOn"})
-_SEARCH_UNSUPPORTED_CODES = frozenset({59, 115, 31082, 40324})
+_SEARCH_UNSUPPORTED_CODES = frozenset({59, 115, 31082, 40324, 6047401})
 
 
 _UNAUTHORIZED = 13

@@ -50,8 +50,10 @@ class AuthRoles(AuthBase[UserT]):
             try:
                 merged[stored.name] = stored.to_role(self.registry)
             except (AuthSetupError, AccessError, ValidationError) as error:
+                hint = getattr(error, "beanie_hint", "")
+                detail = f"{error} ({hint})" if hint else str(error)
                 log.warning(
-                    "the stored role %r is left out: %s", stored.name, error
+                    "the stored role %r is left out: %s", stored.name, detail
                 )
         return merged
 

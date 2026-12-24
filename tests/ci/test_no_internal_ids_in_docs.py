@@ -79,21 +79,26 @@ def test_changelog_3x_section_is_high_level_and_links_to_migration_guide() -> (
     text = CHANGELOG_PATH.read_text(encoding="utf-8")
     sections = re.split(r"\n(?=## \[)", text)
     assert len(sections) >= 2, "changelog.md must have versioned ## [...] sections"
-    top_release = sections[1]
-    assert "migrating-from-2x.md" in top_release, (
-        "Top 3.0.0 changelog section must link to migrating-from-2x.md"
+    v3_sections = [
+        section for section in sections[1:] if section.startswith("## [3.")
+    ]
+    assert v3_sections, "changelog.md must have at least one ## [3.*] section"
+    assert any("migrating-from-2x.md" in s for s in v3_sections), (
+        "3.x changelog sections must link to migrating-from-2x.md"
     )
-    h3_count = sum(
-        1 for line in top_release.splitlines() if line.startswith("### ")
-    )
-    assert h3_count <= 20, (
-        f"Top 3.0.0 changelog section has {h3_count} ### headings; keep it "
-        "short and high-level and place granular breaking changes in "
-        "docs/project/migrating-from-2x.md"
-    )
-    assert len(top_release.splitlines()) <= 200, (
-        "Top 3.0.0 changelog section must stay concise (<= 200 lines)"
-    )
+    for section in v3_sections:
+        heading = section.splitlines()[0]
+        h3_count = sum(
+            1 for line in section.splitlines() if line.startswith("### ")
+        )
+        assert h3_count <= 20, (
+            f"{heading} changelog section has {h3_count} ### headings; keep it "
+            "short and high-level and place granular breaking changes in "
+            "docs/project/migrating-from-2x.md"
+        )
+        assert len(section.splitlines()) <= 200, (
+            f"{heading} changelog section must stay concise (<= 200 lines)"
+        )
 
 
 @pytest.mark.parametrize(

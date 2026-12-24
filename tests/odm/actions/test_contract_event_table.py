@@ -285,7 +285,7 @@ CELLS = {
     "find().delete soft": (soft_note, lambda _: SoftNote.find().delete()),
     "find().restore": (marked_soft_note, a_restore_query),
     "refresh": (note, lambda d: d.refresh()),
-    "insert WRITE cascade (linked saved)": (
+    "insert WRITE cascade (linked stored)": (
         book_with_saved_page,
         lambda o: o.insert(link_rule=WriteRules.WRITE),
     ),
@@ -408,14 +408,10 @@ EXPECTED = {
     "refresh": [],
     "delete of a marked document": [],
     "restore of a live document": [],
-    "insert WRITE cascade (linked saved)": [
+    "insert WRITE cascade (linked stored)": [
         "Book.b.ValidateOnSave",
         "Book.a.ValidateOnSave",
         "Book.b.Insert",
-        "Page.b.ValidateOnSave",
-        "Page.a.ValidateOnSave",
-        "Page.b.Save",
-        "Page.a.Save",
         "Book.a.Insert",
     ],
     "insert WRITE cascade (linked new)": [

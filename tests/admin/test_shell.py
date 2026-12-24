@@ -118,11 +118,11 @@ async def test_side_list_shows_count_for_every_collection(
     page = (await client.get("/")).text
     nav = page.split('aria-label="Collections"')[1].split("</nav>")[0]
     assert re.search(
-        r'<span class="nav-name">orders</span>\s*<span class="nav-count">5</span>',
+        r'<span class="nav-name">orders</span>\s*<span class="nav-count"[^>]*>5</span>',
         nav,
     )
     assert re.search(
-        r'<span class="nav-name">customers</span>\s*<span class="nav-count">3</span>',
+        r'<span class="nav-name">customers</span>\s*<span class="nav-count"[^>]*>3</span>',
         nav,
     )
 

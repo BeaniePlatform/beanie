@@ -11,7 +11,7 @@ Set `use_state_management = True` in `Settings`.
 ```python
 from pydantic import BaseModel
 
-from beanie import Document
+from beanie import Document, DocumentConfig
 
 
 class Inner(BaseModel):
@@ -25,8 +25,7 @@ class Item(Document):
     inner: Inner
     tags: list[str] = []
 
-    class Settings:
-        use_state_management = True
+    beanie_config = DocumentConfig(use_state_management=True)
 ```
 
 The state lives in `item.beanie_state`. If state management is off, every method and property of the state that reads or compares the saved state raises `StateManagementOffError`, including `saved_state`, `snapshot()` and `changed_paths()`. `lifecycle`, `origin` and the properties that give the deletion time and the revision id do not raise. A state that has no document (a copy or an unpickled state taken alone) cannot tell whether state management is on, so it does not raise this error.
@@ -98,8 +97,7 @@ class Item(Document):
     def mark(self):
         self.tag = "seen"
 
-    class Settings:
-        use_state_management = True
+    beanie_config = DocumentConfig(use_state_management=True)
 
 
 await item.set({"name": "b"})
@@ -108,7 +106,7 @@ item.beanie_state.changes()   # {"tag": "seen"}
 
 A value counts as changed when its stored form changes, not its Python form. `1` and `1.0` differ (int and double), `Decimal("1.0")` and `Decimal("1.00")` differ, a float and a Decimal differ. A tuple and a list, an enum member and its value, or an `ObjectId` and a `PydanticObjectId` are the same in the database and are not a change. The same rule finds what a `before_event(Update)` hook changed.
 
-Inside a MongoDB transaction, `use_state_management` and `use_revision` still update the in-memory saved snapshot, `revision_id`, and `lifecycle` when `save()` or `save_changes()` returns, before the transaction commits. If the transaction rolls back or retries, reusing the same object causes `save_changes()` to skip the write or `save()` to fail with `RevisionConflictError`. Fetch documents inside `session.with_transaction(callback)` so each retry reads fresh state, or call `await doc.sync()` (or `await doc.refresh()`) in the `except:` block after an aborted manual transaction. See [Rolled-back and retried transactions](transactions.md#rolled-back-and-retried-transactions).
+Inside a MongoDB transaction, `use_state_management` and `use_revision` still update the in-memory saved snapshot, `beanie_state.revision_id`, and `lifecycle` when `save()` or `save_changes()` returns, before the transaction commits. If the transaction rolls back or retries, reusing the same object causes `save_changes()` to skip the write or `save()` to fail with `RevisionConflictError`. Fetch documents inside `session.with_transaction(callback)` so each retry reads fresh state, or call `await doc.sync()` (or `await doc.refresh()`) in the `except:` block after an aborted manual transaction. See [Rolled-back and retried transactions](transactions.md#rolled-back-and-retried-transactions).
 
 ## Save only the changes
 
@@ -140,9 +138,10 @@ Set `state_management_save_previous = True` to also keep the values from before 
 class Counter(Document):
     n: int
 
-    class Settings:
-        use_state_management = True
-        state_management_save_previous = True
+    beanie_config = DocumentConfig(
+        use_state_management=True,
+        state_management_save_previous=True,
+    )
 ```
 
 ```python
@@ -168,10 +167,11 @@ class Note(Document):
     text: str | None = None
     title: str = "x"
 
-    class Settings:
-        use_state_management = True
-        state_management_save_previous = True
-        keep_nulls = False
+    beanie_config = DocumentConfig(
+        use_state_management=True,
+        state_management_save_previous=True,
+        keep_nulls=False,
+    )
 ```
 
 ```python
@@ -197,10 +197,11 @@ class Off(Document):
     a: int | None = 1
     c: int | None = 2
 
-    class Settings:
-        use_state_management = True
-        state_management_save_previous = True
-        keep_nulls = False
+    beanie_config = DocumentConfig(
+        use_state_management=True,
+        state_management_save_previous=True,
+        keep_nulls=False,
+    )
 ```
 
 ```python
@@ -224,9 +225,10 @@ By default, the changes inside a nested model are reported with dotted names, an
 class Order(Document):
     inner: Inner
 
-    class Settings:
-        use_state_management = True
-        state_management_replace_objects = True
+    beanie_config = DocumentConfig(
+        use_state_management=True,
+        state_management_replace_objects=True,
+    )
 
 
 order = await Order(inner=Inner(num=1)).insert()

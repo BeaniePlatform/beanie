@@ -99,6 +99,25 @@ async def test_do_nothing_writes_only_the_document(world):
     assert (await RpDoor.get(loaded.door.id)).height == 999
 
 
+async def test_an_insert_leaves_a_stored_linked_document(world):
+    door = await RpDoor(height=200).insert()
+    forged = RpDoor.model_validate({"_id": door.id, "height": 1})
+    await RpHouse(name="n", door=forged).insert(link_rule=WriteRules.WRITE)
+    assert (await RpDoor.get(door.id)).height == 200
+    assert await RpDoor.count() == 1
+
+
+async def test_an_insert_does_not_move_a_stored_back_linked_document(world):
+    old = await RpHome(address="a").insert()
+    person = await RpPerson(name="Ann", home=old).insert()
+    new = RpHome(address="b", residents=[person])
+    await new.insert(link_rule=WriteRules.WRITE)
+    assert (await RpPerson.get(person.id)).home.ref.id == old.id
+    person.home = new
+    await person.save()
+    assert (await RpPerson.get(person.id)).home.ref.id == new.id
+
+
 async def test_reading_links_gives_link_objects_until_fetched(world):
     house = await make_house()
     plain = await RpHouse.get(house.id)

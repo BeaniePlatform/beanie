@@ -321,3 +321,27 @@ def cell_by_column(
     """Return the cell dict at `(row_idx, col_name)` in a notebook table output."""
     idx = table["columns"].index(col_name)
     return table["rows"][row_idx][idx]
+
+
+def auth_dsn(db_name: str, credentials: str = "reader:secret") -> str:
+    """Return a MongoDB DSN for `db_name` with embedded `credentials`."""
+    from urllib.parse import urlsplit, urlunsplit
+
+    parts = urlsplit(dsn_with_database(db_name))
+    return urlunsplit(parts._replace(netloc=f"{credentials}@{parts.netloc}"))
+
+
+class RelayStub:
+    """In-memory relay stub for container-mode notebook tests."""
+
+    async def open(
+        self, session_id: str, person: str, *, uid: int | None = None
+    ) -> str:
+        await asyncio.sleep(0)
+        return f"/run/beanie/relay/{session_id}.sock"
+
+    async def close(self, session_id: str) -> None:
+        await asyncio.sleep(0)
+
+    async def close_all(self) -> None:
+        await asyncio.sleep(0)

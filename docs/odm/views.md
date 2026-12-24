@@ -6,10 +6,10 @@ Use a view when you often need the same filtered or reshaped data, for example o
 
 ## Define a view
 
-Inherit from `View`. Declare the fields that the pipeline returns, and set `source` and `pipeline` in `Settings`.
+Inherit from `View`. Declare the fields that the pipeline returns, and set `source` and `pipeline` in `beanie_config = ViewConfig(...)` (the legacy inner `class Settings:` still works in 3.0 with a `DeprecationWarning`):
 
 ```python
-from beanie import Document, View
+from beanie import Document, View, ViewConfig
 
 
 class Product(Document):
@@ -21,10 +21,10 @@ class CheapProduct(View):
     name: str
     price_cents: int
 
-    class Settings:
-        source = Product
-        name = "cheap_products"
-        pipeline = [
+    beanie_config = ViewConfig(
+        source=Product,
+        name="cheap_products",
+        pipeline=[
             {"$match": {"price": {"$lt": 10}}},
             {
                 "$project": {
@@ -34,7 +34,8 @@ class CheapProduct(View):
                     },
                 }
             },
-        ]
+        ],
+    )
 ```
 
 | Setting | Meaning |
@@ -141,10 +142,11 @@ class ProductOwner(View):
     name: str
     owner: Link[Owner]
 
-    class Settings:
-        source = Product
-        name = "product_owner"
-        pipeline = [{"$project": {"name": 1, "owner": 1}}]
+    beanie_config = ViewConfig(
+        source=Product,
+        name="product_owner",
+        pipeline=[{"$project": {"name": 1, "owner": 1}}],
+    )
 
 
 item = (await ProductOwner.find(fetch_links=True).to_list())[0]

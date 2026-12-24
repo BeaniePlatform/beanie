@@ -252,6 +252,94 @@
   {
    "kind": "move",
    "old_module": "beanie.odm.actions",
+   "old_name": "ActionDirections",
+   "new_module": "beanie.actions",
+   "new_name": "ActionDirections",
+   "since": "3.0"
+  },
+  {
+   "kind": "move",
+   "old_module": "beanie.odm.actions",
+   "old_name": "After",
+   "new_module": "beanie.actions",
+   "new_name": "After",
+   "since": "3.0"
+  },
+  {
+   "kind": "move",
+   "old_module": "beanie.odm.actions",
+   "old_name": "Before",
+   "new_module": "beanie.actions",
+   "new_name": "Before",
+   "since": "3.0"
+  },
+  {
+   "kind": "move",
+   "old_module": "beanie.odm.actions",
+   "old_name": "Delete",
+   "new_module": "beanie.actions",
+   "new_name": "Delete",
+   "since": "3.0"
+  },
+  {
+   "kind": "move",
+   "old_module": "beanie.odm.actions",
+   "old_name": "EventTypes",
+   "new_module": "beanie.actions",
+   "new_name": "EventTypes",
+   "since": "3.0"
+  },
+  {
+   "kind": "move",
+   "old_module": "beanie.odm.actions",
+   "old_name": "Insert",
+   "new_module": "beanie.actions",
+   "new_name": "Insert",
+   "since": "3.0"
+  },
+  {
+   "kind": "move",
+   "old_module": "beanie.odm.actions",
+   "old_name": "Replace",
+   "new_module": "beanie.actions",
+   "new_name": "Replace",
+   "since": "3.0"
+  },
+  {
+   "kind": "move",
+   "old_module": "beanie.odm.actions",
+   "old_name": "Save",
+   "new_module": "beanie.actions",
+   "new_name": "Save",
+   "since": "3.0"
+  },
+  {
+   "kind": "move",
+   "old_module": "beanie.odm.actions",
+   "old_name": "SaveChanges",
+   "new_module": "beanie.actions",
+   "new_name": "SaveChanges",
+   "since": "3.0"
+  },
+  {
+   "kind": "move",
+   "old_module": "beanie.odm.actions",
+   "old_name": "Update",
+   "new_module": "beanie.actions",
+   "new_name": "Update",
+   "since": "3.0"
+  },
+  {
+   "kind": "move",
+   "old_module": "beanie.odm.actions",
+   "old_name": "ValidateOnSave",
+   "new_module": "beanie.actions",
+   "new_name": "ValidateOnSave",
+   "since": "3.0"
+  },
+  {
+   "kind": "move",
+   "old_module": "beanie.odm.actions",
    "old_name": "after_event",
    "new_module": "beanie.actions",
    "new_name": "after_event",
@@ -284,6 +372,22 @@
   {
    "kind": "move",
    "old_module": "beanie.odm.custom_types",
+   "old_name": "DecimalAnnotation",
+   "new_module": "beanie.fields",
+   "new_name": "DecimalAnnotation",
+   "since": "3.0"
+  },
+  {
+   "kind": "move",
+   "old_module": "beanie.odm.custom_types.bson.binary",
+   "old_name": "BsonBinary",
+   "new_module": "beanie.fields",
+   "new_name": "BsonBinary",
+   "since": "3.0"
+  },
+  {
+   "kind": "move",
+   "old_module": "beanie.odm.custom_types.decimal",
    "old_name": "DecimalAnnotation",
    "new_module": "beanie.fields",
    "new_name": "DecimalAnnotation",

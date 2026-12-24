@@ -55,5 +55,5 @@ def test_admin_user_list_runs_as_a_subprocess(
         "list",
     )
     assert result.returncode == 0, result.stderr
-    assert "Create one with" in result.stdout
-    assert "admin user create NAME" in result.stdout
+    assert "Create a role first, then a user with" in result.stdout
+    assert "admin user create NAME --role ROLE" in result.stdout
