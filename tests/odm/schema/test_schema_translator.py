@@ -252,7 +252,7 @@ def test_untranslatable_type_gives_no_validator() -> None:
 
 def test_classes_of_one_collection_are_joined_with_any_of() -> None:
     class Vehicle(Document):
-        model_name: str
+        brand: str
 
         class Settings:
             is_root = True
@@ -262,7 +262,7 @@ def test_classes_of_one_collection_are_joined_with_any_of() -> None:
 
     schema = _validator_body(Vehicle, Truck)
     assert len(schema["anyOf"]) == 2
-    assert schema["anyOf"][0]["required"] == ["model_name"]
+    assert schema["anyOf"][0]["required"] == ["brand"]
     assert "payload_tons" in schema["anyOf"][1]["properties"]
 
 

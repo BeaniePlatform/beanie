@@ -33,6 +33,7 @@ from beanie.operators import Eq, In, Set
 from tests.support.database import (
     init_on,
     require_replica_set,
+    require_server_version,
     scratch_database,
     server_dsn,
     unique_database_name,
@@ -85,6 +86,7 @@ def qe_client(
 async def qe():
     async with AsyncMongoClient(server_dsn()) as probe:
         await require_replica_set(probe)
+        await require_server_version(probe, (7, 0))
     name = unique_database_name("qe_ref")
     async with qe_client(name) as client:
         try:
@@ -95,6 +97,7 @@ async def qe():
 
 @pytest.fixture
 async def ready(qe):
+    await require_server_version(qe.client, (8, 0))
     await init_on(qe, Patient, keys=KEYS)
     for name, ssn, age in (
         ("ann", "111", 17),
@@ -257,6 +260,7 @@ async def test_plain_collection_is_refused_with_copy_hint(qe):
 @pytest.mark.queryable_encryption
 @pytest.mark.replica_set
 async def test_collection_with_different_range_bounds_is_refused(qe):
+    await require_server_version(qe.client, (8, 0))
     await init_on(qe, Patient, keys=KEYS)
     listing = await qe.command("listCollections", filter={"name": "Patient"})
     declared = listing["cursor"]["firstBatch"][0]["options"]["encryptedFields"]
@@ -276,6 +280,7 @@ async def test_collection_with_different_range_bounds_is_refused(qe):
 @pytest.mark.queryable_encryption
 @pytest.mark.replica_set
 async def test_collection_with_missing_encrypted_field_is_refused(qe):
+    await require_server_version(qe.client, (8, 0))
     await init_on(qe, Patient, keys=KEYS)
     listing = await qe.command("listCollections", filter={"name": "Patient"})
     declared = listing["cursor"]["firstBatch"][0]["options"]["encryptedFields"]
@@ -294,6 +299,7 @@ async def test_collection_with_missing_encrypted_field_is_refused(qe):
 async def test_collection_creation_failure_is_init_error_with_replica_set_hint():
     async with AsyncMongoClient(server_dsn()) as probe:
         await require_replica_set(probe)
+        await require_server_version(probe, (7, 0))
     app_name = unique_app_name()
     name = unique_database_name("qe_create_fail")
     async with (
@@ -445,6 +451,7 @@ async def test_bulk_writer_on_queryable_model_is_refused_before_server(ready):
 @pytest.mark.queryable_encryption
 @pytest.mark.replica_set
 async def test_wrong_root_key_is_refused_as_wrong_root(qe):
+    await require_server_version(qe.client, (8, 0))
     await init_on(qe, Patient, keys=KEYS)
     with pytest.raises(InitError) as caught:
         await init_on(qe, Patient, keys=OTHER_KEYS)
@@ -560,6 +567,7 @@ async def test_sort_stage_after_find_on_queryable_field_is_refused(ready):
 @pytest.mark.queryable_encryption
 @pytest.mark.replica_set
 async def test_client_with_bypass_auto_encryption_true_is_refused(qe):
+    await require_server_version(qe.client, (8, 0))
     async with qe_client(qe.name, bypass_auto_encryption=True) as client:
         with pytest.raises(InitError) as caught:
             await init_on(client[qe.name], Patient, keys=KEYS)
@@ -575,6 +583,7 @@ async def test_client_with_bypass_auto_encryption_true_is_refused(qe):
 @pytest.mark.replica_set
 @pytest.mark.parametrize("kind", ["wrong_key", "wrong_vault"])
 async def test_client_with_wrong_key_or_wrong_vault_is_refused(qe, kind):
+    await require_server_version(qe.client, (8, 0))
     other_db = unique_database_name("qe_other_vault")
     overrides: dict[str, Any] = (
         {"kms_providers": {"local": {"key": b"x" * 96}}}

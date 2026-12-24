@@ -26,7 +26,7 @@ from beanie.fields import Sensitive
 from beanie.platform.admin import AdminConfig, create_admin_app
 from beanie.platform.admin._security import csrf_token
 from tests.support.admin import KEY, open_admin_client
-from tests.support.database import init_on, server_dsn
+from tests.support.database import init_on, require_replica_set, server_dsn
 from tests.support.servers import LOCALHOST
 
 pytestmark = pytest.mark.feature
@@ -238,10 +238,12 @@ async def test_aggregate_mode_visual_explain(
 # --------------------------- 4. Transactional Model-Validated Update mode
 
 
+@pytest.mark.replica_set
 async def test_update_mode_preview_atomic_commit_and_rollback(
     scratch_db: AsyncDatabase[Any],
     qm_models: tuple[type[Document], ...],
 ) -> None:
+    await require_replica_set(scratch_db.client)
     docs = await _seed_orders(scratch_db)
     cfg = AdminConfig(run=RunMode.LOCAL, key=KEY, mode=Mode.FULL)
     async with open_admin_client(scratch_db, cfg, models=qm_models) as client:
@@ -416,10 +418,12 @@ async def test_find_mode_skip_and_visual_explain(
         assert "style=" not in plan_html
 
 
+@pytest.mark.replica_set
 async def test_update_mode_sort_skip_limit_preview_commit_and_rollback(
     scratch_db: AsyncDatabase[Any],
     qm_models: tuple[type[Document], ...],
 ) -> None:
+    await require_replica_set(scratch_db.client)
     docs = await _seed_orders(scratch_db)
     cfg = AdminConfig(run=RunMode.LOCAL, key=KEY, mode=Mode.FULL)
     async with open_admin_client(scratch_db, cfg, models=qm_models) as client:

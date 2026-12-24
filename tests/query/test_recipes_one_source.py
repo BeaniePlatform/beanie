@@ -20,7 +20,7 @@ from beanie.platform.explore._recipes import (
     builtin_recipes,
 )
 from beanie.platform.explore._spec import parse_query
-from tests.support.database import scratch_database
+from tests.support.database import require_server_version, scratch_database
 
 pytestmark = pytest.mark.feature
 
@@ -295,6 +295,8 @@ def _canonical(rows):
 
 @pytest.mark.parametrize("name", NAMES)
 async def test_the_rows_are_the_rows_the_recipe_gave_before(shop, name: str):
+    if name == "percentiles":
+        await require_server_version(shop.client, (7, 0))
     arguments, reference = REFERENCE_PIPELINES[name]
     want = await _rows(shop, reference)
     got = await _rows(shop, BOOK.expand(name, arguments)["pipeline"])

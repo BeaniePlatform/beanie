@@ -106,6 +106,10 @@ REFUSALS = {
         [{"$search": {}}],
         224,
     ),
+    "unrecognized stage code with no search stage": (
+        [{"$match": {}}],
+        40324,
+    ),
 }
 
 
@@ -123,6 +127,41 @@ def test_a_refusal_is_explained_only_for_the_stage_and_the_code_together(
         raise failure
 
     assert caught.value is failure
+
+
+LEGACY_REFUSALS: dict[str, tuple[list[dict[str, object]], int, str]] = {
+    "search on 6.0/7.0": ([{"$search": {}}], 6047401, "needs Atlas Search"),
+    "vectorSearch on 7.0": (
+        [{"$vectorSearch": {}}],
+        6047401,
+        "needs Atlas Search",
+    ),
+    "vectorSearch on 6.0": (
+        [{"$vectorSearch": {}}],
+        40324,
+        "needs Atlas Search",
+    ),
+    "rankFusion on 6.0/7.0": (
+        [{"$rankFusion": {}}],
+        40324,
+        "rank_fusion() needs MongoDB 8.1 or newer",
+    ),
+}
+
+
+@pytest.mark.parametrize("name", LEGACY_REFUSALS)
+def test_legacy_server_refusal_codes_are_explained(name):
+    stages, code, expected = LEGACY_REFUSALS[name]
+    failure = OperationFailure("the server said no", code=code)
+
+    with (
+        pytest.raises(SearchNotSupportedError) as caught,
+        explaining_search_refusal(stages),
+    ):
+        raise failure
+
+    assert expected in str(caught.value)
+    assert caught.value.__cause__ is failure
 
 
 def test_a_search_index_with_no_fields_and_no_dynamic_is_a_beanie_error():

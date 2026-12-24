@@ -9,7 +9,7 @@ from pymongo import monitoring
 from beanie import Document
 from beanie.actions import Replace, before_event
 from beanie.exceptions import QueryError, ReplaceError
-from tests.support.database import init
+from tests.support.database import init, require_server_version
 
 pytestmark = pytest.mark.feature
 
@@ -102,6 +102,7 @@ async def test_all_are_replaced(database):
 
 
 async def test_it_is_one_write(database):
+    await require_server_version(database.client, (8, 0))
     products = await make()
     recorder.names.clear()
 

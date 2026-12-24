@@ -34,6 +34,7 @@ from tests.support.database import (
     dsn_with_database,
     init_on,
     require_replica_set,
+    require_server_version,
     server_dsn,
     unique_database_name,
 )
@@ -106,6 +107,7 @@ def qe_client(database_name: str) -> AsyncMongoClient:
 async def qe():
     async with AsyncMongoClient(server_dsn()) as probe:
         await require_replica_set(probe)
+        await require_server_version(probe, (7, 0))
     name = unique_database_name("qe_feat")
     async with qe_client(name) as client:
         try:
@@ -116,6 +118,7 @@ async def qe():
 
 @pytest.fixture
 async def ready(qe):
+    await require_server_version(qe.client, (8, 0))
     await init_on(qe, Patient, keys=KEYS)
     for name, ssn, age in (
         ("ann", "111", 17),
@@ -194,6 +197,7 @@ def test_docs_and_client_hint_describe_options_as_a_suggestion():
 @pytest.mark.queryable_encryption
 @pytest.mark.replica_set
 async def test_init_makes_collection_with_encrypted_fields_and_key_ids(qe):
+    await require_server_version(qe.client, (8, 0))
     await init_on(qe, Patient, keys=KEYS)
     info = await qe.command("listCollections", filter={"name": "Patient"})
     fields = info["cursor"]["firstBatch"][0]["options"]["encryptedFields"][
@@ -217,6 +221,7 @@ async def test_init_makes_collection_with_encrypted_fields_and_key_ids(qe):
 @pytest.mark.queryable_encryption
 @pytest.mark.replica_set
 async def test_second_init_reuses_existing_collection_and_keys(qe):
+    await require_server_version(qe.client, (8, 0))
     await init_on(qe, Patient, keys=KEYS)
     await init_on(qe, Patient, keys=KEYS)
     assert await qe["__keyVault"].count_documents({}) == 3
@@ -452,6 +457,7 @@ async def test_plain_dict_matching_queryable_field_name_is_not_refused(ready):
 async def test_connection_string_builds_client_that_searches():
     async with AsyncMongoClient(server_dsn()) as probe:
         await require_replica_set(probe)
+        await require_server_version(probe, (8, 0))
     name = unique_database_name("qe_cs")
     try:
         await init_on(
@@ -476,6 +482,7 @@ async def test_connection_string_builds_client_that_searches():
 @pytest.mark.queryable_encryption
 @pytest.mark.replica_set
 async def test_right_client_is_accepted_and_probe_leaves_no_row(qe):
+    await require_server_version(qe.client, (8, 0))
     await init_on(qe, Patient, keys=KEYS)
     await Patient(name="a", ssn="1", age=1).insert()
     assert len(await Patient.find(Patient.ssn == "1").to_list()) == 1
@@ -485,6 +492,7 @@ async def test_right_client_is_accepted_and_probe_leaves_no_row(qe):
 @pytest.mark.queryable_encryption
 @pytest.mark.replica_set
 async def test_copy_recipe_migrates_plain_collection_to_queryable(qe):
+    await require_server_version(qe.client, (8, 0))
     await qe["qe_copy_source"].insert_many(
         [
             {"name": f"p{i}", "ssn": str(100 + i), "age": 10 + i}
@@ -527,6 +535,7 @@ async def test_copy_recipe_migrates_plain_collection_to_queryable(qe):
 async def test_client_encryption_options_builds_accepted_client():
     async with AsyncMongoClient(server_dsn()) as probe:
         await require_replica_set(probe)
+        await require_server_version(probe, (8, 0))
     name = unique_database_name("qe_opts")
     options = client_encryption_options(KEYS, name)
     assert isinstance(options, AutoEncryptionOpts)

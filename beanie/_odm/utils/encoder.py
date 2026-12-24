@@ -30,7 +30,12 @@ from beanie._odm.stored_keys import DELETED_FIELD, StoredKey
 from beanie._odm.utils.core_loader import load_core
 from beanie._odm.utils.error_context import with_place
 from beanie._odm.utils.stored_walk import check_written_row
-from beanie._structure import holds_fields, structure_fields, written_fields
+from beanie._structure import (
+    holds_fields,
+    pydantic_fields,
+    structure_fields,
+    written_fields,
+)
 from beanie.exceptions import (
     DocumentNotSavedError,
     ModelError,
@@ -261,7 +266,7 @@ def check_no_exclude_if(cls: Any) -> None:
     """A class that has a `Field(exclude_if=...)`, itself or in a model it
     holds, is refused: the encoder neither runs nor honors it."""
     for model, where in _held_models(cls):
-        for name, info in getattr(model, "__pydantic_fields__", {}).items():
+        for name, info in pydantic_fields(model).items():
             if getattr(info, "exclude_if", None) is not None:
                 raise ModelError(
                     f"{where}: the field '{name}' has exclude_if, which "

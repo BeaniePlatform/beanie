@@ -33,6 +33,7 @@ from tests.support.database import (
     init,
     init_on,
     require_replica_set,
+    require_server_version,
     scratch_database,
     server_dsn,
     unique_database_name,
@@ -440,6 +441,7 @@ class SharedQueryable(Document):
 async def test_explicit_works_on_a_client_with_auto_encryption_opts():
     async with AsyncMongoClient(server_dsn()) as probe:
         await require_replica_set(probe)
+        await require_server_version(probe, (7, 0))
     name = unique_database_name("enc_explicit_auto")
     options = client_encryption_options(KEYS, name)
     async with AsyncMongoClient(
