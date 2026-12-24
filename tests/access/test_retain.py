@@ -138,9 +138,20 @@ async def test_deleting_entries_needs_the_confirmation() -> None:
             asked.append(count)
             return True
 
-        await retain(db, dt.timedelta(days=90), confirm=_confirm)
+        report = await retain(db, dt.timedelta(days=90), confirm=_confirm)
         assert asked == [1]
-        assert (await _by_action(db))["old"].get("expires_at") is not None
+        assert (report.matched, report.stamped, report.delete_now) == (1, 1, 1)
+        audit_row = await db[STORE].find_one({"action": "history_retain"})
+        assert audit_row is not None
+        assert audit_row["status"] == "done"
+        assert audit_row["affected"] == 1
+        # The stamped expires_at is 310 days in the past and the TTL index is
+        # now active; MongoDB's background TTL monitor may sweep the document
+        # before this read. If it is still present, its expiry must be stamped.
+        rows = await _by_action(db)
+        if "old" in rows:
+            assert rows["old"].get("expires_at") is not None
+            assert _span(rows["old"]) == dt.timedelta(days=90)
 
 
 async def test_a_refused_confirmation_changes_nothing() -> None:

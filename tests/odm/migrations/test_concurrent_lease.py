@@ -865,6 +865,7 @@ async def test_release_before_acquire_and_double_release_are_idempotent() -> (
 
 async def test_heartbeat_retries_after_transient_pymongo_error_and_release_logs_failure(
     tmp_path: Path,
+    caplog: pytest.LogCaptureFixture,
 ) -> None:
     migrations_dir = tmp_path / "migrations"
     migrations_dir.mkdir()
@@ -873,13 +874,16 @@ async def test_heartbeat_retries_after_transient_pymongo_error_and_release_logs_
 
     async with scratch_database("mig_lease_fp") as database:
         client: AsyncMongoClient[dict[str, object]] = AsyncMongoClient(
-            server_dsn(), appName=unique_app_name()
+            server_dsn(),
+            appName=unique_app_name(),
+            serverSelectionTimeoutMS=5000,
+            socketTimeoutMS=10000,
         )
         try:
             fp_db = client[database.name]
             (migrations_dir / "20260101000000_long.py").write_text(
                 _gated_seed_migration(
-                    database.name, entered, release, max_wait_seconds=5.0
+                    database.name, entered, release, max_wait_seconds=20.0
                 ),
                 encoding="utf-8",
             )
@@ -903,36 +907,63 @@ async def test_heartbeat_retries_after_transient_pymongo_error_and_release_logs_
                 initial_expiry = initial_lock["expires_at"]
 
                 # Fail one heartbeat renewal, then allow subsequent renewals to succeed.
-                async with failpoint(
-                    client,
-                    mode={"times": 1},
-                    data={"failCommands": ["findAndModify"], "errorCode": 2},
-                ):
-                    await asyncio.sleep(0.55)
+                with caplog.at_level("WARNING", logger="beanie.migrations._lease"):
+                    async with failpoint(
+                        client,
+                        mode={"times": 1},
+                        data={
+                            "failCommands": ["findAndModify"],
+                            "errorCode": 2,
+                        },
+                    ):
+                        deadline = asyncio.get_running_loop().time() + 10.0
+                        renewed_lock = None
+                        while asyncio.get_running_loop().time() < deadline:
+                            candidate = await database[
+                                LOCK_COLLECTION
+                            ].find_one({"_id": LOCK_ID})
+                            if (
+                                candidate is not None
+                                and candidate["expires_at"] > initial_expiry
+                            ):
+                                renewed_lock = candidate
+                                break
+                            await asyncio.sleep(0.05)
 
-                renewed_lock = await database[LOCK_COLLECTION].find_one(
-                    {"_id": LOCK_ID}
-                )
-                assert renewed_lock is not None
-                assert renewed_lock["expires_at"] > initial_expiry
+                    assert renewed_lock is not None
+                    assert renewed_lock["expires_at"] > initial_expiry
 
-                # Fail the delete on release: run still completes without masking.
-                async with failpoint(
-                    client,
-                    mode={"times": 1},
-                    data={"failCommands": ["delete"], "errorCode": 2},
-                ):
-                    release.write_text("go", encoding="utf-8")
-                    await first_run
-            except BaseException:
+                    # Fail the delete on release: run still completes without masking.
+                    async with failpoint(
+                        client,
+                        mode={"times": 1},
+                        data={"failCommands": ["delete"], "errorCode": 2},
+                    ):
+                        release.write_text("go", encoding="utf-8")
+                        await asyncio.wait_for(first_run, timeout=15.0)
+            finally:
                 release.write_text("go", encoding="utf-8")
                 if not first_run.done():
-                    await first_run
-                raise
+                    try:
+                        await asyncio.wait_for(first_run, timeout=5.0)
+                    except TimeoutError:
+                        first_run.cancel()
+                        with contextlib.suppress(asyncio.CancelledError):
+                            await first_run
 
             assert await database["seed_items"].count_documents({}) == 1
+            messages = [record.getMessage() for record in caplog.records]
+            assert any(
+                "Migration lease heartbeat failed" in message
+                for message in messages
+            )
+            assert any(
+                "Migration lease could not be released" in message
+                for message in messages
+            )
         finally:
             await client.close()
+            await asyncio.sleep(0)
 
 
 async def test_stale_build_detects_missing_applied_file_after_acquiring_lease(

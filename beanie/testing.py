@@ -9,6 +9,7 @@ Helpers for the tests of an application that uses Beanie.
         ...
 """
 
+import asyncio
 from collections.abc import Generator, Sequence
 from types import TracebackType
 from typing import Any
@@ -93,6 +94,7 @@ class ThrowawayDatabase:
             errors.append(error)
         try:
             await self.client.close()
+            await asyncio.sleep(0)
         except Exception as error:
             errors.append(error)
         if errors:
