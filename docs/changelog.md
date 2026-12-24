@@ -2,6 +2,14 @@
 
 Beanie project
 
+## [2.4.0] - 2026-12-24
+### The task queue is built into Beanie
+- The `beanie-batteries-queue` package is now part of Beanie as `beanie.queue`: `from beanie.queue import Task, Queue, Worker, Runner, State, Priority, DependencyType`. `ScheduledTask` is in `beanie.queue.scheduled_task`. Behaviour is unchanged.
+- The `queue` extra is kept, so `pip install beanie[queue]` still works.
+- Known issue, also present in `beanie-batteries-queue` 0.4.0 with Beanie 2.x: `Runner` worker processes cannot use the parent's `AsyncMongoClient` and exit with an error. Use `Queue` or `Worker`.
+
+[2.4.0]: https://pypi.org/project/beanie/2.4.0
+
 ## [2.3.0] - 2026-12-24
 ### Python 3.14 and 3.15
 - `requires-python` is now `>=3.10,<3.16`; both versions are tested in CI. On Python 3.15 Pydantic 2.14 or newer is needed, as earlier releases do not support it.

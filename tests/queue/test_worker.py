@@ -1,9 +1,9 @@
 import asyncio
 
 import pytest
+
 from beanie.queue import State
 from beanie.queue.worker import Worker
-
 from tests.queue.models import AnotherSimpleTask, SimpleTask
 
 pytestmark = pytest.mark.filterwarnings(

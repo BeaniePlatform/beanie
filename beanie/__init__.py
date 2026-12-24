@@ -41,7 +41,7 @@ from beanie.odm.utils.update_merge import (
 )
 from beanie.odm.views import View
 
-__version__ = "2.3.0"
+__version__ = "2.4.0"
 __all__ = [
     # ODM
     "Document",

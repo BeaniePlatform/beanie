@@ -1,11 +1,11 @@
 from time import sleep
 
-from beanie.queue import DependencyType, Task
-from beanie.queue.scheduled_task import ScheduledTask
 from pydantic import Field
 
 from beanie import Link
 from beanie.odm.registry import DocsRegistry
+from beanie.queue import DependencyType, Task
+from beanie.queue.scheduled_task import ScheduledTask
 
 
 class SimpleTask(Task):
@@ -45,42 +45,45 @@ class SimpleTaskWithLongProcessingTime(Task):
 class TaskWithDirectDependency(Task):
     s: str
     direct_dependency: Link[SimpleTask] = Field(
-        dependency_type=DependencyType.DIRECT
+        json_schema_extra={"dependency_type": DependencyType.DIRECT}
     )
 
 
 class TaskWithAllOfDependency(Task):
     s: str
     all_of_dependency: list[Link[SimpleTask]] = Field(
-        dependency_type=DependencyType.ALL_OF
+        json_schema_extra={"dependency_type": DependencyType.ALL_OF}
     )
 
 
 class TaskWithAnyOfDependency(Task):
     s: str
     any_of_dependency: list[Link[SimpleTask]] = Field(
-        dependency_type=DependencyType.ANY_OF
+        json_schema_extra={"dependency_type": DependencyType.ANY_OF}
     )
 
 
 class TaskWithOptionalDependency(Task):
     s: str
     optional_dependency: Link[SimpleTask] | None = Field(
-        default=None, dependency_type=DependencyType.DIRECT
+        default=None,
+        json_schema_extra={"dependency_type": DependencyType.DIRECT},
     )
 
 
 class TaskWithOptionalAllOfDependency(Task):
     s: str
     optional_all_of_dependency: list[Link[SimpleTask]] | None = Field(
-        default=None, dependency_type=DependencyType.ALL_OF
+        default=None,
+        json_schema_extra={"dependency_type": DependencyType.ALL_OF},
     )
 
 
 class TaskWithOptionalAnyOfDependency(Task):
     s: str
     optional_any_of_dependency: list[Link[SimpleTask]] | None = Field(
-        default=None, dependency_type=DependencyType.ANY_OF
+        default=None,
+        json_schema_extra={"dependency_type": DependencyType.ANY_OF},
     )
 
 

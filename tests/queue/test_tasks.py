@@ -1,6 +1,6 @@
 import pytest
-from beanie.queue import Priority, State
 
+from beanie.queue import Priority, State
 from tests.queue.models import (
     SimpleTask,
     TaskWithAllOfDependency,

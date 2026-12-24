@@ -5,7 +5,7 @@ Task Queue is an advanced queue system for Beanie (MongoDB), designed to efficie
 ## Example
 
 ```python
-from beanie_batteries_queue import Task, Runner
+from beanie.queue import Task, Runner
 
 class ExampleTask(Task):
     data: str
@@ -20,16 +20,21 @@ runner.start()
 
 ## Installation
 
+The queue is part of Beanie since 2.4.0:
+
 ```shell
-pip install beanie[queue]
+pip install beanie
 ```
+
+It used to be the separate package `beanie-batteries-queue`. Replace `beanie.queue` with
+`beanie.queue` in your imports. Version 0.5.0 of that package only re-exports `beanie.queue`.
 
 ## Task
 
 ### Declare a task class
 
 ```python
-from beanie_batteries_queue import Task
+from beanie.queue import Task
 
 
 class SimpleTask(Task):
@@ -39,7 +44,7 @@ class SimpleTask(Task):
 ### Process a task
 
 ```python
-from beanie_batteries_queue import State
+from beanie.queue import State
 
 # Producer
 task = SimpleTask(s="test")
@@ -63,7 +68,7 @@ priority if it was specified. It is an infinite loop, so you can use `break` to 
 You can also use `SimpleTask.pop()` to get the next task from the queue.
 
 ```python
-from beanie_batteries_queue import State
+from beanie.queue import State
 
 # Producer
 task = SimpleTask(s="test")
@@ -82,7 +87,7 @@ There are three priority levels: `LOW`, `MEDIUM`, and `HIGH`. The default priori
 Tasks are popped from the queue in the following order: `HIGH`, `MEDIUM`, `LOW`.
 
 ```python
-from beanie_batteries_queue import Priority
+from beanie.queue import Priority
 
 task1 = SimpleTask(s="test1", priority=Priority.LOW)
 await task1.push()
@@ -97,14 +102,14 @@ async for task in SimpleTask.queue():
 
 ### Task state
 
-There are four states: `CREATED`, `RUNNING`, `FINISHED`, and `FAILED`. The default state is `PENDING`.
+There are four states: `CREATED`, `RUNNING`, `FINISHED`, and `FAILED`. The default state is `CREATED`.
 When a task is pushed, it is in the `CREATED` state. When it gets popped from the queue, it is in the `RUNNING`
 state. `FINISHED` and `FAILED` states should be set manually.
 
 Finished:
 
 ```python
-from beanie_batteries_queue import State
+from beanie.queue import State
 
 task = SimpleTask(s="test")
 await task.push()
@@ -121,7 +126,7 @@ assert task.state == State.FINISHED
 Failed:
 
 ```python
-from beanie_batteries_queue import State
+from beanie.queue import State
 
 task = SimpleTask(s="test")
 await task.push()
@@ -141,8 +146,8 @@ You can specify that a task depends on another task. In this case, the task will
 its dependencies have finished.
 
 ```python
-from beanie_batteries_queue import Task, DependencyType
-from beanie_batteries_queue import Link
+from beanie.queue import Task, DependencyType
+from beanie import Link
 from pydantic import Field
 
 
@@ -153,12 +158,12 @@ class SimpleTask(Task):
 class TaskWithDirectDependency(Task):
     s: str
     direct_dependency: Link[SimpleTask] = Field(
-        dependency_type=DependencyType.DIRECT
+        json_schema_extra={"dependency_type": DependencyType.DIRECT}
     )
 ```
 
 ```python
-from beanie_batteries_queue import State
+from beanie.queue import State
 
 task1 = SimpleTask(s="test1")
 await task1.push()
@@ -188,7 +193,7 @@ All
 class TaskWithMultipleDependencies(Task):
     s: str
     list_of_dependencies: Link[SimpleTask] = Field(
-        dependency_type=DependencyType.ALL_OF
+        json_schema_extra={"dependency_type": DependencyType.ALL_OF}
     )
 ```
 
@@ -198,7 +203,7 @@ Any
 class TaskWithMultipleDependencies(Task):
     s: str
     list_of_dependencies: Link[SimpleTask] = Field(
-        dependency_type=DependencyType.ANY_OF
+        json_schema_extra={"dependency_type": DependencyType.ANY_OF}
     )
 ```
 
@@ -208,24 +213,25 @@ Tasks can have multiple links with different dependency types.
 class TaskWithMultipleDependencies(Task):
     s: str
     list_of_dependencies_all: Link[SimpleTask] = Field(
-        dependency_type=DependencyType.ALL_OF
+        json_schema_extra={"dependency_type": DependencyType.ALL_OF}
     )
     list_of_dependencies_any: Link[SimpleTask] = Field(
-        dependency_type=DependencyType.ANY_OF
+        json_schema_extra={"dependency_type": DependencyType.ANY_OF}
     )
     direct_dependency: Link[SimpleTask] = Field(
-        dependency_type=DependencyType.DIRECT
+        json_schema_extra={"dependency_type": DependencyType.DIRECT}
     )
 ```
 
 ### Expire time
 
-You can specify the time after which the task will be removed from the queue, even if it is not finished or has failed.
-This is controlled by the `expireAfterSeconds` index, which is set to 24 hours by default.
+Tasks are not removed automatically: the index on `created_at` that `Task` declares is not a TTL index,
+so MongoDB never expires documents because of it. To remove tasks some time after they were created,
+whatever their state, declare a TTL index on your task class:
 
 ```python
-from pymongo import ASCENDING
-from beanie_batteries_queue import Task
+from pymongo import ASCENDING, IndexModel
+from beanie.queue import Task
 
 
 class TaskWithExpireTime(Task):
@@ -233,15 +239,12 @@ class TaskWithExpireTime(Task):
 
     class Settings:
         indexes = [
-            # Other indexes,
-
             # Expire after 5 minutes
-            [("created_at", ASCENDING), ("expireAfterSeconds", 300)],
+            IndexModel([("created_at", ASCENDING)], expireAfterSeconds=300),
         ]
 ```
 
-Finished or failed tasks are not immediately removed from the queue. They are removed after the expiration time. You can
-manually delete them using the `delete()` method.
+You can also delete finished or failed tasks yourself using the `delete()` method.
 
 ## Queue
 
@@ -249,7 +252,7 @@ Queues are designed to manage tasks. It will handle all the logic of creating, u
 should be defined in the `run` method of the task
 
 ```python
-from beanie_batteries_queue import Task
+from beanie.queue import Task
 
 
 class ProcessTask(Task):
@@ -275,7 +278,7 @@ await queue.start()
 You can stop the queue by calling the `stop()` method.
 
 ```python
-await queue.stop()
+queue.stop()
 ```
 
 ### Queue settings
@@ -291,7 +294,7 @@ await queue.start()
 Queue can handle only one task model. To process multiple task models, you should use Worker. It will run multiple queues
 
 ```python
-from beanie_batteries_queue import Task, Worker
+from beanie.queue import Task, Worker
 
 class ProcessTask(Task):
     data: str
@@ -319,7 +322,7 @@ Be aware - it will run infinite loop. If you want to have another logic after st
 You can stop the worker by calling the `stop()` method.
 
 ```python
-await worker.stop()
+worker.stop()
 ```
 
 ### Worker settings
@@ -335,8 +338,13 @@ await worker.start()
 
 Runner is a class that allows you to run multiple workers in separate processes. It is useful when your tasks are CPU intensive and you want to use all the cores of your CPU.
 
+> **Known issue:** `Runner` does not work with Beanie 2.x. A worker process inherits the MongoDB client
+> of the parent process, and PyMongo does not allow it to be used from another event loop, so the
+> workers exit with an error. This is also true for `beanie-batteries-queue` 0.4.0. Until it is fixed,
+> start separate Python processes that each call `init_beanie` and run a `Worker`.
+
 ```python
-from beanie_batteries_queue import Task, Runner
+from beanie.queue import Task, Runner
 
 class ProcessTask(Task):
     data: str
@@ -369,7 +377,7 @@ runner.stop()
 You can specify how many workers will be run. The default value is 1.
 
 ```python
-runner = Runner(task_classes=[ProcessTask, AnotherTask], workers_count=4)
+runner = Runner(task_classes=[ProcessTask, AnotherTask], worker_count=4)
 runner.start()
 ```
 
