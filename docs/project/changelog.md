@@ -2,7 +2,7 @@
 
 All notable changes to Beanie are documented in this file.
 
-## [3.0.0b2] - Unreleased
+## [3.0.0b2] - 2026-12-24
 
 ### Added
 
