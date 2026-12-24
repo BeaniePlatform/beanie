@@ -61,7 +61,6 @@ class DistinctMixin(FindQuery[FindQueryResultType]):
                 f"distinct() key must be text (str) or a model field, got {type(key).__name__}",
                 hint="Pass a field name or model field, for example query.distinct('category') or query.distinct(Product.category).",
             )
-        self._check_distinct_name(key)
         for name, reason in NOT_FOR_DISTINCT.items():
             if name in options:
                 raise QueryError(
@@ -76,6 +75,8 @@ class DistinctMixin(FindQuery[FindQueryResultType]):
             "FindMany[FindQueryResultType]",
             self._with_spec(scoped_spec)._keep_session(session=session),
         )
+        # on the scoped query: `with_children` decides which names exist
+        scoped_query._check_distinct_name(key)
         return await execute_read(
             scoped_query,
             "distinct",

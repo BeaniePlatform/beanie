@@ -210,8 +210,8 @@ A field can be stored under another name (`price: int = Field(alias="pr")` is st
 
 | Method | `price` | `id` | `pr` | `_id` | `zzz` |
 |---|---|---|---|---|---|
-| `find` | as written | as written | as written | as written | as written |
-| `find_one` | as written | as written | as written | as written | as written |
+| `find` | as written | refused | as written | as written | as written |
+| `find_one` | as written | refused | as written | as written | as written |
 | `distinct` | refused | refused | as written | as written | as written |
 | `sort` | as written | refused | as written | as written | as written |
 | `Frame` | refused | refused | as written | as written | refused |
@@ -219,7 +219,7 @@ A field can be stored under another name (`price: int = Field(alias="pr")` is st
 
 `find` and `find_one` refer to a dict filter; `Frame` applies the same rule across `select`, `sort` and `filter`; `sum` stands for `min`, `max` and `avg`, which read the name the same way. **as written**: the name goes to MongoDB as you wrote it. If the document has no such field, you get no match, no sort and no error: `find({"price": 5})` and `find({"zzz": 5})` return no row. **translated**: Beanie turns the Python name into the stored name. **refused**: `QueryError` at once, with a hint that names the stored name (or explains that the column is unknown in `Frame`).
 
-A dict filter uses stored names. Mongo does not refuse an unknown name, and Beanie does not either. Dict keys are not checked and not translated, on purpose: a dict can be a filter on a dict field with any key, and MongoDB does not refuse an unknown key, so Beanie does not either. This holds for the keys of a filter, of an update (`{"$set": {"price": 6}}` writes a field `price`, not `pr`) and of a raw pipeline. You are the one who knows what you mean. To have the stored name used for you, write the field: `Model.price == 5`, `Model.price` in `sort(...)`.
+A dict filter uses stored names. Mongo does not refuse an unknown name, and Beanie does not either. The one exception is the key `id` (also the start of a path, `id.tenant`, and inside `$and`, `$or` and `$nor`): in a filter and in an update it raises `QueryError`, because the id is stored as `_id`, unless a field of the model is stored under the name `id` (with `with_children=True`, of the model or of a child). The pipeline of `aggregate()` is not looked at; an update is checked, also one written as a pipeline. Dict keys are not checked and not translated, on purpose: a dict can be a filter on a dict field with any key, and MongoDB does not refuse an unknown key, so Beanie does not either. This holds for the keys of a filter, of an update (`{"$set": {"price": 6}}` writes a field `price`, not `pr`) and of a raw pipeline. You are the one who knows what you mean. To have the stored name used for you, write the field: `Model.price == 5`, `Model.price` in `sort(...)`.
 
 ### Static checking of expressions
 
@@ -303,7 +303,7 @@ A bad key (a tuple with a direction that is not 1 or -1, an empty name, any othe
 
 The name of a key is not checked against the fields of the model: a name the model does not have (`sort("nope")`) is sent as written and the server sorts by it, and a sub field of a dict (`sort("extra.k")`) works, because a sub field cannot be checked. This is on purpose: Beanie checks only what it can guarantee.
 
-The id of a document is stored as `_id`. The text `"id"` is not turned into `_id`: `sort("id")` raises `QueryError`. Write `"_id"` or `Product.id`. (If a field of your model is stored under the name `id`, the text `"id"` sorts by that field.)
+The id of a document is stored as `_id`. The text `"id"` is not turned into `_id`: `sort("id")` raises `QueryError`, and so does the key `"id"` of a dict filter or update. Write `"_id"` or `Product.id`. (If a field of your model is stored under the name `id`, the text `"id"` sorts by that field.)
 
 ### Changing the sort of a query
 

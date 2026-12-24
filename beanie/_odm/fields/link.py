@@ -11,7 +11,7 @@ from contextlib import contextmanager
 from contextvars import ContextVar
 from copy import deepcopy
 from enum import StrEnum
-from typing import Any, ForwardRef, Generic, TypeVar, get_args
+from typing import TYPE_CHECKING, Any, ForwardRef, Generic, TypeVar, get_args
 from uuid import UUID
 
 from bson import DBRef
@@ -48,6 +48,7 @@ from beanie._odm.utils.typing import (
 )
 from beanie.exceptions import (
     CollectionNotInitializedError,
+    LinkNotLoadedError,
     ModelError,
     UsageError,
 )
@@ -556,7 +557,30 @@ _DUMP = core_schema.wrap_serializer_function_ser_schema(
 # ------------------------------------------------------------------- Link
 
 
-class Link(Generic[T]):
+class _Unloaded:
+    """What `Link` and `BackLink` share: a name that they do not have is
+    refused with the way to load the target (it only raises; an exception to
+    the rule against dynamic attributes)."""
+
+    # not seen by type checkers: they keep refusing unknown attributes
+    if not TYPE_CHECKING:
+
+        def __getattr__(self, name):
+            # `__dict__`, not the attribute: a copy or an unpickle asks for
+            # names before the object is filled
+            target = self.__dict__.get("document_class")
+            kind = type(self).__name__
+            of = f"[{target.__name__}]" if target is not None else ""
+            raise LinkNotLoadedError(
+                f"{kind!r} object has no attribute {name!r}: a {kind}{of} "
+                "that is not loaded is not the document.",
+                hint="Read with fetch_links=True, or await "
+                "doc.fetch_link(Model.field) on the document that holds the "
+                "link. A link whose target is gone stays unloaded.",
+            )
+
+
+class Link(_Unloaded, Generic[T]):
     """A lazy reference to a document of another class: `ref` is the
     `DBRef`, `document_class` the class of the target."""
 
@@ -887,7 +911,7 @@ class Link(Generic[T]):
 # --------------------------------------------------------------- BackLink
 
 
-class BackLink(Generic[T]):
+class BackLink(_Unloaded, Generic[T]):
     """The virtual other end of a `Link`: never stored, it holds the class of
     the documents that link here."""
 

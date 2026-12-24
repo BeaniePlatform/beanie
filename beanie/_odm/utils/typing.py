@@ -78,6 +78,13 @@ def get_model_fields(model: Any) -> dict[str, Any]:
     return owner.model_fields
 
 
+def stored_names(model: Any) -> set[str]:
+    """The names under which the model keeps its fields in the database."""
+    return {
+        info.alias or name for name, info in get_model_fields(model).items()
+    }
+
+
 class _Route(NamedTuple):
     """How one field is reached: the attribute that holds it on the model and
     the key it is stored under."""

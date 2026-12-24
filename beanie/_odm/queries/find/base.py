@@ -41,6 +41,7 @@ from beanie._odm.queries.scope import (
     refuse_restore_without_soft_delete,
     restore_update,
     scope_filter,
+    scoped_stored_names,
 )
 from beanie._odm.queries.session import SessionQueryInterface
 from beanie._odm.queries.spec import QuerySpec
@@ -63,6 +64,7 @@ from beanie._odm.utils.query_checks import (
     check_projection_model,
     check_raw_and_on_error,
     check_raw_projection,
+    refuse_id_in_filter,
     refuse_on_conflict,
     require_bool,
 )
@@ -196,20 +198,13 @@ class FindQuery(
         stores the field under: `id` is stored as `_id`, and the Python name
         of a field with an alias is stored as the alias. A name that is also
         the stored name of a field is not in the table."""
-        stored = self._stored_names()
+        stored = scoped_stored_names(self.document_model, self.spec.scope)
         renamed = {"id": "_id"}
         for name, info in get_model_fields(self.document_model).items():
             if info.alias and info.alias != name:
                 renamed[name] = info.alias
         return {
             name: new for name, new in renamed.items() if name not in stored
-        }
-
-    def _stored_names(self) -> set[str]:
-        """The names under which the model keeps its fields in the database."""
-        return {
-            info.alias or name
-            for name, info in get_model_fields(self.document_model).items()
         }
 
     UpdateQueryType: type[UpdateQuery | UpdateMany | UpdateOne] = UpdateQuery
@@ -309,6 +304,10 @@ class FindQuery(
         ).encode(combined_query)
         from beanie._encryption._rows import encrypt_filter
 
+        refuse_id_in_filter(
+            encoded,
+            scoped_stored_names(self.document_model, self.spec.scope),
+        )
         encoded = encrypt_filter(self.document_model, encoded)
         check_text_place(encoded)
         if not for_write and not self.spec.fetch_links:
@@ -337,6 +336,11 @@ class FindQuery(
         query, and writes by those ids, so the options stay with that read. An
         option given in the write call wins over the one of the query."""
         handed = self._hand_database_to(query)
+        # the classes the query reads decide which names a write can use
+        handed = cast(
+            WriteQuery,
+            handed._with_spec(handed.spec.replace(scope=self.spec.scope)),
+        )
         if handed.selection is not None:
             return handed
         return cast(

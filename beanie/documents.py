@@ -187,12 +187,14 @@ from beanie._odm.utils.parsing import (
 from beanie._odm.utils.pre_init_links import refuse_before_init
 from beanie._odm.utils.pristine import repair_inherited_defaults
 from beanie._odm.utils.query_checks import (
+    refuse_id_in_update,
     refuse_id_mutation,
     refuse_on_conflict,
     require_bool,
 )
 from beanie._odm.utils.typing import (
     extract_id_class,
+    stored_names,
 )
 from beanie._odm.utils.write_guards import refuse_unsaved
 from beanie._odm.write_call import (
@@ -1771,11 +1773,8 @@ class Document(
         **pymongo_kwargs: Any,
     ) -> Self:
         require_bool("ignore_revision", ignore_revision)
-        stored_names = {
-            info.alias or name
-            for name, info in type(self).model_fields.items()
-        }
-        refuse_id_mutation(args, stored_names=stored_names)
+        refuse_id_in_update(args, stored_names(type(self)))
+        refuse_id_mutation(args)
         refuse_on_conflict(pymongo_kwargs, "update(), set() or inc()")
         with bound_to(self) as bound:
             check_on_hook_error(on_hook_error)

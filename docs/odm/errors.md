@@ -110,6 +110,12 @@ You gave Beanie something it cannot use.
 | `SearchIndexConflictError` | An index of the same name exists with another definition. |
 | `ReplaceError`, `ApplyChangesError`, `MigrationError` | The write or the migration could not be done in this state. |
 
+## A link that is not loaded
+
+| Error | Meaning |
+|---|---|
+| `LinkNotLoadedError` | A field or a method of the target was read from a `Link` or a `BackLink` that is not loaded. It is a `BeanieError` and an `AttributeError`. See [Relations](relations.md#reading-links). |
+
 ## ExternalError
 
 The database or a service outside Beanie refused or failed.
@@ -384,6 +390,7 @@ Every error class has a `beanie_code` of its own, written in the class. The code
 | `jwks_unavailable` | `JWKSUnavailableError` |
 | `jwt_setup` | `JWTSetupError` |
 | `last_sign_in_method` | `LastSignInMethodError` |
+| `link_not_loaded` | `LinkNotLoadedError` |
 | `link_target_not_listed` | `LinkTargetNotListedError` |
 | `logout_token` | `LogoutTokenError` |
 | `malformed_query` | `MalformedQueryError` |

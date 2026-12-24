@@ -8,6 +8,7 @@ import re
 import subprocess
 import sys
 import uuid
+import warnings
 from collections.abc import Iterable
 from datetime import datetime
 from decimal import Decimal
@@ -33,7 +34,7 @@ from pydantic import (
 )
 from pydantic.alias_generators import to_camel
 
-from beanie import Document
+from beanie import Document, View
 from beanie.actions import Insert, before_event
 from beanie.exceptions import BeanieError
 from beanie.fields import BackLink, Link, PydanticObjectId, Sensitive
@@ -790,6 +791,40 @@ def test_description_edge_cases_config_shadow_literals_and_types():
     shadow = problems_of(ShadowDoc)
     assert "attribute of a document" in shadow["ShadowDoc.save"]
     assert "attribute of a document" in shadow["ShadowDoc.model_thing"]
+
+    with warnings.catch_warnings():
+        warnings.filterwarnings("ignore", "Field name", UserWarning)
+
+        class CountingDoc(Document):
+            count: int = 0
+            max: int = 0
+
+        class CountingView(View):
+            count: int = 0
+
+            class Settings:
+                source = CountingDoc
+                pipeline = [{"$count": "count"}]
+
+    refused = problems_of(CountingDoc)
+    assert "attribute of a document" in refused["CountingDoc.count"]
+    assert "attribute of a document" in refused["CountingDoc.max"]
+    described = describe_models([CountingView]).data["models"][0]
+    assert [field["name"] for field in described["fields"]] == ["count"]
+    with pytest.warns(UserWarning, match="shadows an attribute"):
+        breaking_view = type(View)(
+            "BreakingView",
+            (View,),
+            {
+                "__annotations__": {"find_one": int, "get_settings": int},
+                "find_one": 0,
+                "get_settings": 0,
+                "__module__": __name__,
+            },
+        )
+    breaking = problems_of(breaking_view)
+    assert "attribute of a document" in breaking["BreakingView.find_one"]
+    assert "attribute of a document" in breaking["BreakingView.get_settings"]
 
     class NoneFieldDoc(Document):
         empty: None = None

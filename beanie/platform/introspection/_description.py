@@ -58,6 +58,7 @@ from beanie._odm.fields import BackLink, Link
 from beanie._odm.fields.sensitive import sensitive_fields
 from beanie._odm.fields.sensitive_value import inner_type, is_sensitive
 from beanie._odm.stored_keys import HIDDEN_FIELDS
+from beanie._odm.utils.init.model_checks import document_method_names
 from beanie._sensitive import _collection_of
 from beanie.documents import Document, View
 from beanie.exceptions import ModelDescriptionError
@@ -100,9 +101,7 @@ def _is_custom_id(name: str, info: Any) -> bool:
 
 def _instance_attributes(*classes: type) -> frozenset[str]:
     """The methods and properties a document or a model has on each instance.
-    A field of the same name would hide them there. A class method is left
-    out (`count`, `find`, `max` are common names of fields, and a field does
-    not hide a class method)."""
+    A field of the same name would hide them there."""
     found: set[str] = set()
     for cls in classes:
         for name in dir(cls):
@@ -116,14 +115,9 @@ def _instance_attributes(*classes: type) -> frozenset[str]:
     return frozenset(found)
 
 
-# Names a field must not take: the fields of every document, the settings
-# class and every method or property of a document or a model on its
-# instances (a field of the same name would hide it on the class).
-#
-# A class method that Beanie calls from inside (a field of the same name breaks
-# those calls once the class is set up) is reserved too. The common names
-# `count`, `find`, `get`, `max`, `min`, `sum` and `all` are NOT reserved: a field
-# of that name hides the method on the class, as it does on a class of your own.
+# Class methods that Beanie calls from inside: a field of a View (or of a
+# model in one) with such a name breaks those calls. A Document takes no name
+# of a method at all (`document_method_names`).
 _CALLED_BY_BEANIE = frozenset(
     {
         "find_all",
@@ -132,7 +126,6 @@ _CALLED_BY_BEANIE = frozenset(
         "aggregate",
         "distinct",
         "get_pymongo_collection",
-        "get_motor_collection",
         "get_settings",
         "get_collection_name",
         "get_model_type",
@@ -151,10 +144,13 @@ _CALLED_BY_BEANIE = frozenset(
         "use_state_management",
     }
 )
+# Names a field must not take: the fields of every document, the settings
+# class, every method or property of a document or a model on its instances
+# (a field of the same name would hide it on the class) and the names above.
 RESERVED_FIELDS = (
     frozenset({"id", *HIDDEN_FIELDS, "Settings"})
     | _instance_attributes(Document, BaseModel)
-    | (_CALLED_BY_BEANIE & frozenset(dir(Document)))
+    | (_CALLED_BY_BEANIE & document_method_names())
     # the name groups of a document: the prefix is Beanie's
     | frozenset(name for name in dir(Document) if name.startswith("beanie_"))
 )
@@ -290,10 +286,13 @@ class _CodeFinder:
                 "model_config has json_encoders (code on every read)",
             )
 
-    def check_field(self, name: str, info: FieldInfo, where: str) -> None:
-        if name in RESERVED_FIELDS - _SKIPPED or name.startswith(
-            ("model_", "beanie_")
-        ):
+    def check_field(
+        self, cls: type, name: str, info: FieldInfo, where: str
+    ) -> None:
+        reserved = RESERVED_FIELDS - _SKIPPED
+        if issubclass(cls, Document):
+            reserved |= document_method_names()
+        if name in reserved or name.startswith(("model_", "beanie_")):
             self.problem(
                 where,
                 "the field name is the name of an attribute of a document "
@@ -644,7 +643,7 @@ class _Describer:
         self, cls: type, name: str, info: FieldInfo, sensitive: bool
     ) -> dict[str, Any]:
         where = f"{cls.__name__}.{name}"
-        self._code_finder.check_field(name, info, where)
+        self._code_finder.check_field(cls, name, info, where)
         tree = self._type_tree.build(info.annotation, where)
         if sensitive:
             tree = _hide_values(tree)

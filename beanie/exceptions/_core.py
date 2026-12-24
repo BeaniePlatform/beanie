@@ -327,6 +327,17 @@ class AnchorNotFoundError(NotFoundError):
     beanie_code = "anchor_not_found"
 
 
+# A link that is not loaded
+
+
+class LinkNotLoadedError(BeanieError, AttributeError):
+    """A field or a method of the target was read from a `Link` or a
+    `BackLink` that is not loaded. It is also an `AttributeError`, so
+    `hasattr` and `getattr(link, "name", None)` keep answering."""
+
+    beanie_code = "link_not_loaded"
+
+
 # Wrong state
 
 

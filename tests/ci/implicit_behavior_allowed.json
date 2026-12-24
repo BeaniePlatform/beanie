@@ -30,6 +30,13 @@
    "decision": "allowed exception, Roman 2026-12-09 (BEANI-744 row 6, answer A): the link-cycle ContextVar stays, because pydantic cannot tell a nested serializer what is above it"
   },
   {
+   "file": "beanie/_odm/fields/link.py",
+   "kind": "__getattr__",
+   "name": "",
+   "count": 1,
+   "decision": "BT-263 #1422 A (Roman 2026-12-24): a raise-only __getattr__ on Link and BackLink (explicit exception to design rule 5) that raises LinkNotLoadedError; it never returns or changes anything"
+  },
+  {
    "file": "beanie/_odm/fields/reference.py",
    "kind": "__getattr__",
    "name": "",

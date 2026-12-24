@@ -157,6 +157,13 @@ house.door.lock.key  # "k1"
 
 If a target no longer exists, the field keeps its `Link` object instead of a document.
 
+A `Link` or a `BackLink` is not the document. A field or a method of the target read from one raises `LinkNotLoadedError`, which is also an `AttributeError`, so `hasattr` and `getattr(link, "name", None)` still answer. Read with `fetch_links=True`, or load the field with `await house.fetch_link(House.door)`.
+
+```python
+house = await House.get(house_id)
+house.door.height  # raises LinkNotLoadedError
+```
+
 ### How deep to load
 
 Linked documents can have links of their own. Beanie follows them up to `max_nesting_depth` levels, 3 by default. The value of the model is a ceiling. Change it in the model settings. A query can only lower it, never raise it: with `max_nesting_depth = 1` a query with `nesting_depth=5` still loads one level. Lower the depth for one query:

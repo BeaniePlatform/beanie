@@ -27,6 +27,7 @@ This guide covers everything you need to upgrade a project from Beanie 2.2.0 to 
 - **`motor` removed**: Use `pymongo.AsyncMongoClient` (`pymongo>=4.18.3`) and the companion `beanie-core` Rust wheel.
 - **Keyword-only `init_beanie` flags**: `document_models` is the second positional parameter; `connection_string` and all flags (`allow_index_dropping`, `v2_compatibility`, `on_view_change`, ...) are keyword-only.
 - **Strict startup validation**: Duplicate initialized `Document` class names, bare `id: Any`, nested `Annotated[T, Indexed(T, ...)]`, and non-`is_root` subclasses omitting `Settings.name` under a named ancestor now raise `InitError` or `ModelError`.
+- **Field names of methods**: A `Document` field named like one of its methods (`count`, `save`, `find`, ...) raises `InitError`; rename it and keep the stored name with `Field(alias=...)`.
 - **View drift detection**: `init_beanie()` defaults to `on_view_change=ViewChange.RAISE` (`ViewChangedError`) when a stored view differs from its declared `View` class.
 
 === "Beanie 2.x"
@@ -85,6 +86,7 @@ This guide covers everything you need to upgrade a project from Beanie 2.2.0 to 
 ### 3. Queries, Operators & Aggregations
 
 - **Immutable queries** (**Silent**): Every query step (`find()`, `sort()`, `skip()`, `limit()`, `project()`) returns a new query object; bare calls without assignment do nothing.
+- **The key `id` in a dict**: A dict filter or update with the key `id` raises `QueryError` (the id is stored as `_id`), unless a field is stored under the name `id`.
 - **No truthiness on queries or expressions**: Evaluating `bool(query)` on an unawaited async query or `bool(Model.field == value)` raises `QueryError`.
 - **`sort` / `skip` / `limit` on writes**: `update()`, `delete()`, and `upsert()` on a query with `sort`/`skip`/`limit` now apply only to the selected documents.
 - **No `upsert=True` on `Document.update()`**: Instance `doc.update(..., upsert=True)` raises `UsageError`; use `doc.save()` or `Model.find_one(...).upsert(...)`.
@@ -361,6 +363,65 @@ await doc.set({"_id": new_id})  # raises QueryError
 ```
 
 What to do: do not modify `_id` in place; insert a new document with the desired `id` and delete the old one if a key must change.
+
+### The key `id` in a dict filter or update raises `QueryError`
+
+Who hits it: code that writes the text `"id"` (or a path that starts with it, such as `"id.tenant"`) as a key of a dict filter or of an update, also inside `$and`, `$or` and `$nor`, while no field of the model is stored under the name `id`.
+
+Old (2.2.0):
+
+```python
+# The key went to MongoDB as written: it matched nothing, and an update
+# added a field named "id" to the rows.
+await Product.find_one({"id": product.id})  # None
+await Product.find_all().update({"$set": {"id": product.id}})
+```
+
+New (3.0):
+
+```python
+await Product.find_one({"id": product.id})  # raises QueryError
+```
+
+What to do: write `"_id"` or the model field, for example `Product.id == product.id`.
+
+Rows that 2.x updates gave a stray `id` field keep it. You can remove it with the driver collection, once, but only in a collection where **no** model stores a field as `id`: a collection can be shared (a child of an `is_root` model, or another model with the same collection name), and the clean-up would delete the data of that field. List every model of the collection in `models`; the check leaves the collection alone if one of them stores `id`:
+
+```python
+# every model that reads or writes this collection, children included
+models = [Product]
+if not any(
+    (field.alias or name) == "id"
+    for model in models
+    for name, field in model.model_fields.items()
+):
+    await Product.get_pymongo_collection().update_many(
+        {"id": {"$exists": True}}, {"$unset": {"id": ""}}
+    )
+```
+
+### A field with the name of a Document method stops init_beanie
+
+Who hits it: a `Document` with a field named like one of its methods, such as `count`, `save`, `insert`, `find`, `set`, `delete`, `max` or `min`.
+
+Old (2.2.0):
+
+```python
+class Counter(Document):
+    count: int = 0
+
+
+await init_beanie(database, [Counter])  # accepted
+await Counter.count()  # TypeError: the field stands where the method was
+```
+
+New (3.0):
+
+```python
+await init_beanie(database, [Counter])  # raises InitError
+```
+
+What to do: rename the field and keep the stored name with an alias, so that the data needs no migration: `total: int = Field(default=0, alias="count")`.
 
 ### Evaluating `bool(query)` on an unawaited async query raises `QueryError`
 

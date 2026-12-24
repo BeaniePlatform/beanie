@@ -51,41 +51,78 @@ def refuse_unawaited_query(query: object, problem: str) -> QueryError:
     )
 
 
-def _refuse_id_key(key: object, forbidden: frozenset[str]) -> None:
-    name = str(key)
-    if name.split(".", 1)[0] in forbidden:
+ID_HINT = (
+    "the id of a document is stored as '_id': write '_id' or the model "
+    "field (for example Product.id)"
+)
+
+
+def refuse_id_name(
+    name: str,
+    stored_names: Collection[str],
+    subject: str,
+    example: str = "Model.id",
+) -> None:
+    """The text `id` (also as the start of a path, `id.x`) is not turned into
+    `_id`, so it is refused unless a field is stored under the name `id`."""
+    if name.split(".", 1)[0] == "id" and "id" not in stored_names:
         raise QueryError(
-            f"cannot modify {name!r} in a document update: the document _id "
-            "is immutable",
-            hint="Remove '_id' / 'id' from the update expression; to store a "
-            "document under a new _id, insert a new document instead.",
+            f"{subject} {name!r} is refused: {ID_HINT}",
+            hint=f"Use '_id' or the model field, for example {example}.",
         )
 
 
-def refuse_id_mutation(
-    expressions: Sequence[object],
-    stored_names: Collection[str] | None = None,
+def refuse_id_in_filter(
+    criteria: Mapping[Any, Any], stored_names: Collection[str]
 ) -> None:
-    """Refuse update expressions that target `_id` or the Python `id` alias."""
-    forbidden = (
-        frozenset({"_id"})
-        if stored_names is not None and "id" in stored_names
-        else frozenset({"_id", "id"})
-    )
+    """`refuse_id_name` for the keys of a filter, also inside `$and`, `$or`
+    and `$nor`."""
+    for key, value in criteria.items():
+        name = str(key)
+        if name in ("$and", "$or", "$nor") and isinstance(value, list | tuple):
+            for inner in value:
+                if isinstance(inner, Mapping):
+                    refuse_id_in_filter(inner, stored_names)
+        else:
+            refuse_id_name(name, stored_names, "the filter key")
+
+
+def _update_targets(expressions: Sequence[object]) -> Iterator[str]:
+    """The names of the fields that update expressions (operators, dicts and
+    pipelines) write to."""
     for expr in expressions:
         if isinstance(expr, list):
-            refuse_id_mutation(expr, stored_names=stored_names)
+            yield from _update_targets(expr)
         elif isinstance(expr, Mapping):
             for op, body in expr.items():
                 if isinstance(body, Mapping):
                     for field_key, field_val in body.items():
-                        _refuse_id_key(field_key, forbidden)
+                        yield str(field_key)
                         if op == "$rename":
-                            _refuse_id_key(field_val, forbidden)
+                            yield str(field_val)
                 elif op == "$unset":
                     targets = body if isinstance(body, list) else [body]
-                    for target in targets:
-                        _refuse_id_key(target, forbidden)
+                    yield from map(str, targets)
+
+
+def refuse_id_in_update(
+    expressions: Sequence[object], stored_names: Collection[str]
+) -> None:
+    """`refuse_id_name` for the fields that an update writes to."""
+    for name in _update_targets(expressions):
+        refuse_id_name(name, stored_names, "the update field")
+
+
+def refuse_id_mutation(expressions: Sequence[object]) -> None:
+    """Refuse update expressions of a document that target `_id`."""
+    for name in _update_targets(expressions):
+        if name.split(".", 1)[0] == "_id":
+            raise QueryError(
+                f"cannot modify {name!r} in a document update: the document "
+                "_id is immutable",
+                hint="Remove '_id' from the update expression; to store a "
+                "document under a new _id, insert a new document instead.",
+            )
 
 
 def check_count(method: str, n: object) -> None:

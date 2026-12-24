@@ -33,6 +33,7 @@ from beanie._odm.utils.init.link_detector import LinkDetector
 from beanie._odm.utils.init.model_checks import (
     check_hidden_marker,
     check_id_annotation,
+    check_method_names,
     check_nested_links,
     check_reserved_prefix,
     check_stored_file_rules,
@@ -350,6 +351,7 @@ class DocumentInitializer:
         check_id_annotation(cls)
         check_hidden_marker(cls, self.ignore_hidden_marker)
         check_reserved_prefix(cls)
+        check_method_names(cls)
         check_nested_links(cls)
         check_stored_file_rules(cls)
         check_task_settings(cls)

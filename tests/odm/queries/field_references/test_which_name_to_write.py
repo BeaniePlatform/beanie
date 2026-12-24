@@ -1,5 +1,5 @@
 """Which name to write (docs/odm/find.md): the keys of a dict filter go to
-MongoDB as written, the field expression uses the stored name for you, and
+MongoDB as written (only the text `id` is refused), the field expression uses the stored name for you, and
 `distinct` refuses the Python name of an aliased field."""
 
 import pytest
@@ -42,8 +42,9 @@ async def test_a_python_name_with_an_alias_is_sent_as_written(database):
     assert await Priced.find({"pr": 5}).count() == 1
 
 
-async def test_the_text_id_is_sent_as_written(database):
-    assert await Priced.find({"id": 1}).to_list() == []
+async def test_the_text_id_is_refused(database):
+    with pytest.raises(QueryError, match="stored as '_id'"):
+        await Priced.find({"id": 1}).to_list()
 
 
 async def test_find_one_does_not_refuse_either(database):
