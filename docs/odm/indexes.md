@@ -120,7 +120,7 @@ IndexModelField.list_to_index_model(
 
 ## Index on several fields
 
-Declare it in `Settings.indexes` with a pymongo `IndexModel`:
+Declare it in `beanie_config = DocumentConfig(indexes=[...])` with a pymongo `IndexModel`:
 
 ```python
 import pymongo
@@ -147,9 +147,9 @@ class Booking(Document):
     )
 ```
 
-Use `Settings.indexes` for any option that `Indexed()` cannot express. Give the index a `name`, so you can find it later. Two entries of one list with the same name are refused by `init_beanie()` with a `ModelError` (`two indexes of Booking are named 'room_starts_at'`, hint `Give each index its own name.`); an index is never dropped silently.
+Use `beanie_config = DocumentConfig(indexes=[...])` for any option that `Indexed()` cannot express. Give the index a `name`, so you can find it later. Two entries of one list with the same name are refused by `init_beanie()` with a `ModelError` (`two indexes of Booking are named 'room_starts_at'`, hint `Give each index its own name.`); an index is never dropped silently.
 
-For indexes that need no extra options, `Settings.indexes` also accepts the 2.x shorthand forms (a bare field name for an ascending index, a list of `(field, direction)` pairs, or a `{field: direction}` dict) alongside `IndexModel`. Options such as `name` or `unique=True` need `IndexModel`:
+For indexes that need no extra options, `DocumentConfig.indexes` also accepts the 2.x shorthand forms (a bare field name for an ascending index, a list of `(field, direction)` pairs, or a `{field: direction}` dict) alongside `IndexModel`. Options such as `name` or `unique=True` need `IndexModel`:
 
 ```python
 class Reservation(Document):
@@ -159,20 +159,21 @@ class Reservation(Document):
     created: str = ""
     slug: str = ""
 
-    class Settings:
-        indexes = [
+    beanie_config = DocumentConfig(
+        indexes=[
             "code",
             [("room", 1), ("starts_at", -1)],
             {"created": -1},
             IndexModel([("slug", 1)], name="by_slug", unique=True),
         ]
+    )
 ```
 
-An entry of `Settings.indexes` and an `Indexed(...)` mark on the same field with the same keys are one index: the entry of `Settings.indexes` wins, and a warning is logged when the options differ. The same field in another direction (`("room", 1)` and `("room", -1)`) is a second index.
+An entry of `DocumentConfig.indexes` and an `Indexed(...)` mark on the same field with the same keys are one index: the entry of `DocumentConfig.indexes` wins, and a warning is logged when the options differ. The same field in another direction (`("room", 1)` and `("room", -1)`) is a second index.
 
 ## Indexes in child classes
 
-A child class that has no `Settings` class uses the one of its parent, with its indexes. A child that defines its own `Settings` class does not get the `indexes` list of the parent. Set `merge_indexes = True` in it to add the indexes of all parent classes to its own (the `class_key` of a class family is the one setting a child keeps without asking, see [Inheritance](inheritance.md#your-own-class-id)):
+A child class that has no `beanie_config` uses the one of its parent, with its indexes. A child that defines its own `beanie_config` does not get the `indexes` list of the parent. Set `merge_indexes=True` in `DocumentConfig(...)` to add the indexes of all parent classes to its own (the `class_key` of a class family is the one setting a child keeps without asking, see [Inheritance](inheritance.md#your-own-class-id)):
 
 ```python
 class Base(Document):
@@ -189,7 +190,7 @@ class Child(Base):
     beanie_config = DocumentConfig(merge_indexes=True)
 ```
 
-`Child` then has the indexes from `Base`, including `kind_name`, and any you list in its own `Settings`. When both declare an index with the same keys or the same name, the nearer class wins and a warning is logged when the options differ; an index on the same field in another direction is a second index. See [Inheritance](inheritance.md).
+`Child` then has the indexes from `Base`, including `kind_name`, and any you list in its own `beanie_config`. When both declare an index with the same keys or the same name, the nearer class wins and a warning is logged when the options differ; an index on the same field in another direction is a second index. See [Inheritance](inheritance.md).
 
 ## Indexes of a class family
 
@@ -235,9 +236,9 @@ stats = await Article.index_usage(max_time_ms=5000)
 
 `init_beanie()` creates the indexes that are missing. It does not touch indexes that are in the database but not in the model.
 
-If you change the options of an index that already exists, MongoDB refuses to create the new version: you get pymongo's `OperationFailure` with code 86 (the database holds an index with the same name and other options). An index you made by hand on the same keys under another name gives the same error with code 85. A unique index that the data breaks gives a `DuplicateKeyError` with code 11000. All three are also errors of Beanie (`ExternalError`) with a text that names the indexes and the collection and no value of your data. For code 85 and 86 the hint tells you to start once with `allow_index_dropping=True`; for code 11000 it tells you to change or remove the documents that repeat the value, or to make the index not unique.
+If you change the options of an index that already exists, MongoDB refuses to create the new version: you get pymongo's `OperationFailure` with code 86 (the database holds an index with the same name and other options). An index you made by hand on the same keys under another name gives the same error with code 85. A unique index that the data breaks gives a `DuplicateKeyError` with code 11000. An invalid index specification or incompatible options (such as mixing `partialFilterExpression` and `sparse=True`) gives an `OperationFailure` with code 67. All four are also errors of Beanie (`ExternalError`) with `database` and `collection` set, a text that names the indexes and the collection, and no value of your data. For code 85 and 86 the hint tells you to start once with `allow_index_dropping=True`; for code 11000 it tells you to change or remove the documents that repeat the value, or to make the index not unique; for code 67 it tells you to check the index keys and options in the model declaration (`__cause__` holds the server reason).
 
-With `allow_index_dropping=True` Beanie drops the indexes that are not in the model and creates the new ones.
+With `allow_index_dropping=True` Beanie builds non-colliding new indexes first, replaces colliding indexes one by one (dropping only the blocking index before rebuilding it), and drops remaining undeclared indexes only after all new indexes succeed. If building a replacement for a colliding index fails after its previous version was dropped, non-colliding and other obsolete indexes stay intact, and the raised error and its hint name the colliding index(es) that were already dropped.
 
 ```python
 await init_beanie(
@@ -247,4 +248,4 @@ await init_beanie(
 )
 ```
 
-Dropping an index also removes any other index you created by hand on that collection. This includes a compound index that holds `_id`, for example on `a` and `_id`, if no model declares it. Only the default index on `_id` alone is never dropped. A compound index that holds `_id` and that the model declares is matched with the declaration and is not created again at every start. Use the option for a single start, then remove it. To manage indexes yourself, pass `skip_indexes=True`. See [Initialization](init.md).
+Dropping an index also removes any other index you created by hand on that collection. This includes a compound index that holds `_id`, for example on `a` and `_id`, if no model declares it. The default index on `_id` alone and MongoDB's server-made time-series index (`<meta_field>_1_<time_field>_1`) are never dropped. A compound index that holds `_id` and that the model declares is matched with the declaration and is not created again at every start. Use the option for a single start, then remove it. To manage indexes yourself, pass `skip_indexes=True`. See [Initialization](init.md).
