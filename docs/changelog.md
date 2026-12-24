@@ -2,6 +2,16 @@
 
 Beanie project
 
+## [2.3.0] - 2026-12-24
+### Python 3.14 and 3.15
+- `requires-python` is now `>=3.10,<3.16`; both versions are tested in CI. On Python 3.15 Pydantic 2.14 or newer is needed, as earlier releases do not support it.
+
+### Lazy parsing is built into Beanie
+- The `lazy-model` package is deprecated and no longer a dependency of Beanie: its code now lives in `beanie.odm.lazy_parsing`. Queries with `lazy_parse=True` behave as before.
+- `isinstance(doc, lazy_model.LazyModel)` no longer matches Beanie documents. If your code imports `lazy_model` itself, install `lazy-model` explicitly.
+
+[2.3.0]: https://pypi.org/project/beanie/2.3.0
+
 ## [2.2.1] - 2026-12-23
 ### Security
 - Prevent NoSQL operator injection (CWE-943) in typed field comparison operators (`Eq`, `NE`, `GT`, `GTE`, `LT`, `LTE`): refuse mappings and Pydantic models dumping to mappings with top-level `$`-prefixed keys. Reported by Gavin Blacklock (Epsilon0xCell).

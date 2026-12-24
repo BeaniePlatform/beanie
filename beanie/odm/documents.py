@@ -13,7 +13,6 @@ from typing import (
 from uuid import UUID, uuid4
 
 from bson import DBRef
-from lazy_model import LazyModel
 from pydantic import (
     ConfigDict,
     Field,
@@ -64,6 +63,7 @@ from beanie.odm.interfaces.find import FindInterface
 from beanie.odm.interfaces.getters import OtherGettersInterface
 from beanie.odm.interfaces.inheritance import InheritanceInterface
 from beanie.odm.interfaces.setters import SettersInterface
+from beanie.odm.lazy_parsing import LazyModel
 from beanie.odm.models import (
     InspectionError,
     InspectionResult,
