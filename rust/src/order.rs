@@ -130,13 +130,13 @@ fn key_of_object(py: Python<'_>, object: &Bound<'_, PyAny>) -> PyResult<Key> {
             magnitude: trimmed(magnitude.extract()?),
         })));
     }
-    if let Ok(text) = object.downcast::<PyString>() {
+    if let Ok(text) = object.cast::<PyString>() {
         let encoded = text.call_method1("encode", ("utf-8", "surrogatepass"))?;
         return Ok(Key::Text(1, encoded.extract()?));
     }
     if object.is_instance(&binary_class(py)?)? {
         let subtype = object.getattr("subtype")?.extract::<i64>()?;
-        let bytes = object.downcast::<PyBytes>()?.as_bytes().to_vec();
+        let bytes = object.cast::<PyBytes>()?.as_bytes().to_vec();
         return Ok(Key::Binary(subtype, bytes));
     }
     if object.is_instance(&datetime_class(py)?)? {

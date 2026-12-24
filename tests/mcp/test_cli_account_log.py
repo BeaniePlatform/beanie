@@ -206,7 +206,7 @@ def test_the_docs_say_the_command_line_writes_the_same_entries() -> None:
         encoding="utf-8"
     )
     assert (
-        "write the same entries, with no user and `by: command line`" in page
+        "write the same entries with `by: command line` and no user" in page
     )
 
 
@@ -215,7 +215,7 @@ def test_the_docs_say_the_command_line_ignores_history_false() -> None:
         encoding="utf-8"
     )
     assert (
-        "always write their entries and ignore `history = false`: only the panel refuses account changes when the history is off"
+        "CLI commands always log and ignore `history = false`"
         in page
     )
 

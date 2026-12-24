@@ -95,7 +95,7 @@ mfa = MFA(
     issuer="Acme",
     passkeys=PasskeySettings(
         rp_id="example.com",
-        origins=["https://example.com"],
+        origins=("https://example.com",),
     ),
 )
 ```

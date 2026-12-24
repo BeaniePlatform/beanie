@@ -3,8 +3,7 @@ from abc import ABC, abstractmethod
 from datetime import timedelta
 from typing import Any
 
-import bson
-from bson import CodecOptions
+from bson.codec_options import DEFAULT_CODEC_OPTIONS, CodecOptions
 
 from beanie._odm.cache import CacheRead
 from beanie.cache._codec import decode_value, encode_value
@@ -57,15 +56,18 @@ class VersionedCache(ABC):
             )
         self.expiration_time = expiration_time
         self._safe = SafeAccess(type(self).__name__)
-        self._codecs: dict[str, CodecOptions] = {}
+        self._codecs: dict[str, CodecOptions[Any]] = {}
 
-    def bind_codec_options(self, scope: str, options: CodecOptions) -> None:
+    def bind_codec_options(
+        self, scope: str, options: CodecOptions[Any]
+    ) -> None:
         """Beanie calls this every time a scope is used: the BSON options of the
         collection the scope comes from."""
         self._codecs[scope] = options
 
-    def _codec(self, scope: str) -> CodecOptions:
-        return self._codecs.get(scope, bson.DEFAULT_CODEC_OPTIONS)
+    def _codec(self, scope: str) -> CodecOptions[Any]:
+        codec = self._codecs.get(scope)
+        return codec if codec is not None else DEFAULT_CODEC_OPTIONS
 
     @abstractmethod
     async def _read_pair(

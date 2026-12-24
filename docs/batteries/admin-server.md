@@ -63,7 +63,7 @@ A right of a role means what it says and nothing more: View is only a read. Expo
 
 A role can only lower what the panel's `--mode` and the database user allow - it can never raise them.
 
-- **Managing users (`Manage users`)**: Grants access to the Users page, where a person can only give what they hold. They can assign an existing role only if every collection, mode, right, and exclusion it grants is within their own roles. They cannot edit, delete, or reset the password of a user whose roles exceed theirs.
+- **Managing users (`Manage users`)**: Gives access to the Users page, where a person can only give what they hold. They can assign an existing role only if every collection, mode, right, and exclusion it grants is within their own roles. They cannot edit, delete, or reset the password of a user whose roles exceed theirs.
 - **Managing roles (administrators only)**: **Roles are created, changed, and deleted only by an administrator** (someone holding the built-in `ADMINISTRATOR` role). The Roles page and its buttons return `403` (`"Only an administrator can create, change and delete roles."`) to everyone else, including users with Manage users. What a role means is for administrators to decide; Manage users only assigns existing roles.
 - **No custom administrator role**: The role form, `beanie admin role create`, and `Accounts.create_role` refuse any other role that holds every right on every collection (`"the full set of rights belongs to the built-in role admin"`, with a hint to remove at least one right or use `admin`). A role with all but one right is allowed, and the name `admin` is reserved. Only the `ADMINISTRATOR` object makes a person an administrator.
 - **CLI and reserved rights**: CLI commands are run by an operator with database access and do not require panel rights. The `Manage roles` right is reserved for future use, unlocks nothing on its own, and is not offered in the role form.
@@ -188,7 +188,7 @@ READER = AccessRole(
     name="reader",
     mode=Mode.READ_ONLY,  # the most this person may do
     collections=Collections.NON_SENSITIVE,
-    rights={Right.READ, Right.QUERY},
+    rights=frozenset({Right.READ, Right.QUERY}),
 )
 
 
@@ -201,7 +201,7 @@ def who(request):
         user_id=str(
             user["id"]
         ),  # required stable id, e.g. user_id="u-123"
-        roles=[READER],  # Role objects: what this person may do
+        roles=(READER,),  # Role objects: what this person may do
     )
 
 

@@ -9,24 +9,332 @@ from __future__ import annotations
 
 import itertools
 import math
+from dataclasses import dataclass
+from datetime import UTC, datetime
 from decimal import Decimal
-from typing import Any
+from typing import Any, Literal
 
 from bson import Decimal128
 from markupsafe import Markup
+from pydantic import BaseModel
 
 from beanie import charts
 from beanie._cells import describe
 from beanie._numbers import number_of
+from beanie._odm import binding
+from beanie._sensitive import hidden_paths
 from beanie.platform.access._service import DataService
 from beanie.platform.admin._common import capped
 from beanie.platform.admin._numbers import plain_number
 
 SAMPLE_ABOVE = 50_000
 SAMPLE_SIZE = 10_000
+QUANTILE_SAMPLE = 5_000
+DISTINCT_CAP = 10_000
 TOP_VALUES = 10
 BUCKETS = 10
 NUMERIC = frozenset({"int", "long", "double", "decimal"})
+
+
+@dataclass(frozen=True, slots=True)
+class TopValue:
+    """One frequent value of a field with its count and share of sampled docs."""
+
+    text: str
+    full: str
+    count: int
+    share: float
+
+
+@dataclass(frozen=True, slots=True)
+class RangeSummary:
+    """Bounded numeric or date summary computed in Python for MongoDB 6/7/8."""
+
+    kind: Literal["numeric", "date"]
+    count: int
+    min: str
+    max: str
+    mean: str
+    p50: str
+    p95: str
+
+
+@dataclass(frozen=True, slots=True)
+class FieldDistribution:
+    """Bounded field value distribution for the Schema tab inline drawer."""
+
+    field: str
+    total: int
+    present: int
+    present_share: float
+    nulls: int
+    missing: int
+    sampled: bool
+    sample_size: int
+    protected: bool
+    distinct_count: int | None = None
+    distinct_capped: bool = False
+    top_values: tuple[TopValue, ...] = ()
+    numeric: RangeSummary | None = None
+    date: RangeSummary | None = None
+
+
+def _protected_paths(service: DataService, collection: str) -> frozenset[str]:
+    """Every stored path of `collection` marked `Sensitive[T]` or `Encrypted(...)`
+    across the collection's model, its inheritance family, and (for Views) its
+    source model."""
+    model = service.models.get(collection)
+    if model is None:
+        return frozenset()
+    protected: set[str] = set()
+    members: list[type[Any]] = [model]
+    family = binding.family_of(model)
+    members.extend(family.children.values())
+    source = getattr(getattr(model, "Settings", None), "source", None)
+    if isinstance(source, type) and issubclass(source, BaseModel):
+        members.append(source)
+    for member in members:
+        protected.update(hidden_paths(member))
+    return frozenset(protected)
+
+
+def is_protected_field(
+    service: DataService, collection: str, path: str
+) -> bool:
+    """True when `path` is, lies inside, or contains a `Sensitive[T]` or
+    `Encrypted(...)` field."""
+    for hidden in _protected_paths(service, collection):
+        if (
+            path == hidden
+            or path.startswith(f"{hidden}.")
+            or hidden.startswith(f"{path}.")
+        ):
+            return True
+    return False
+
+
+def _quantile(sorted_values: list[float], p: float) -> float:
+    """Linearly interpolated quantile on a non-empty sorted list of floats."""
+    if len(sorted_values) == 1:
+        return sorted_values[0]
+    pos = p * (len(sorted_values) - 1)
+    lo = math.floor(pos)
+    hi = math.ceil(pos)
+    if lo == hi:
+        return sorted_values[lo]
+    frac = pos - lo
+    return sorted_values[lo] + (sorted_values[hi] - sorted_values[lo]) * frac
+
+
+def _format_metric(value: float) -> str:
+    return plain_number(round(value, 6))
+
+
+def _summarize_numbers(values: list[Any]) -> RangeSummary | None:
+    nums = sorted(n for v in values if (n := number_of(v)) is not None)
+    if not nums:
+        return None
+    mean_val = sum(nums) / len(nums)
+    return RangeSummary(
+        kind="numeric",
+        count=len(nums),
+        min=_format_metric(nums[0]),
+        max=_format_metric(nums[-1]),
+        mean=_format_metric(mean_val),
+        p50=_format_metric(_quantile(nums, 0.5)),
+        p95=_format_metric(_quantile(nums, 0.95)),
+    )
+
+
+def _to_utc_timestamp(value: datetime) -> float:
+    aware = (
+        value.replace(tzinfo=UTC)
+        if value.tzinfo is None
+        else value.astimezone(UTC)
+    )
+    return aware.timestamp()
+
+
+def _format_utc_timestamp(ts: float) -> str:
+    return describe(datetime.fromtimestamp(ts, tz=UTC)).text
+
+
+def _summarize_dates(values: list[Any]) -> RangeSummary | None:
+    stamps = sorted(
+        _to_utc_timestamp(v) for v in values if isinstance(v, datetime)
+    )
+    if not stamps:
+        return None
+    mean_ts = sum(stamps) / len(stamps)
+    return RangeSummary(
+        kind="date",
+        count=len(stamps),
+        min=_format_utc_timestamp(stamps[0]),
+        max=_format_utc_timestamp(stamps[-1]),
+        mean=_format_utc_timestamp(mean_ts),
+        p50=_format_utc_timestamp(_quantile(stamps, 0.5)),
+        p95=_format_utc_timestamp(_quantile(stamps, 0.95)),
+    )
+
+
+async def _sample_values(
+    service: DataService,
+    collection: str,
+    ref: str,
+    match_stage: dict[str, Any],
+    *,
+    sample_size: int,
+    quantile_limit: int,
+) -> list[Any]:
+    page = await service.aggregate(
+        collection,
+        [
+            {"$limit": sample_size},
+            match_stage,
+            {"$limit": quantile_limit},
+            {"$group": {"_id": None, "values": {"$push": ref}}},
+        ],
+        limit=1,
+    )
+    if not page.documents:
+        return []
+    raw = page.documents[0].get("values")
+    return raw if isinstance(raw, list) else []
+
+
+async def compute_field_distribution(
+    service: DataService,
+    collection: str,
+    field: str,
+    *,
+    sample_size: int = SAMPLE_SIZE,
+) -> FieldDistribution:
+    """Compute bounded completeness, distinct count, top values, and numeric/date
+    summaries for one field. Never reads or returns values of `Sensitive[T]` or
+    `Encrypted(...)` fields."""
+    estimated = await service.estimated_count(collection)
+    ref = "$" + field
+    kinds = (
+        await service.aggregate(
+            collection,
+            [
+                {"$limit": sample_size},
+                {"$group": {"_id": {"$type": ref}, "n": {"$sum": 1}}},
+                {"$sort": {"n": -1}},
+            ],
+            limit=capped(service, 50),
+        )
+    ).documents
+    total = sum(int(k["n"]) for k in kinds)
+    missing = sum(int(k["n"]) for k in kinds if k["_id"] == "missing")
+    nulls = sum(int(k["n"]) for k in kinds if k["_id"] == "null")
+    present = total - missing
+    present_share = 100.0 * present / total if total else 0.0
+    sampled = (
+        estimated is not None and estimated > sample_size
+    ) or total >= sample_size
+
+    if is_protected_field(service, collection, field):
+        return FieldDistribution(
+            field=field,
+            total=total,
+            present=present,
+            present_share=present_share,
+            nulls=nulls,
+            missing=missing,
+            sampled=sampled,
+            sample_size=sample_size,
+            protected=True,
+        )
+
+    non_null_match: dict[str, Any] = {
+        "$match": {
+            "$expr": {"$not": {"$in": [{"$type": ref}, ["missing", "null"]]}}
+        }
+    }
+
+    distinct_rows = (
+        await service.aggregate(
+            collection,
+            [
+                {"$limit": sample_size},
+                non_null_match,
+                {"$group": {"_id": ref}},
+                {"$limit": DISTINCT_CAP + 1},
+                {"$count": "n"},
+            ],
+            limit=1,
+        )
+    ).documents
+    raw_distinct = int(distinct_rows[0]["n"]) if distinct_rows else 0
+    distinct_capped = raw_distinct > DISTINCT_CAP
+    distinct_count = DISTINCT_CAP if distinct_capped else raw_distinct
+
+    top_rows = (
+        await service.aggregate(
+            collection,
+            [
+                {"$limit": sample_size},
+                non_null_match,
+                {"$group": {"_id": ref, "n": {"$sum": 1}}},
+                {"$sort": {"n": -1, "_id": 1}},
+                {"$limit": TOP_VALUES},
+            ],
+            limit=capped(service, TOP_VALUES),
+        )
+    ).documents
+    top_values = tuple(
+        TopValue(
+            text=cell.text,
+            full=cell.full,
+            count=int(row["n"]),
+            share=100.0 * int(row["n"]) / total if total else 0.0,
+        )
+        for row in top_rows
+        for cell in (describe(row["_id"], table=True),)
+    )
+
+    quantile_limit = min(sample_size, QUANTILE_SAMPLE)
+    numeric_summary: RangeSummary | None = None
+    if any(k["_id"] in NUMERIC for k in kinds):
+        raw_nums = await _sample_values(
+            service,
+            collection,
+            ref,
+            {"$match": {"$expr": {"$isNumber": ref}}},
+            sample_size=sample_size,
+            quantile_limit=quantile_limit,
+        )
+        numeric_summary = _summarize_numbers(raw_nums)
+
+    date_summary: RangeSummary | None = None
+    if any(k["_id"] == "date" for k in kinds):
+        raw_dates = await _sample_values(
+            service,
+            collection,
+            ref,
+            {"$match": {"$expr": {"$eq": [{"$type": ref}, "date"]}}},
+            sample_size=sample_size,
+            quantile_limit=quantile_limit,
+        )
+        date_summary = _summarize_dates(raw_dates)
+
+    return FieldDistribution(
+        field=field,
+        total=total,
+        present=present,
+        present_share=present_share,
+        nulls=nulls,
+        missing=missing,
+        sampled=sampled,
+        sample_size=sample_size,
+        protected=False,
+        distinct_count=distinct_count,
+        distinct_capped=distinct_capped,
+        top_values=top_values,
+        numeric=numeric_summary,
+        date=date_summary,
+    )
 
 
 async def compute_stats(

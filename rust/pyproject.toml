@@ -4,8 +4,9 @@ build-backend = "maturin"
 
 [project]
 name = "beanie-core"
-version = "0.9.9"
+version = "0.9.10"
 description = "Native accelerator for Beanie (document encoding)"
+readme = "README.md"
 authors = [{name = "Roman Korolev", email = "roman@beanie.one"}]
 requires-python = ">=3.11"
 license = "BUSL-1.1"

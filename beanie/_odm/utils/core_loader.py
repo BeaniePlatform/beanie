@@ -19,7 +19,7 @@ from beanie.exceptions import MissingDependencyError
 # minor at least this one. The patch counts too: the arguments of the native
 # calls can change in a patch (the Python side passes them by position), so
 # a core older than this patch is refused at import.
-CORE_REQUIRES = (0, 9, 9)
+CORE_REQUIRES = (0, 9, 10)
 
 
 def _pip_spec(required: tuple[int, int, int]) -> str:

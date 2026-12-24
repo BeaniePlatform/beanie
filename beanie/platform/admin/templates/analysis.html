@@ -173,10 +173,10 @@
     </div>
     {% endfor %}
 
-    <details class="step-add">
+    <details class="step-add"{% if failed_add %} open{% endif %}>
       <summary>+ Add a step: filter, join, group, sort or limit</summary>
       <div class="step-add-body">
-        <details class="step-kind">
+        <details class="step-kind"{% if failed_add and failed_add.kind == "filter" %} open{% endif %}>
           <summary class="btn">Filter</summary>
           <form class="adder-form" method="get" action="{{ path }}" data-field-ops="{{ field_ops_json }}" data-date-fields="{{ date_fields_json }}">
             {% for name, value in keep %}<input type="hidden" name="{{ name }}" value="{{ value }}">{% endfor %}
@@ -211,13 +211,13 @@
             <button class="btn btn-primary" type="submit">Add</button>
           </form>
         </details>
-        <details class="step-kind">
+        <details class="step-kind"{% if failed_add and failed_add.kind == "group" %} open{% endif %}>
           <summary class="btn">Group</summary>
           <form class="adder-form" method="get" action="{{ path }}">
             {% for name, value in keep %}<input type="hidden" name="{{ name }}" value="{{ value }}">{% endfor %}
             <input type="hidden" name="add" value="group">
-            <label>Group by <span class="combo" data-combo data-combo-list="fields"><input class="input mono combo-input" name="a1" required placeholder="status" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false"><button class="combo-toggle" type="button" tabindex="-1" aria-label="Show field choices">&#9662;</button><ul class="combo-list" role="listbox" hidden></ul></span></label>
-            <label>Results <input class="input mono" name="a2" required placeholder="n=count, revenue=sum:total" autocomplete="off"></label>
+            <label>Group by <span class="combo" data-combo data-combo-list="fields"><input class="input mono combo-input" name="a1"{% if failed_add and failed_add.kind == "group" %} value="{{ failed_add.a1 }}"{% endif %} required placeholder="status" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false"><button class="combo-toggle" type="button" tabindex="-1" aria-label="Show field choices">&#9662;</button><ul class="combo-list" role="listbox" hidden></ul></span></label>
+            <label>Results <input class="input mono" name="a2"{% if failed_add and failed_add.kind == "group" %} value="{{ failed_add.a2 }}"{% endif %} required placeholder="n=count, revenue=sum:total" autocomplete="off"></label>
             <p class="muted small">Functions: {{ functions | join(", ") }}. Write a result as name=function:field.</p>
             <button class="btn btn-primary" type="submit">Add</button>
           </form>

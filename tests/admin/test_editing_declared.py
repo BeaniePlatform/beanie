@@ -196,7 +196,7 @@ def test_a_null_field_takes_the_declared_type() -> None:
     declared = {"when": Declared("date", True), "on": Declared("bool", True)}
     document = {"_id": 1, "when": None, "on": None}
     rows = {r.name: r for r in fields_for_edit(document, declared=declared)}
-    assert (rows["when"].widget, rows["on"].widget) == ("text", "bool")
+    assert (rows["when"].widget, rows["on"].widget) == ("datetime", "bool")
     bad = parse_changes(
         document, _form({}, when="yesterday"), declared=declared
     )
@@ -365,7 +365,7 @@ def test_a_binary_that_is_no_uuid_is_not_a_uuid_field() -> None:
 
 
 def test_the_text_of_an_integer_link_is_digits_only() -> None:
-    with pytest.raises(FilterError, match="1_0"):
+    with pytest.raises(FilterError, match="not a valid integer id"):
         link_value("1_0", "owners", {"owners": INT_ID.types})
 
 

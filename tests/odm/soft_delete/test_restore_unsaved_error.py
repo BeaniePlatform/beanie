@@ -71,10 +71,11 @@ async def test_restore_of_an_unsaved_document_raises_document_not_saved_error(
     with pytest.raises(DocumentNotSavedError) as caught:
         await note.restore()
     assert isinstance(caught.value, BeanieError)
-    assert "SoftNote.restore()" in str(caught.value)
-    assert "saved document" in str(caught.value)
-    assert "insert()" in str(caught.value)
-    assert caught.value.beanie_hint == "Call insert() or save() first."
+    assert "cannot restore unsaved SoftNote via restore()" in str(caught.value)
+    assert (
+        caught.value.beanie_hint
+        == "Call insert() or save() first before calling restore()."
+    )
     assert CALLS == []
 
 
@@ -84,7 +85,10 @@ async def test_restore_of_an_unsaved_document_with_bulk_writer_raises(
     async with BulkWriter() as writer:
         with pytest.raises(DocumentNotSavedError) as caught:
             await SoftNote(name="draft").restore(bulk_writer=writer)
-    assert caught.value.beanie_hint == "Call insert() or save() first."
+    assert (
+        caught.value.beanie_hint
+        == "Call insert() or save() first before calling restore()."
+    )
     assert CALLS == []
 
 
@@ -99,10 +103,11 @@ async def test_restore_of_an_unsaved_document_with_restore_links_raises(
     with pytest.raises(DocumentNotSavedError) as caught:
         await owner.restore(link_rule=RestoreRules.RESTORE_LINKS)
     assert isinstance(caught.value, BeanieError)
-    assert "SoftOwner.restore()" in str(caught.value)
-    assert "saved document" in str(caught.value)
-    assert "insert()" in str(caught.value)
-    assert caught.value.beanie_hint == "Call insert() or save() first."
+    assert "cannot restore unsaved SoftOwner via restore()" in str(caught.value)
+    assert (
+        caught.value.beanie_hint
+        == "Call insert() or save() first before calling restore()."
+    )
     assert CALLS == []
     assert await SoftNote.get(child.id) is None
     stored_child = await SoftNote.get(child.id, with_deleted=True)
@@ -119,5 +124,10 @@ async def test_restore_after_failed_insert_with_client_id_raises(database):
 
     with pytest.raises(DocumentNotSavedError) as caught:
         await failed.restore()
-    assert "UniqueSoftNote.restore()" in str(caught.value)
-    assert caught.value.beanie_hint == "Call insert() or save() first."
+    assert "cannot restore unsaved UniqueSoftNote via restore()" in str(
+        caught.value
+    )
+    assert (
+        caught.value.beanie_hint
+        == "Call insert() or save() first before calling restore()."
+    )

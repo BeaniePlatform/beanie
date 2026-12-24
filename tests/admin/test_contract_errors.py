@@ -203,5 +203,7 @@ async def test_access_refusal_on_a_save_in_place_is_json_not_500(
     )
     assert reply.status_code == 403
     assert reply.headers["content-type"].startswith("application/json")
-    assert "does not allow you to change documents" in reply.json()["error"]
+    assert (
+        "Change is not among the rights you hold" in reply.json()["error"]
+    )
     assert "unexpected error" not in reply.text

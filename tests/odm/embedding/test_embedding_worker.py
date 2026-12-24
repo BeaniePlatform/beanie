@@ -4,6 +4,7 @@ import asyncio
 from typing import Any
 
 import pytest
+from pymongo import AsyncMongoClient
 from pymongo.errors import OperationFailure
 
 from beanie import Document
@@ -16,12 +17,19 @@ from beanie.exceptions import (
     UsageError,
 )
 from beanie.operators import Set
-from tests.support.database import init, require_replica_set
+from tests.support.database import (
+    init,
+    init_on,
+    require_replica_set,
+    server_dsn,
+    unique_database_name,
+)
 from tests.support.embedding import (
     RecordingEmbedder,
     RunningWorker,
     wait_until,
 )
+from tests.support.failpoint import failpoint, unique_app_name
 
 pytestmark = [pytest.mark.feature, pytest.mark.replica_set]
 
@@ -74,17 +82,6 @@ class UnindexedItem(Document):
 async def _vector_of(model: type[Any], doc_id: Any) -> list[float] | None:
     raw = await model.get_pymongo_collection().find_one({"_id": doc_id})
     return raw.get("embedding") if raw else None
-
-
-async def _lost_token(db: Any) -> dict[str, Any]:
-    """Build a well-formed resume token whose oplog position the server does
-    not have (server replies with ChangeStreamFatalError 280)."""
-    collection = db.database["token_probe"]
-    async with await collection.watch(max_await_time_ms=100) as stream:
-        await collection.insert_one({})
-        event = await stream.next()
-    data = event["_id"]["_data"]
-    return {"_data": data[:2] + "0000000100000001" + data[18:]}
 
 
 async def test_insert_without_vector_gets_embedded() -> None:
@@ -318,40 +315,63 @@ async def test_restart_continues_from_saved_token() -> None:
 
 async def test_lost_token_falls_back_to_scan_with_fingerprint() -> None:
     EMBEDDER.reset()
-    async with init(CatalogItem, skip_search_indexes=True) as db:
-        await require_replica_set(db.client)
-        collection = CatalogItem.get_pymongo_collection()
-        doc = await CatalogItem(description="hello").insert()
-        await db.database[TOKEN_COLLECTION].insert_one(
-            {"_id": collection.name, "token": await _lost_token(db)}
-        )
-        await collection.update_one(
-            {"_id": doc.id}, {"$set": {"description": "changed"}}
-        )
-        async with RunningWorker(CatalogItem):
+    app_name = unique_app_name()
+    db_name = unique_database_name("lost_token_scan")
+    async with AsyncMongoClient(server_dsn(), appName=app_name) as client:
+        try:
+            await require_replica_set(client)
+            database = client[db_name]
+            await init_on(database, CatalogItem, skip_search_indexes=True)
+            collection = CatalogItem.get_pymongo_collection()
+            doc = await CatalogItem(description="hello").insert()
+            await database[TOKEN_COLLECTION].insert_one(
+                {"_id": collection.name, "token": {"_data": "stale-token"}}
+            )
+            await collection.update_one(
+                {"_id": doc.id}, {"$set": {"description": "changed"}}
+            )
+            async with failpoint(
+                client,
+                mode={"times": 1},
+                data={"failCommands": ["aggregate"], "errorCode": 286},
+            ), RunningWorker(CatalogItem):
 
-            async def done() -> bool:
-                return await _vector_of(CatalogItem, doc.id) == [
-                    7.0,
-                    float(ord("c")),
-                    0.0,
-                ]
+                async def done() -> bool:
+                    return await _vector_of(CatalogItem, doc.id) == [
+                        7.0,
+                        float(ord("c")),
+                        0.0,
+                    ]
 
-            await wait_until(done)
+                await wait_until(done)
+        finally:
+            await client.drop_database(db_name)
 
 
 async def test_lost_token_without_fingerprint_stops_worker() -> None:
     EMBEDDER.reset()
-    async with init(PlainCatalogItem, skip_search_indexes=True) as db:
-        await require_replica_set(db.client)
-        collection = PlainCatalogItem.get_pymongo_collection()
-        await db.database[TOKEN_COLLECTION].insert_one(
-            {"_id": collection.name, "token": await _lost_token(db)}
-        )
-        with pytest.raises(EmbeddingResumeLostError) as caught:
-            await run_embedding_worker(PlainCatalogItem)
-        assert "reembed()" in str(caught.value)
-        assert caught.value.beanie_hint
+    app_name = unique_app_name()
+    db_name = unique_database_name("lost_token_stop")
+    async with AsyncMongoClient(server_dsn(), appName=app_name) as client:
+        try:
+            await require_replica_set(client)
+            database = client[db_name]
+            await init_on(database, PlainCatalogItem, skip_search_indexes=True)
+            collection = PlainCatalogItem.get_pymongo_collection()
+            await database[TOKEN_COLLECTION].insert_one(
+                {"_id": collection.name, "token": {"_data": "stale-token"}}
+            )
+            async with failpoint(
+                client,
+                mode={"times": 1},
+                data={"failCommands": ["aggregate"], "errorCode": 286},
+            ):
+                with pytest.raises(EmbeddingResumeLostError) as caught:
+                    await run_embedding_worker(PlainCatalogItem)
+            assert "reembed()" in str(caught.value)
+            assert caught.value.beanie_hint
+        finally:
+            await client.drop_database(db_name)
 
 
 async def test_model_without_embedding_index_is_refused() -> None:

@@ -29,7 +29,7 @@ impl Key {
     pub fn same(&self, other: &Key) -> bool {
         match (self, other) {
             (Key::Text(a), Key::Text(b)) => Arc::ptr_eq(a, b) || a == b,
-            (Key::Other(a, _), Key::Other(b, _)) => Python::with_gil(|py| {
+            (Key::Other(a, _), Key::Other(b, _)) => Python::attach(|py| {
                 let (a, b) = (a.bind(py), b.bind(py));
                 a.get_type().is(b.get_type()) && a.eq(b).unwrap_or(false)
             }),
@@ -38,7 +38,7 @@ impl Key {
     }
 
     pub fn from_py(key: &Bound<'_, PyAny>) -> PyResult<Key> {
-        if let Ok(text) = key.downcast::<PyString>() {
+        if let Ok(text) = key.cast::<PyString>() {
             if let Ok(valid) = text.to_str() {
                 return Ok(Key::Text(valid.into()));
             }
@@ -181,7 +181,7 @@ enum Build<'py> {
 /// private halves of pymongo are not read.
 fn decimal128_bytes(value: &Bound<'_, PyAny>) -> PyResult<[u8; 16]> {
     let bid = value.getattr("bid")?;
-    <[u8; 16]>::try_from(bid.downcast::<PyBytes>()?.as_bytes())
+    <[u8; 16]>::try_from(bid.cast::<PyBytes>()?.as_bytes())
         .map_err(|_| pyo3::exceptions::PyValueError::new_err("a Decimal128 is 16 bytes"))
 }
 
@@ -201,10 +201,10 @@ fn leaf(py: Python<'_>, value: &Bound<'_, PyAny>) -> PyResult<Option<Node>> {
             Err(_) => Node::Object(value.clone().unbind()),
         }));
     }
-    if let Ok(number) = value.downcast::<PyFloat>() {
+    if let Ok(number) = value.cast::<PyFloat>() {
         return Ok(Some(Node::Float(number.value())));
     }
-    if let Ok(text) = value.downcast::<PyString>() {
+    if let Ok(text) = value.cast::<PyString>() {
         return Ok(Some(match text.to_str() {
             Ok(valid) => Node::Str(valid.into()),
             Err(_) => Node::Object(value.clone().unbind()),
@@ -218,7 +218,7 @@ fn leaf(py: Python<'_>, value: &Bound<'_, PyAny>) -> PyResult<Option<Node>> {
     }
     if value.is_instance(&object_id_class(py)?)? {
         let binary = value.getattr("binary")?;
-        let bytes = binary.downcast::<PyBytes>()?.as_bytes();
+        let bytes = binary.cast::<PyBytes>()?.as_bytes();
         if let Ok(array) = <[u8; 12]>::try_from(bytes) {
             return Ok(Some(Node::ObjectId(array)));
         }
@@ -230,7 +230,7 @@ fn leaf(py: Python<'_>, value: &Bound<'_, PyAny>) -> PyResult<Option<Node>> {
 }
 
 fn open<'py>(value: &Bound<'py, PyAny>) -> PyResult<Build<'py>> {
-    if let Ok(dict) = value.downcast::<PyDict>() {
+    if let Ok(dict) = value.cast::<PyDict>() {
         let pending: Vec<_> = dict.iter().collect();
         return Ok(Build::Map {
             done: Vec::with_capacity(pending.len()),
@@ -239,9 +239,9 @@ fn open<'py>(value: &Bound<'py, PyAny>) -> PyResult<Build<'py>> {
         });
     }
     // `leaf` leaves only a dict, a list and a tuple to be opened
-    let items: Vec<Bound<'py, PyAny>> = match value.downcast::<PyList>() {
+    let items: Vec<Bound<'py, PyAny>> = match value.cast::<PyList>() {
         Ok(list) => list.iter().collect(),
-        Err(_) => value.downcast::<PyTuple>()?.iter().collect(),
+        Err(_) => value.cast::<PyTuple>()?.iter().collect(),
     };
     Ok(Build::List {
         done: Vec::with_capacity(items.len()),
@@ -543,8 +543,8 @@ mod tests {
 
     #[test]
     fn int64_round_trips_as_int64_not_plain_int() {
-        pyo3::prepare_freethreaded_python();
-        Python::with_gil(|py| {
+        Python::initialize();
+        Python::attach(|py| {
             let int64_cls = int64_class(py);
             let errs = errors();
             for raw in [0_i64, 5_i64, -1_i64, 1_i64 << 40] {
@@ -567,8 +567,8 @@ mod tests {
 
     #[test]
     fn plain_int_and_bool_keep_their_native_variants() {
-        pyo3::prepare_freethreaded_python();
-        Python::with_gil(|py| {
+        Python::initialize();
+        Python::attach(|py| {
             let errs = errors();
             for raw in [0_i64, 5_i64, -42_i64, i64::MAX, i64::MIN] {
                 let value = raw.into_pyobject(py).expect("py int").into_any();
@@ -599,8 +599,8 @@ mod tests {
 
     #[test]
     fn int64_and_plain_int_compare_not_equal() {
-        pyo3::prepare_freethreaded_python();
-        Python::with_gil(|py| {
+        Python::initialize();
+        Python::attach(|py| {
             let int64_cls = int64_class(py);
             let errs = errors();
 

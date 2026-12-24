@@ -119,7 +119,7 @@ async def test_a_failing_before_hook_of_a_stored_linked_document_changes_nothing
     shop = await Shop(name="boom").insert()
     box = Box(name="b", shop=shop, shops=[shop])
     with pytest.raises(Stop):
-        await box.insert(link_rule=WriteRules.WRITE)
+        await box.save(link_rule=WriteRules.WRITE)
     assert await count(Box) == 0
 
 

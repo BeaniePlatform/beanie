@@ -146,7 +146,7 @@ The rows below name every event (before and after) that each call runs. "Before"
 | `refresh` | none |
 | `find_one().replace_one` | none: the new document is written and no action runs |
 | `find().upsert`, `find_one().upsert` | when nothing matched: `ValidateOnSave`, `Insert` of the `on_insert` document, as `insert`; when a row matched: none |
-| `insert WRITE cascade (linked saved)` | the owner: `ValidateOnSave`, then `Insert` before; for the linked document: `ValidateOnSave`, `Save`; then `Insert` after of the owner |
+| `insert WRITE cascade (linked stored)` | the owner: `ValidateOnSave`, then `Insert` before and after; the stored linked document is not written and runs no action |
 | `insert WRITE cascade (linked new)` | as above, but a new linked document runs `ValidateOnSave` and `Insert` (and no other event) |
 | `delete DELETE_LINKS`, `soft delete DELETE_LINKS` | `Delete` before of the owner, then `Delete` of the linked document (before and after), then `Delete` after of the owner; the same order for a soft delete |
 | `save WRITE cascade` | the owner `ValidateOnSave` and `Save` before; the linked document `ValidateOnSave` and `Insert` (a new linked document; before and after); then `Save` after of the owner |
@@ -222,7 +222,7 @@ A class without actions takes `Before` and `After` only (hint: `Pass Before or A
 
 ### Skip actions of linked documents
 
-When a call writes or deletes the linked documents too (`link_rule=WriteRules.WRITE` or `DeleteRules.DELETE_LINKS`), every linked document runs its own actions. `skip_actions` is for the document you call the method on (the owner). `skip_actions_on` chooses where the skip reaches:
+When a call writes or deletes the linked documents too (`link_rule=WriteRules.WRITE` or `DeleteRules.DELETE_LINKS`), every linked document that is written runs its own actions (an insert does not write a stored one, see [Relations](relations.md#what-an-insert-writes)). `skip_actions` is for the document you call the method on (the owner). `skip_actions_on` chooses where the skip reaches:
 
 | Call | What is skipped |
 |---|---|
@@ -311,7 +311,7 @@ An action on a parent class also runs for its children, and `self` has the class
 `before_field_change` runs a method only if one of the named fields changed since the document was loaded or saved. Use it for derived values.
 
 ```python
-from beanie import Document
+from beanie import Document, DocumentConfig
 from beanie.actions import before_field_change
 
 
@@ -323,8 +323,7 @@ class Page(Document):
     def refresh_slug(self):
         self.slug = self.title.lower()
 
-    class Settings:
-        use_state_management = True
+    beanie_config = DocumentConfig(use_state_management=True)
 ```
 
 ```python

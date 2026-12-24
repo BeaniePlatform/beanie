@@ -229,7 +229,9 @@ def test_the_guide_documents_create_role_in_roles_in_the_database():
     end = text.index("\n### Your own authorizer\n", start)
     body = text[start:end]
     assert (
-        'await auth.create_role(Role(name="support", rights={Post.READ}))'
+        'await auth.create_role('
+        'Role(name="support", rights=frozenset({Post.READ}))'
+        ')'
         in body
     )
     assert "`create_role` is atomic and insert-only" in body

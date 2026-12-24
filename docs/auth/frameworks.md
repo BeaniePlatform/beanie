@@ -283,7 +283,7 @@ print(
 
 The ids are kept, so references from other collections stay valid. The old password hashes keep working: Django, bcrypt and argon2 hashes are verified as they are and replaced by scrypt at the next login (bcrypt and argon2 need `beanie[auth-compat]`). An argon2 hash that asks for more work than time cost 3, memory 65536 KiB or parallelism 4 is refused as a wrong password, because the cost is set by whoever wrote the hash and a login must not be made to spend it. A second run skips what is already there.
 
-A row that cannot be imported goes to `report.failed` as an `ImportRowFailure(source_id=..., code=..., message=...)` (a frozen pydantic model built by keyword), and the import continues. `fastapi_users_records` yields an `ImportRowFailure` for any unreadable document, and `import_users` forwards those items straight into `report.failed`.
+`import_users` returns an `ImportReport` summarizing created, skipped, and failed rows. A row that cannot be imported goes to `report.failed` as an `ImportRowFailure(source_id=..., code=..., message=...)` (a frozen pydantic model built by keyword), and the import continues. `fastapi_users_records` yields an `ImportRowFailure` for any unreadable document, and `import_users` forwards those items straight into `report.failed`.
 
 | Failure `code` | Meaning |
 | --- | --- |

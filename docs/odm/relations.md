@@ -33,7 +33,8 @@ class House(Document):
 class Home(Document):
     address: str
     residents: list[BackLink["Person"]] = Field(
-        json_schema_extra={"original_field": "home"}
+        default_factory=list,
+        json_schema_extra={"original_field": "home"},
     )
 
 
@@ -67,9 +68,39 @@ house = House(
 await house.insert(link_rule=WriteRules.WRITE)
 ```
 
-`WriteRules.WRITE` also saves nested links, here the lock inside the door. The same argument works for `save()` and `replace()`.
+`WriteRules.WRITE` also writes nested links, here the lock inside the door. The same argument works for `save()` and `replace()`.
 
-The default is `WriteRules.DO_NOTHING`. With it, only the document itself is written. If you changed a linked document in memory, that change is not saved, you need `link_rule=WriteRules.WRITE` or to save the linked document yourself.
+The default is `WriteRules.DO_NOTHING`. With it, only the document itself is written. If you changed a linked document in memory, that change is not saved, you need `link_rule=WriteRules.WRITE` on `save()` or `replace()`, or to save the linked document yourself.
+
+### What an insert writes
+
+`insert()`, `create()`, `insert_one()` and `insert_many()` insert the linked documents that are not stored and never change a stored one, also with `link_rule=WriteRules.WRITE` and also through a `BulkWriter`. The owner only links it:
+
+```python
+# alice is stored with role "reader"
+post = Post.model_validate(
+    {"author": {"_id": alice.id, "name": "eve", "role": "admin"}}
+)
+await post.insert(link_rule=WriteRules.WRITE)
+# alice is still "alice", "reader"; the post links her
+```
+
+A stored linked document is not validated, runs no action, keeps its state and revision in memory, and the links below it are not followed. To change it, call `save()` on it. Whether a linked document is stored is found by its `_id`. A new one is inserted by one operation that leaves a row stored in the meantime as it is. With a `BulkWriter` the check happens when the call is queued. For a model with Queryable Encryption fields, or a document with a top-level key that is empty, has a dot, is `$` or starts with `$[`, the new document is inserted and a duplicate of its `_id` counts as stored; in a transaction that duplicate raises `DuplicateKeyError`.
+
+A stored linked document that is marked as deleted raises `DocumentNotFoundError`.
+
+A stored back-linked document is not changed, so it does not point to the new owner. Set the link on the child and call `save()` on it:
+
+```python
+# person is stored, Home.residents is the back link of Person.home
+home = await Home(address="Oak street 2").insert()
+person.home = home
+await person.save()
+```
+
+Two new linked documents cannot be written this way: a time-series document with an `_id` of your own (the collection has no unique id; leave the id unset, or `insert()` it before the owner), and, through a `BulkWriter`, a document with an `_id` of your own and a top-level key that is empty, has a dot, is `$` or starts with `$[`. Both raise `NotSupportedError`.
+
+`save()` and `replace()` with `link_rule=WriteRules.WRITE` write every loaded linked document over its stored row. Do not call them on input that you have not checked: a linked object with the `_id` of another row replaces that row.
 
 `insert_many()` supports `WriteRules.WRITE` too. A write through a `BulkWriter` (`insert_one()`, `replace()`, `save()`) takes it as well: the whole cascade is queued and written at `commit()`. See [Linked documents with a writer](insert.md#linked-documents-with-a-writer).
 
@@ -308,6 +339,21 @@ A link points one way. A `BackLink` gives the other direction: it lists the docu
 
 `original_field` names the link field on the other model (a `Link` field of the target class, by its name or its alias). Another name is an `InitError` at `init_beanie`. A back link is not stored in the database. Beanie finds the documents through the link on the other side.
 
+Pass `default_factory=list` on a `list[BackLink[...]]` field (or `default=None` on an optional `BackLink[...] | None` field) so static type checkers (Pylance, Pyright, mypy) accept `Home(address="123 Main")` without requiring the back-link field; the list still stays `BackLinkList` with `status == LinkStatus.NOT_FETCHED` until fetched:
+
+```python
+class Home(Document):
+    address: str
+    residents: list[BackLink["Person"]] = Field(
+        default_factory=list,
+        json_schema_extra={"original_field": "home"},
+    )
+    spouse: BackLink["Person"] | None = Field(
+        default=None,
+        json_schema_extra={"original_field": "spouse"},
+    )
+```
+
 Until you load it, the field holds a placeholder `BackLink` object, not documents. Use `fetch_links=True` in the query, or `fetch_link()` on a document:
 
 ```python
@@ -321,7 +367,7 @@ A single back link (`BackLink["Person"]`, not a list) is one to one: if more tha
 
 When no document points back, a single back link that is optional (`BackLink["Person"] | None`) is `None` after a load with `fetch_links=True`. `fetch_link()` with no match leaves the field as it is, so a field that was never filled stays `None`. A single back link that is required keeps the placeholder `BackLink` (the same as in Beanie 2, and like a `Link` whose target is gone), and `save()` does not write it.
 
-Until it is loaded, a list of back links holds one placeholder `BackLink` (a single required back link holds a placeholder too). Loaded with `fetch_links=True` or `fetch_link()`, the list holds the documents, and `[]` when nobody points here. So a list that is `[]` is loaded and empty, and a list with one `BackLink` is not loaded. `save()` never writes the placeholder and never empties a loaded list.
+Without a default, a list of back links holds one placeholder `BackLink` until it is loaded (with `default_factory=list` it starts empty with `status == LinkStatus.NOT_FETCHED`; a single required back link holds a placeholder too). Loaded with `fetch_links=True` or `fetch_link()`, the list holds the documents, and `[]` with `status == LinkStatus.FETCHED` when nobody points here. `save()` never writes the placeholder and never empties a loaded list.
 
 A back link is found by the id of this document, so `fetch_link()` on a document that is not saved yet (no id) fetches nothing and leaves the field as it is: there is nothing stored on this side to query by. A name that is not a field of the class raises `QueryError`, with the class and the name in the message. A field that is not a link raises `QueryError` too, and the message lists the link fields of the class (Beanie 2 ignored such a call without a word).
 

@@ -16,7 +16,6 @@ from urllib.parse import quote
 
 import pytest
 import uvicorn
-from playwright.async_api import async_playwright
 from pymongo.asynchronous.database import AsyncDatabase
 
 from beanie import Document
@@ -70,11 +69,17 @@ async def _seed(db: AsyncDatabase[Any]) -> None:
     await init_on(db, ChartSale)
     rows = [
         ChartSale(region="North", tier="Gold", day=1, units=10, revenue=120.0),
-        ChartSale(region="North", tier="Silver", day=2, units=15, revenue=180.0),
+        ChartSale(
+            region="North", tier="Silver", day=2, units=15, revenue=180.0
+        ),
         ChartSale(region="South", tier="Gold", day=3, units=20, revenue=250.0),
-        ChartSale(region="South", tier="Silver", day=4, units=12, revenue=140.0),
+        ChartSale(
+            region="South", tier="Silver", day=4, units=12, revenue=140.0
+        ),
         ChartSale(region="East", tier="Gold", day=5, units=25, revenue=310.0),
-        ChartSale(region="West", tier="Silver", day=6, units=18, revenue=210.0),
+        ChartSale(
+            region="West", tier="Silver", day=6, units=18, revenue=210.0
+        ),
     ]
     for row in rows:
         await row.insert()
@@ -261,6 +266,9 @@ async def test_playwright_analysis_show_as_charts_and_theme(
     page_errors: list[str] = []
 
     try:
+        async_playwright = pytest.importorskip(
+            "playwright.async_api"
+        ).async_playwright
         async with async_playwright() as p:
             browser = await p.chromium.launch()
             page = await browser.new_page(

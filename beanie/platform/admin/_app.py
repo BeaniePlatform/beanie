@@ -38,6 +38,8 @@ from pymongo.asynchronous.database import AsyncDatabase
 from pymongo.errors import PyMongoError
 from pymongo.uri_parser import parse_uri
 
+from beanie._encryption._keys import keys_from_env
+from beanie._encryption._rows import registered_keys
 from beanie._modes import Mode, NotebookMode, RunMode
 from beanie._odm.privileges import Privileges, probe
 from beanie._odm.utils.error_text import log_text, scrub_public_text
@@ -101,6 +103,7 @@ from beanie.platform.admin._common import (
     collection_rows,
     who,
 )
+from beanie.platform.admin._database_pages import add_database_routes
 from beanie.platform.admin._edit_pages import EditPages, add_edit_routes
 from beanie.platform.admin._features import (
     assistant_off,
@@ -117,6 +120,7 @@ from beanie.platform.admin._inline_edit import add_inline_routes
 from beanie.platform.admin._key_pages import add_key_routes
 from beanie.platform.admin._key_vault import MemoryKeyVault, MongoKeyVault
 from beanie.platform.admin._keys import ProviderKeys
+from beanie.platform.admin._markdown import render_markdown
 from beanie.platform.admin._models import ModelAdmin, ModelCatalog
 from beanie.platform.admin._notebook_models import notebook_models
 from beanie.platform.admin._notebook_pages import add_notebook_routes
@@ -395,6 +399,11 @@ class AdminState:
     clock: Callable[[], float] = time.monotonic
 
     @property
+    def is_closed(self) -> bool:
+        """Whether this admin state has been closed."""
+        return self._closed
+
+    @property
     def notebooks(self) -> NotebookShelf | None:
         """The store of notebooks (`self.notebook.notebooks`)."""
         return self.notebook.notebooks
@@ -568,10 +577,52 @@ class AdminState:
         return store_tag(name or "", self.config.service_collection)
 
     def require_set_up(self) -> None:
-        """The panel never sets models up (`init_beanie` is the host's or the
-        command's): a model that is not set up is refused with the hint."""
+        """A model that is not set up is refused with the hint."""
         for view in self.models.views.values():
             view.model.get_pymongo_collection()
+
+    async def ensure_models_set_up(self) -> None:
+        """Initialize any passed models that have not yet been set up via
+        `init_beanie`, remaining completely idempotent when the host app
+        already initialized them."""
+        all_models = notebook_models(self)
+        if not all_models:
+            return
+        uninitialized: list[type[Document]] = []
+        existing_keys = None
+        for model in all_models:
+            try:
+                model.get_pymongo_collection()
+            except (CollectionNotInitializedError, ViewNotInitializedError):
+                uninitialized.append(model)
+            else:
+                if existing_keys is None:
+                    existing_keys = registered_keys(model)
+        if not uninitialized:
+            return
+        database = self.database
+        if database is None and self.uri is not None:
+            if self._closed:
+                self.client = None
+                self._closed = False
+            self.client = self.client or AsyncMongoClient(
+                self.uri,
+                serverSelectionTimeoutMS=self.config.connect_timeout_ms,
+            )
+            database = pick_database(self.client, self.database_name)
+            self.database = database
+        if database is None:
+            return
+        from beanie import init_beanie
+
+        keys = existing_keys or keys_from_env()
+        await init_beanie(
+            database=database,
+            document_models=list(uninitialized),
+            keys=keys,
+            skip_indexes=True,
+            skip_search_indexes=True,
+        )
 
     async def ping(self) -> None:
         """Ask the database whether it answers (`/ready`). Connects first
@@ -850,6 +901,7 @@ class PageRenderer:
         self.templates = Jinja2Templates(directory=str(PACKAGE / "templates"))
         self.templates.env.filters["num"] = grouped_html
         self.templates.env.filters["plain"] = plain_number
+        self.templates.env.filters["markdown"] = render_markdown
         self.templates.env.globals["chart_html"] = chart_html
         self.templates.env.globals["asset_v"] = asset_version
 
@@ -991,9 +1043,10 @@ def create_admin_app(
     site, give `auth`: a function of the request that returns the person.
     Give `models` (Beanie documents) and `registry` ({Model: ModelAdmin}) for
     the model mode: the panel then shows what the models declare and applies
-    the options of the `ModelAdmin` classes. The models must be
-    initialised (`init_beanie`) by the host: the panel never does it, and a
-    model that is not set up is refused with a hint.
+    the options of the `ModelAdmin` classes. Any model not yet initialised via
+    `init_beanie` is initialised automatically during the panel lifespan
+    against the configured database or `uri`, while already-initialised models
+    are left untouched.
     """
     if auth is not None and config.run is not RunMode.EMBEDDED:
         raise AdminSettingsError(
@@ -1087,10 +1140,9 @@ def _require_embedded_database(
                 "pass database_name= with uri=."
             ),
         )
-    if (
-        not (database_name and database_name.strip())
-        and not _uri_database_name(uri)
-    ):
+    if not (
+        database_name and database_name.strip()
+    ) and not _uri_database_name(uri):
         raise AdminSettingsError(
             "no database: no name was given and the connection string has none",
             hint=(
@@ -1137,6 +1189,7 @@ def _lifespan_of(
             if state.notebook_mode is NotebookMode.CONTAINER:
                 await _log_direct_holders(state)
         try:
+            await state.ensure_models_set_up()
             state.require_set_up()
             yield
         finally:
@@ -1302,6 +1355,7 @@ def _add_feature_routes(
     install_assistant: Any,
 ) -> None:
     add_browse_routes(app, state, render)
+    add_database_routes(app, state, render)
     add_schema_routes(app, state, render)
     add_query_routes(app, state, render)
     add_edit_routes(app, state, render)

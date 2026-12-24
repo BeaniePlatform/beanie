@@ -132,7 +132,7 @@ async def journey(
         "pipeline": [{"$match": {"qty": {"$gt": 5}}}, {"$sort": {"qty": 1}}],
     }
     ran = await client.get(
-        "/c/mp_orders/query", params={"q": json.dumps(query)}
+        "/c/mp_orders/query", params={"q": json.dumps(query), "view": "table"}
     )
     seen["query"] = (ran.status_code, answers(ran.text))
     steps = "s=" + quote("group|item|n=count") + "&s=" + quote("sort|item|asc")

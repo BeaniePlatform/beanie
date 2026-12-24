@@ -6,7 +6,7 @@ permission error hints, fast_start conflict, and extra databases."""
 from typing import Annotated, Any
 
 import pytest
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict
 from pymongo import AsyncMongoClient
 from pymongo.asynchronous.database import AsyncDatabase
 from pymongo.errors import OperationFailure, WriteError
@@ -59,6 +59,7 @@ class TelemetryEvent(Document):
 
 
 class Vehicle(Document):
+    model_config = ConfigDict(protected_namespaces=())
     model_name: str
 
     class Settings:
@@ -70,6 +71,7 @@ class CargoTruck(Vehicle):
 
 
 class UnmanagedRoot(Document):
+    model_config = ConfigDict(protected_namespaces=())
     model_name: str
 
     class Settings:

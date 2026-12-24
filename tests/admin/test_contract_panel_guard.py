@@ -27,10 +27,12 @@ EXEMPT = {
     "/health": "open to everyone, says only ok",
     "/ready": "open to everyone, says only ok or unavailable",
     "/": "the list of collections, filtered by the role",
+    "/database": "database-level inspection, per-collection and index tables filtered by the role",
     "/api/v1/status": "no data of a collection",
     "/query": "the query page, the role is checked on every read",
     "/query/save": "saves the text of a query",
     "/query/delete": "deletes a saved query",
+    "/query/update": "updates documents of the collection named in the form, checked by the role",
     "/notebook": "notebooks run code the person writes",
     "/notebook/{notebook_id}": "a notebook",
     "/notebook/{notebook_id}/delete": "a notebook",
@@ -82,21 +84,24 @@ async def guarded_client(
     return await make_embedded_client(
         models=[ClosedRecord, OpenRecord],
         person=Principal(
-            name=OWNER, user_id=OWNER,
+            name=OWNER,
+            user_id=OWNER,
             roles=(
                 AccessRole(
                     name="without-closed",
                     mode=Mode.FULL,
                     collections=Collections.ALL,
                     exclude=(Name("closed"),),
-                    rights={
-                        Right.READ,
-                        Right.QUERY,
-                        Right.CREATE,
-                        Right.EDIT,
-                        Right.DELETE,
-                        Right.EXPORT,
-                    },
+                    rights=frozenset(
+                        {
+                            Right.READ,
+                            Right.QUERY,
+                            Right.CREATE,
+                            Right.EDIT,
+                            Right.DELETE,
+                            Right.EXPORT,
+                        }
+                    ),
                 ),
             ),
         ),

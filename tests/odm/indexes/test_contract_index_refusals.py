@@ -8,13 +8,14 @@ options, an index on the same key under another name, data that breaks a unique
 index)."""
 
 import dataclasses
-from typing import Annotated, NotRequired, Required, TypedDict
+from typing import Annotated, NotRequired, Required
 
 import pytest
 from pydantic import BaseModel
 from pydantic.dataclasses import dataclass
 from pymongo import IndexModel
 from pymongo.errors import DuplicateKeyError, OperationFailure
+from typing_extensions import TypedDict
 
 from beanie import Document
 from beanie.exceptions import ExternalError, ModelError

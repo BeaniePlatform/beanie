@@ -14,8 +14,9 @@ from __future__ import annotations
 
 import inspect
 import re
+import types
 from collections.abc import Collection, Mapping
-from typing import Any
+from typing import Any, Union, get_args, get_origin
 
 from pydantic.fields import FieldInfo
 
@@ -173,8 +174,13 @@ def _doc(model: type) -> str | None:
 
 
 def _type_text(annotation: Any) -> str:
+    if annotation is type(None):
+        return "None"
     if isinstance(annotation, type):
         return annotation.__name__
+    origin = get_origin(annotation)
+    if origin is Union or origin is types.UnionType:
+        return " | ".join(_type_text(arg) for arg in get_args(annotation))
     return _MODULE_PREFIX.sub("", str(annotation))
 
 

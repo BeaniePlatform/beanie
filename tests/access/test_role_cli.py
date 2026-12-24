@@ -54,22 +54,24 @@ def _stored(conn: Connection, name: str) -> dict[str, Any]:
     return doc
 
 
+@pytest.mark.parametrize("spelling", ["non-sensitive", "non_sensitive"])
 def test_role_create_with_mode_collections_and_rights(
-    conn: Connection,
+    conn: Connection, spelling: str
 ) -> None:
+    role_name = f"support-{spelling.replace('_', '-')}"
     result = _run_role(
         conn,
         "create",
-        "support",
+        role_name,
         "--mode",
         "no-delete",
         "--collections",
-        "non-sensitive",
+        spelling,
         "--right",
         "$tools:assistant",
     )
     assert result.exit_code == 0, result.output
-    doc = _stored(conn, "support")
+    doc = _stored(conn, role_name)
     assert doc["mode"] == "no-delete"
     assert doc["collections"] == "non_sensitive"
     assert "$tools:assistant" in doc["rights"]

@@ -8,7 +8,7 @@ from pydantic import BaseModel, Field
 from pymongo import AsyncMongoClient
 from pymongo.errors import PyMongoError
 
-from beanie import Document
+from beanie import Document, DocumentConfig
 from beanie._odm.actions import before_field_change
 from beanie._odm.embedding import source_fingerprint
 from beanie._odm.fields import VectorIndex
@@ -61,9 +61,10 @@ class ManualArticle(Document):
     note: str = ""
     embedding: list[float] | None = None
 
-    class Settings:
-        auto_embed = False
-        search_indexes = [_index()]
+    beanie_config = DocumentConfig(
+        auto_embed=False,
+        search_indexes=[_index()],
+    )
 
 
 class TrackedArticle(Document):
@@ -71,9 +72,10 @@ class TrackedArticle(Document):
     note: str = ""
     embedding: list[float] | None = None
 
-    class Settings:
-        use_state_management = True
-        search_indexes = [_index()]
+    beanie_config = DocumentConfig(
+        use_state_management=True,
+        search_indexes=[_index()],
+    )
 
 
 class NestedArticle(Document):
@@ -144,8 +146,7 @@ class TrackedHookArticle(Document):
     def note_change(self) -> None:
         return None
 
-    class Settings:
-        use_state_management = True
+    beanie_config = DocumentConfig(use_state_management=True)
 
 
 async def test_embed_refreshes_a_stale_vector_even_with_auto_embed_off() -> (

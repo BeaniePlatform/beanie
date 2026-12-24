@@ -141,7 +141,9 @@ class StoredRole(Document):
 
         return Role(
             name=self.name,
-            rights={registry.member(r, role=self.name) for r in self.rights},
+            rights=frozenset(
+                registry.member(r, role=self.name) for r in self.rights
+            ),
             description=self.description,
         )
 

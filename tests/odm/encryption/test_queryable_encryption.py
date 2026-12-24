@@ -6,21 +6,27 @@ from typing import Annotated
 import pytest
 from bson import Int64
 from pymongo import AsyncMongoClient
+from pymongo.asynchronous.client_session import AsyncClientSession
 from pymongo.encryption_options import AutoEncryptionOpts
+from pymongo.errors import DuplicateKeyError
 
 from beanie import Document
 from beanie._encryption._prepare import _CLIENT_HINT
 from beanie._encryption._queryable import bson_type_of, typed
 from beanie._odm.fields.sensitive import sensitive_fields
 from beanie._odm.queries.update import UpdateResponse
+from beanie.actions import Insert, after_event, before_event
 from beanie.exceptions import InitError
 from beanie.fields import (
     Encrypted,
     Keys,
+    Link,
     MongoQueryable,
+    PydanticObjectId,
     QueryRange,
     Search,
     Sensitive,
+    WriteRules,
     client_encryption_options,
 )
 from beanie.operators import And, Set
@@ -534,3 +540,134 @@ async def test_client_encryption_options_builds_accepted_client():
             assert [row.name for row in found] == ["a"]
         finally:
             await client.drop_database(name)
+
+
+class Vault(Document):
+    owner: str
+    ssn: Annotated[str, Encrypted(MongoQueryable(Search.EQUALITY))]
+
+
+class Folder(Document):
+    vault: Link[Vault]
+
+
+RACED_AFTER: list[PydanticObjectId] = []
+RACE_SESSIONS: list[AsyncClientSession] = []
+
+
+class RacedVault(Document):
+    ssn: Annotated[str, Encrypted(MongoQueryable(Search.EQUALITY))]
+
+    @before_event(Insert)
+    async def let_another_writer_win(self):
+        # another client stores the same id after the check of the cascade
+        session = RACE_SESSIONS[-1] if RACE_SESSIONS else None
+        await self.get_pymongo_collection().insert_one(
+            {"_id": self.id}, session=session
+        )
+
+    @after_event(Insert)
+    async def note_the_write(self):
+        RACED_AFTER.append(self.id)
+
+
+class RacedFolder(Document):
+    vault: Link[RacedVault]
+
+
+async def init_vaults(database) -> None:
+    await init_on(database, Vault, Folder, keys=KEYS)
+    await Vault.get_pymongo_collection().create_index("owner", unique=True)
+
+
+@pytest.mark.queryable_encryption
+@pytest.mark.replica_set
+async def test_a_cascade_inserts_a_new_linked_document_with_its_own_id(qe):
+    await init_vaults(qe)
+    vault = Vault(id=PydanticObjectId(), owner="ann", ssn="111")
+
+    await Folder(vault=vault).insert(link_rule=WriteRules.WRITE)
+
+    assert (await Vault.get(vault.id)).ssn == "111"
+
+
+@pytest.mark.queryable_encryption
+@pytest.mark.replica_set
+async def test_a_cascade_inserts_it_in_a_transaction(qe):
+    await init_vaults(qe)
+    vault = Vault(id=PydanticObjectId(), owner="ann", ssn="111")
+
+    async with (
+        qe.client.start_session() as session,
+        await session.start_transaction(),
+    ):
+        await Folder(vault=vault).insert(
+            link_rule=WriteRules.WRITE, session=session
+        )
+
+    assert (await Vault.get(vault.id)).ssn == "111"
+
+
+@pytest.mark.queryable_encryption
+@pytest.mark.replica_set
+async def test_a_cascade_leaves_a_stored_linked_document(qe):
+    await init_vaults(qe)
+    vault = await Vault(owner="ann", ssn="111").insert()
+
+    await Folder(vault=Vault(id=vault.id, owner="eve", ssn="999")).insert(
+        link_rule=WriteRules.WRITE
+    )
+
+    assert (await Vault.get(vault.id)).ssn == "111"
+
+
+@pytest.mark.queryable_encryption
+@pytest.mark.replica_set
+async def test_a_clash_of_the_new_linked_document_with_another_row_raises(qe):
+    await init_vaults(qe)
+    await Vault(owner="ann", ssn="111").insert()
+    vault = Vault(id=PydanticObjectId(), owner="ann", ssn="222")
+
+    with pytest.raises(DuplicateKeyError):
+        await Folder(vault=vault).insert(link_rule=WriteRules.WRITE)
+
+    assert await Folder.all().count() == 0
+
+
+@pytest.mark.queryable_encryption
+@pytest.mark.replica_set
+async def test_a_cascade_leaves_a_row_stored_while_it_ran(qe):
+    await init_on(qe, RacedVault, RacedFolder, keys=KEYS)
+    vault = RacedVault(id=PydanticObjectId(), ssn="late")
+
+    await RacedFolder(vault=vault).insert(link_rule=WriteRules.WRITE)
+
+    row = await RacedVault.get_pymongo_collection().find_one({"_id": vault.id})
+    assert row == {"_id": vault.id}
+    assert await RacedFolder.all().count() == 1
+    assert vault.id not in RACED_AFTER
+
+
+async def insert_in_a_transaction(client, folder) -> None:
+    async with (
+        client.start_session() as session,
+        await session.start_transaction(),
+    ):
+        # the hook of the vault writes its row in this transaction
+        RACE_SESSIONS.append(session)
+        try:
+            await folder.insert(link_rule=WriteRules.WRITE, session=session)
+        finally:
+            RACE_SESSIONS.pop()
+
+
+@pytest.mark.queryable_encryption
+@pytest.mark.replica_set
+async def test_a_duplicate_id_in_a_transaction_is_not_hidden(qe):
+    await init_on(qe, RacedVault, RacedFolder, keys=KEYS)
+    vault = RacedVault(id=PydanticObjectId(), ssn="late")
+
+    with pytest.raises(DuplicateKeyError):
+        await insert_in_a_transaction(qe.client, RacedFolder(vault=vault))
+
+    assert await RacedFolder.all().count() == 0

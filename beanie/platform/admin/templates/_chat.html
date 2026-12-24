@@ -70,7 +70,7 @@
       {% endif %}
     </div>
     {% endfor %}
-    <div class="chat-bubble"><div class="chat-text">{{ turn.text }}</div></div>
+    <div class="chat-bubble"><div class="chat-text chat-md">{{ turn.text | markdown }}</div></div>
     {% if turn.actions %}<div class="chat-actions">{% for action in turn.actions %}<a class="btn btn-secondary btn-small" href="{{ action.url }}">{{ action.label }}</a>{% endfor %}</div>{% endif %}
     {% if turn.usage %}<span class="muted small">{{ turn.usage }}</span>{% endif %}
   </div>
@@ -143,8 +143,22 @@
   {% endif %}
   <form class="chat-modes" method="post" action="{{ base }}assistant/mode" hx-post="{{ base }}assistant/mode" hx-target="#chat-body" hx-swap="innerHTML" role="group" aria-label="What the assistant may do">
     <input type="hidden" name="chat" value="{{ chat.id }}">
-    {% for m in modes %}<button class="chat-mode{% if m.on %} chat-mode-on{% endif %}" type="submit" name="mode" value="{{ m.name }}" aria-pressed="{{ 'true' if m.on else 'false' }}"{% if not m.allowed %} disabled title="{{ m.why }}"{% endif %}>{{ m.name | capitalize }}</button>{% endfor %}
+    {% for m in modes %}<button class="chat-mode{% if m.on %} chat-mode-on{% endif %}" {% if m.name == "auto" %}type="button" popovertarget="chat-auto-warning"{% else %}type="submit" name="mode"{% endif %} value="{{ m.name }}" aria-pressed="{{ 'true' if m.on else 'false' }}"{% if not m.allowed %} disabled title="{{ m.why }}"{% endif %}>{{ m.name | capitalize }}</button>{% endfor %}
   </form>
+  {% if can_approve %}
+  <div class="chat-warning" id="chat-auto-warning" popover role="dialog" aria-labelledby="chat-auto-title">
+    <strong id="chat-auto-title">Turn on Auto mode?</strong>
+    <p>Auto mode is not fully safe. The assistant makes changes, including deletes, without asking you. Text stored in your data can trick it into changes you did not ask for. Deleted documents may not be recoverable.</p>
+    <div class="chat-decide">
+      <button class="btn btn-quiet" type="button" popovertarget="chat-auto-warning" popovertargetaction="hide">Cancel</button>
+      <form method="post" action="{{ base }}assistant/mode" hx-post="{{ base }}assistant/mode" hx-target="#chat-body" hx-swap="innerHTML">
+        <input type="hidden" name="chat" value="{{ chat.id }}">
+        <input type="hidden" name="agreed" value="yes">
+        <button class="btn btn-primary" type="submit" name="mode" value="auto">I understand, turn on Auto</button>
+      </form>
+    </div>
+  </div>
+  {% endif %}
   <div class="chat-note">{{ mode_notes[chat.mode] }} What you ask and what the tools read from your data are sent to {{ chat.provider }}{% if chat.provider in keyless %} (the Ollama server you configured){% endif %}.</div>
 </div>
 {% endif %}

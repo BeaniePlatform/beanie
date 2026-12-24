@@ -201,7 +201,7 @@ class Sensitive(Generic[T]):
         cls,
         source: Any,
         handler: GetCoreSchemaHandler,
-    ) -> core_schema.CoreSchema:
+    ) -> core_schema.WrapValidatorFunctionSchema:
         inner = inner_type(source)
         inner_schema = (
             core_schema.any_schema()

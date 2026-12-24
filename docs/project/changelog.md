@@ -2,13 +2,46 @@
 
 All notable changes to Beanie are documented in this file.
 
-## [3.0.0] - Unreleased
+## [3.0.0b2] - Unreleased
 
-Beanie 3.0 is a major release that moves the ODM onto PyMongo's native async driver, introduces a Rust-backed serialization and query core (`beanie-core`), and adds a full platform suite for admin, analytics, AI tooling, authentication, and web integrations.
+### Added
+
+- **Typed model configuration (`DocumentConfig` / `ViewConfig`)**: Added `beanie_config = DocumentConfig(...)` on `Document` and `beanie_config = ViewConfig(...)` on `View` (exported from `beanie` and `beanie.documents`) for IDE autocomplete and static type checking. Legacy inner `class Settings:` remains supported in 3.0 with a `DeprecationWarning`.
+- **Admin Panel database overview & schema field inspection**: Added the `/database` overview page for database-level stats and collection inspection, plus an inline field value distribution drawer in the Schema tab.
+- **Admin AI Assistant Auto mode**: Added an opt-in Auto mode (with an explicit confirmation warning) that runs routine writes directly while holding risky operations (unfiltered writes, writes exceeding `assistant_auto_limit`, permanent deletes, or direct soft-delete key edits) for approval cards.
+
+### Changed
+
+- **Native Rust core (`beanie-core 0.9.10`)**: Upgraded `pyo3` to `0.29.3` for security and performance improvements.
+- **Linked document insert cascades**: Insert cascades now insert only new linked documents and leave already-stored linked documents untouched (no unintended overwrite, re-validation, or hook re-execution), while `save()` and `replace()` cascades continue to write linked documents as before.
+- **Clearer unawaited query errors**: Iterating, indexing, or calling `len()` on an unawaited `find`, `find_one`, or aggregation query now raises `QueryError` with an `await` hint.
+
+### Fixed
+
+- **2.x compatibility imports**: Restored missing 2.x compatibility shim exports in `beanie.odm.actions`, `beanie.odm.custom_types.decimal`, and `beanie.odm.custom_types.bson.binary` (see [Migrating from 2.x](migrating-from-2x.md) and [Deprecated in 3.0](deprecated.md)).
+- **Cross-module `Link` forward references (#1035)**: Resolved cross-module string forward references during `init_beanie()` and passed `force=False` to `DocsRegistry.rebuild_model` in `Initializer`.
+- **Static typing & `BackLink` defaults**: Annotated update operators for strict mypy/pyright checks, fixed `Task.pop`, `vector_search`, and `Authenticator` typing, and documented `BackLink` `default_factory=list` / `default=None` patterns.
+- **FastAPI 0.140 WebSocket auth**: Restored compatibility with FastAPI 0.140 WebSocket authentication adapters.
+- **Admin Panel**: Fixed encrypted field inline editing, local notebook API keys, standalone ASGI lifespan initialization, AI assistant Markdown rendering, and Analysis `$group` error reporting.
+- **Notebooks**: Fixed a cross-thread `BufferedReader.close()` deadlock during notebook kernel shutdown.
+- **Field-level encryption (`MongoExplicit`)**: Supported `auto_encryption_opts` with `MongoExplicit` automatic decryption.
+- **MCP Server**: Added warnings for `$group`/`$sort` stage pitfalls, clarified `saved` query responses, and accepted both `non-sensitive` and `non_sensitive` collection options.
+- **Charts**: Emitted the root `<svg id="...">` attribute consistently across all chart themes.
+- **Docs & CI**: Fixed broken doc snippets, added a CI gate for `beanie` documentation imports, migrated ODM and Batteries docs to `DocumentConfig`, enabled multi-Python license scanning and Node 24 GitHub Actions, added PR workflow concurrency cancellation, and fixed authenticated MongoDB privilege/edit tests.
+
+### Security
+
+- **RBAC collection-existence isolation**: Prevented unauthorized callers from probing collection existence in server and embedded Admin Panel modes.
+- **Soft-delete inheritance family handling**: Applied soft-delete marks consistently across mixed inheritance families and ensured deletes without an explicit hard-delete flag never permanently remove soft-delete subclasses.
+- **Assistant Auto mode guardrails**: Hardened held-change validation and approval checks so permanent deletes in mixed families and risky writes always require explicit confirmation.
+
+## [3.0.0b1] - 2026-12-23
+
+Beanie 3.0 is a major release that introduces a Rust-backed serialization and query core (`beanie-core`), a synchronous client API (`beanie.sync`), and a full platform suite for admin, analytics, AI tooling, authentication, and web integrations.
 
 ### Core ODM & Performance
 
-- **PyMongo Async driver (`pymongo>=4.18.3`)**: Replaced `motor` with PyMongo's native `AsyncMongoClient` and added a synchronous client API (`beanie.sync`). Requires Python 3.11+, MongoDB 6.0+, and Pydantic 2.7+.
+- **PyMongo Async & Sync support (`pymongo>=4.18.3`)**: Built on PyMongo's native `AsyncMongoClient` and added a synchronous client API (`beanie.sync`). Requires Python 3.11+, MongoDB 6.0+, and Pydantic 2.7+.
 - **Native Rust core (`beanie-core`)**: Accelerated BSON/model encoding, decoding, and query expression compilation shipped as a companion wheel.
 - **Modular public API & unified error hierarchy**: Organized public symbols into focused modules (`beanie.fields`, `beanie.actions`, `beanie.exceptions`, `beanie.operators`, `beanie.migrations`, `beanie.bulk`, `beanie.documents`, `beanie.views`, `beanie.state`) with `BeanieError` subclasses and actionable hints across all errors.
 - **Explicit multi-database routing**: Added `Database` handles and `async with db:` context blocks for multi-tenant and multi-database applications.

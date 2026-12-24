@@ -104,9 +104,10 @@ class _Entry:
 
 
 def _cascade_payload(entry: _Entry) -> Any:
-    """The document fields (excluding `_id` and any generated revision key,
-    or the filter for a delete) a cascaded operation writes, so an unchanged
-    repeat can be told apart from a later edit."""
+    """The document fields (excluding `_id` and any generated revision key)
+    a cascaded operation writes, so an unchanged repeat can be told apart
+    from a later edit. The filter for a delete and for the insert of an
+    absent document, whose repeats change nothing."""
     operation = entry.operation
     if isinstance(operation, (InsertOne, DriverReplaceOne)):
         ignored = {"_id"}
@@ -414,12 +415,19 @@ class BulkWriter:
         return QueuedOperations(self._entries)
 
     def _cascade_record(
-        self, identity: tuple[Any, ...], action: Any, start: int
+        self,
+        identity: tuple[Any, ...],
+        action: Any,
+        start: int,
+        *,
+        covered_by: tuple[Any, ...] = (),
     ) -> None:
         """Tag the cascaded entry queued at `start` with `(identity, action)`.
         If the most recent waiting cascade entry for `identity` is the same
         action with the same payload, drop the duplicate so two owners sharing
-        an unchanged linked document still queue it once."""
+        an unchanged linked document still queue it once. A new entry is a
+        duplicate too when that entry has an action in `covered_by`, whatever
+        it holds."""
         key = (identity, action)
         new_entry = self._entries[start]
         previous = next(
@@ -433,8 +441,15 @@ class BulkWriter:
         )
         if (
             previous is not None
-            and previous.cascade_key == key
-            and _cascade_payload(previous) == _cascade_payload(new_entry)
+            and previous.cascade_key is not None
+            and (
+                previous.cascade_key[1] in covered_by
+                or (
+                    previous.cascade_key == key
+                    and _cascade_payload(previous)
+                    == _cascade_payload(new_entry)
+                )
+            )
         ):
             _discard_entries(self._entries[start:])
             del self._entries[start:]

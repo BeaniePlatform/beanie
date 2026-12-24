@@ -14,7 +14,7 @@ from beanie.auth import ADMINISTRATOR
 from beanie.exceptions import AccessError
 from beanie.platform.access import AccessRole, Collections
 from beanie.platform.access._accounts import LAST_WAY_IN, Accounts
-from tests.support.database import scratch_database
+from tests.support.database import require_replica_set, scratch_database
 
 pytestmark = [pytest.mark.feature, pytest.mark.replica_set]
 
@@ -29,6 +29,7 @@ VIEWER = AccessRole(
 @pytest.fixture
 async def accounts() -> AsyncIterator[Accounts]:
     async with scratch_database("acc_revoke_precheck") as db:
+        await require_replica_set(db.client)
         found = Accounts(db)
         await found._start()
         await found.create_role(VIEWER)

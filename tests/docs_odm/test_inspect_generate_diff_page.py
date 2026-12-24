@@ -96,13 +96,14 @@ def _seed(database, collection="product"):
 
 def test_the_diff_example_of_the_page_is_the_real_output(models, database):
     _seed(database, "products")
-    shown = re.search(r"```text\n(products\n.*?)```", _text(), re.S)
+    shown = re.search(r"```text[^\n]*\n(products\n.*?)```", _text(), re.S)
     assert shown
+    expected = re.sub(r"  # \(\d+\)!", "", shown.group(1))
     result = _run_in(
         models, "diff", *_connect(database.name), "--models", MODELS
     )
     assert result.exit_code == 1
-    assert result.output == shown.group(1)
+    assert result.output == expected
 
 
 def test_diff_prints_no_differences_when_nothing_differs(models, database):

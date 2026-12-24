@@ -115,9 +115,10 @@ def test_a_started_queue_refuses_a_second_start():
 
 def test_a_cache_with_a_bad_lifetime_is_refused():
     from datetime import timedelta
+    from typing import Any, cast
 
     from beanie.cache._resp import RespCache
     from beanie.exceptions import CacheError
 
     with pytest.raises(CacheError, match="must be positive"):
-        RespCache(object(), expiration_time=timedelta(0))
+        RespCache(cast(Any, object()), expiration_time=timedelta(0))

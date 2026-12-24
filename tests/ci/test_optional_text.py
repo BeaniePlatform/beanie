@@ -76,9 +76,11 @@ def test_missing_names_the_extra_that_the_caller_gives_for_a_library_off_the_tab
 
 def test_a_namespace_that_is_missing_names_the_library_the_caller_guards():
     from beanie._optional import missing
+    from beanie.exceptions import MissingDependencyError
 
     error = ModuleNotFoundError("No module named 'google'", name="google")
     given = missing(error, extra="auth-google", package="google.auth")
+    assert isinstance(given, MissingDependencyError)
     assert "the package google.auth is not installed" in given.message
 
 

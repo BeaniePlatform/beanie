@@ -1,6 +1,6 @@
 import copy
 import dataclasses
-from collections.abc import Callable
+from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any, LiteralString, cast
 
@@ -87,17 +87,20 @@ def set_member_paths(value: Any) -> Any:
     or tuple index or dict key, each with the paths below it."""
     if isinstance(value, (set, frozenset)):
         return True if _holds_model(value) else None
-    items = _named_values(value)
-    if items is not None:
-        items = items.items()
+    named = _named_values(value)
+    entries: Iterable[tuple[Any, Any]]
+    if named is not None:
+        entries = named.items()
     elif isinstance(value, (list, tuple)):
-        items = enumerate(value)
+        entries = enumerate(value)
     elif isinstance(value, dict):
-        items = value.items()
+        entries = value.items()
     else:
         return None
     return {
-        key: found for key, item in items if (found := set_member_paths(item))
+        key: found
+        for key, item in entries
+        if (found := set_member_paths(item))
     }
 
 
@@ -205,16 +208,16 @@ def map_paired(held: Any, new: Any, leaf: Callable[[Any, Any], Any]) -> Any:
     that is not a list, tuple, dict or set is given to `leaf`.
     """
     if isinstance(held, list) and isinstance(new, list):
-        paired = list(new)
+        paired_list = list(new)
         for index in range(min(len(held), len(new))):
-            paired[index] = map_paired(held[index], new[index], leaf)
-        return paired
+            paired_list[index] = map_paired(held[index], new[index], leaf)
+        return paired_list
     if isinstance(held, dict) and isinstance(new, dict):
-        paired = copy.copy(new)
+        paired_dict = copy.copy(new)
         for key in new:
             if key in held:
-                paired[key] = map_paired(held[key], new[key], leaf)
-        return paired
+                paired_dict[key] = map_paired(held[key], new[key], leaf)
+        return paired_dict
     if isinstance(held, tuple) and isinstance(new, tuple):
         items = [
             map_paired(h, n, leaf) for h, n in zip(held, new, strict=False)

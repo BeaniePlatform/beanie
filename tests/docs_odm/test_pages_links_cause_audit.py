@@ -102,11 +102,13 @@ def test_the_sensitive_page_keeps_the_cause_for_the_developer():
 
 
 def test_the_audit_notes_say_the_audit_holds_the_short_text():
-    for parts in (("batteries", "mcp.md"), ("batteries", "admin-data.md")):
-        text = page(*parts)
-        # BEANI-1863: the audit holds no value at all, so the old sentence
-        # about unknown `Sensitive` paths is gone
-        assert "does not know which paths are `Sensitive`" not in text, parts
-        assert "names and shape, never" in text, parts
-        assert "never the text of the driver" in text, parts
-        assert "treat the place where the audit" in text.lower(), parts
+    mcp_text = page("batteries", "mcp.md")
+    assert "does not know which paths are `Sensitive`" not in mcp_text
+    assert "names and shape, never" in mcp_text
+    assert "never the text of the driver" in mcp_text
+    assert "treat the place where the audit" in mcp_text.lower()
+
+    admin_text = page("batteries", "admin-data.md")
+    assert "does not know which paths are `Sensitive`" not in admin_text
+    assert "never values" in admin_text
+    assert "never document values or raw driver" in admin_text

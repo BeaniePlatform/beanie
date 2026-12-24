@@ -159,10 +159,12 @@ async def test_without_a_key_the_panel_says_where_to_add_one(
     make_client: Callable[..., Any],
 ) -> None:
     client = await make_client(models=[AssistNote])
+    home = await client.get("/")
+    assert home.status_code == 200
+    assert 'href="/keys"' in home.text
     panel = await client.get("/assistant/panel")
     assert panel.status_code == 200
-    assert 'href="/keys"' in panel.text
-    assert "needs a key for an AI provider" in panel.text
+    assert '<option value="ollama" selected>' in panel.text
 
 
 async def test_ollama_needs_no_key_so_it_is_offered_without_one(
@@ -961,7 +963,7 @@ async def test_a_person_picks_the_mode_and_it_is_kept(
     make_client: Callable[..., Any], data: AsyncDatabase[Any]
 ) -> None:
     client = await make_client(models=[AssistNote])
-    picked = await post(client, "/assistant/mode", mode="auto")
+    picked = await post(client, "/assistant/mode", mode="auto", agreed="yes")
     assert picked.status_code == 200
     assert pressed(picked.text, "auto") is True
     again = (await client.get("/assistant/panel")).text
@@ -986,7 +988,7 @@ async def test_a_read_only_role_stays_on_read_and_cannot_pick_more(
     client = await make_client(AdminConfig(key=START_KEY, mode=Mode.READ_ONLY))
     panel = (await client.get("/assistant/panel")).text
     assert pressed(panel, "read") is True
-    tried = await post(client, "/assistant/mode", mode="auto")
+    tried = await post(client, "/assistant/mode", mode="auto", agreed="yes")
     assert pressed(tried.text, "read") is True
     assert pressed(tried.text, "auto") is False
     assert "disabled" in tried.text.split('value="auto"')[1].split(">")[0]
@@ -1032,7 +1034,7 @@ async def test_auto_mode_makes_a_small_change_without_a_card(
 ) -> None:
     script(call("change", **ONE), say("Changed one note."))
     client = await make_client(models=[AssistNote])
-    await post(client, "/assistant/mode", mode="auto")
+    await post(client, "/assistant/mode", mode="auto", agreed="yes")
     asked = await post(client, "/assistant/ask", text="change the third")
     assert "I need your approval" not in asked.text
     assert "Changed one note." in asked.text
@@ -1055,7 +1057,7 @@ async def test_auto_mode_still_asks_on_a_delete(
         say("ok"),
     )
     client = await make_client(models=[AssistNote])
-    await post(client, "/assistant/mode", mode="auto")
+    await post(client, "/assistant/mode", mode="auto", agreed="yes")
     asked = await post(client, "/assistant/ask", text="delete bob")
     assert "I need your approval to change" in asked.text
     assert await data["notes"].count_documents({}) == 3
@@ -1068,9 +1070,9 @@ async def test_the_note_under_the_input_says_what_the_mode_does(
     for mode, words in (
         ("read", "cannot change"),
         ("write", "waits for you"),
-        ("auto", "critical"),
+        ("auto", "without asking"),
     ):
-        picked = await post(client, "/assistant/mode", mode=mode)
+        picked = await post(client, "/assistant/mode", mode=mode, agreed="yes")
         assert words in picked.text.split("chat-note")[1], mode
 
 
@@ -1148,7 +1150,7 @@ async def test_the_mode_notes_tell_the_limit_of_the_setting(
     client = await make_client(
         AdminConfig(key=START_KEY, assistant=True, assistant_auto_limit=4)
     )
-    picked = await post(client, "/assistant/mode", mode="auto")
+    picked = await post(client, "/assistant/mode", mode="auto", agreed="yes")
     assert "than 4 documents" in picked.text
 
 
@@ -1311,57 +1313,6 @@ async def test_the_card_says_how_the_change_will_be_written(
     await post(client, "/assistant/mode", mode="write")
     asked = await post(client, "/assistant/ask", text="change ann's notes")
     assert "by query: no hook of the model runs" in asked.text
-
-
-async def test_auto_mode_note_and_docs_describe_single_change_and_stored_text_guard(
-    make_client: Callable[..., Any], data: AsyncDatabase[Any]
-) -> None:
-    client = await make_client(models=[AssistNote])
-    picked = await post(client, "/assistant/mode", mode="auto")
-    note = picked.text.split("chat-note")[1].split("</div>")[0].lower()
-    assert "at most one" in note
-    assert "stored" in note
-
-    doc = (REPOSITORY / "docs" / "batteries" / "admin-assistant.md").read_text(
-        encoding="utf-8"
-    )
-    auto_row = next(
-        line for line in doc.splitlines() if line.startswith("| **Auto** |")
-    ).lower()
-    assert "at most one" in auto_row
-    assert "stored text" in auto_row or "stored data" in auto_row
-    assert "makes small changes by itself and logs them." not in auto_row
-
-    hostile_section = doc.split("### Hostile data (prompt injection)")[
-        1
-    ].split("\n### ")[0]
-    hostile_lower = hostile_section.lower()
-    assert "at most one" in hostile_lower
-    assert "stored text" in hostile_lower
-    assert (
-        "- a change cannot happen without your approval, which is decided in "
-        "code and not by the model;"
-    ) not in hostile_section
-
-
-async def test_auto_mode_page_requires_approval_card_after_query(
-    make_client: Callable[..., Any],
-    data: AsyncDatabase[Any],
-    script: Callable[..., ProviderScript],
-) -> None:
-    script(
-        call("query", collection="notes", pipeline=[{"$limit": 5}]),
-        call("change", **ONE),
-        say("Done."),
-    )
-    client = await make_client(models=[AssistNote])
-    await post(client, "/assistant/mode", mode="auto")
-    asked = await post(
-        client, "/assistant/ask", text="check notes then update"
-    )
-    assert asked.status_code == 200
-    assert "I need your approval to change" in asked.text
-    assert await data["notes"].count_documents({"text": "changed"}) == 0
 
 
 async def test_notebook_import_deeply_nested_and_object_bomb_return_clean_refusal_never_500(

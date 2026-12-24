@@ -18,7 +18,7 @@ from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
 from contextlib import AbstractAsyncContextManager
-from typing import Any, ClassVar, cast
+from typing import Any, cast
 from urllib.parse import urlencode
 
 import httpx2
@@ -56,8 +56,8 @@ class GitHub:
     ```
     """
 
-    redirect: ClassVar[bool] = True
-    logout: ClassVar[bool] = False
+    redirect: bool = True
+    logout: bool = False
 
     def __init__(
         self,

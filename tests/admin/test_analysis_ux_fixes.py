@@ -15,7 +15,6 @@ from urllib.parse import parse_qs, urlparse
 
 import pytest
 import uvicorn
-from playwright.async_api import async_playwright
 from pymongo.asynchronous.database import AsyncDatabase
 
 from beanie import Document
@@ -320,6 +319,9 @@ async def test_analysis_edit_date_and_no_deleted_warning_in_real_chromium(
     page_errors: list[str] = []
 
     try:
+        async_playwright = pytest.importorskip(
+            "playwright.async_api"
+        ).async_playwright
         async with async_playwright() as p:
             browser = await p.chromium.launch()
             page = await browser.new_page()
@@ -387,7 +389,9 @@ async def test_analysis_edit_date_and_no_deleted_warning_in_real_chromium(
             edit_val = step0.locator('input[name="a3"]')
             assert await edit_val.input_value() == "2025"
             await edit_val.fill("2024")
-            await step0.locator('button[type="submit"]', has_text="Save").click()
+            await step0.locator(
+                'button[type="submit"]', has_text="Save"
+            ).click()
             await page.wait_for_url(re.compile(r"2024"))
             await page.wait_for_load_state("networkidle")
 
@@ -440,7 +444,9 @@ async def test_analysis_step_cards_use_pencil_icon_not_edit_or_change_text(
     from tests.support.admin import KEY, open_admin_client
 
     cfg = AdminConfig(run=RunMode.LOCAL, key=KEY, mode=Mode.FULL)
-    async with open_admin_client(scratch_db, cfg, models=admin_models) as client:
+    async with open_admin_client(
+        scratch_db, cfg, models=admin_models
+    ) as client:
         resp = await client.get(
             "/c/customers/analysis",
             params={"s": "filter|tier|is|gold"},
@@ -454,7 +460,7 @@ async def test_analysis_step_cards_use_pencil_icon_not_edit_or_change_text(
         assert ">Change<" not in steps_html
         assert '<svg class="icon"' in steps_html
         assert 'aria-label="Edit show as"' in steps_html
-        assert steps_html.index('<details class="step-add">') < steps_html.index(
-            "step-card-show"
-        )
+        assert steps_html.index(
+            '<details class="step-add">'
+        ) < steps_html.index("step-card-show")
         assert "style=" not in html

@@ -7,13 +7,11 @@ Beanie 2 had `UnionDoc` for this. It was removed in Beanie 3: see [Moving from a
 ## Define the collection and its members
 
 ```python
-from beanie import Document
+from beanie import Document, DocumentConfig
 
 
 class Shapes(Document):
-    class Settings:
-        name = "shapes"
-        is_root = True
+    beanie_config = DocumentConfig(name="shapes", is_root=True)
 
 
 class Circle(Shapes):
@@ -162,14 +160,13 @@ class Circle(Document):
 
 # Beanie 3
 class Shapes(Document):
-    class Settings:
-        name = "shapes"
-        is_root = True
+    beanie_config = DocumentConfig(name="shapes", is_root=True)
 
 
 class Circle(Shapes):
-    class Settings:
-        class_value = "circle"  # the old alias: keep it to read old rows
+    beanie_config = DocumentConfig(
+        class_value="circle"  # the old alias: keep it to read old rows
+    )
 ```
 
 Set `class_value` to the old alias of every member. The alias in Beanie 2 was `Settings.name` of the member, or the class name when the member had no name. Without `class_value` the default class value is `Shapes.Circle`, the rows written by Beanie 2 do not match it, and the member reads no rows. `init_beanie()` warns when it finds rows stored under the plain class name. The check is one query for each member without `class_value`, once for each process; it is skipped with `fast_start=True`, and on a large collection without an index on `_class_id` it is a scan.

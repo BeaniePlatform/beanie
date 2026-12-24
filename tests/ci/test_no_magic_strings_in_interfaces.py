@@ -97,6 +97,7 @@ ALLOWED_DOC_COLON_TOKENS = frozenset(
         "app:app",
         "beanie-notebook:local",
         "beanie:cache",
+        "admin:app",
         "host:port",
         "htmx:afterSettle",
         "module:Class",
@@ -110,6 +111,7 @@ ALLOWED_DOC_COLON_TOKENS = frozenset(
         "openai:text-embedding-3-small",
         "product_id:str",
         "pypi:beanie-3",
+        "read:user",
         "shop:product",
         "user:email",
     }
@@ -263,6 +265,11 @@ def find_signature_violations(signatures: dict[str, Any]) -> list[str]:
         literals, unquoted = _extract_quoted_literals(node)
         for literal in literals:
             if "*" in literal:
+                if (
+                    path == ".beanie.DocumentConfig.signature"
+                    and literal == "^[^.$][^.]*$"
+                ):
+                    continue
                 violations.append(
                     f"{path}: unexpected '*' in public signature literal {literal!r} ({node!r}). "
                     "Hint: use Name/Prefix matchers or explicit typed parameters, never glob '*'."

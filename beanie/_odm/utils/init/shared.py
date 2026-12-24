@@ -15,6 +15,16 @@ from beanie._odm.cache import (
     register_cache,
 )
 from beanie._odm.embedding import register_embedding_action
+from beanie._odm.settings.config import (
+    DocumentConfig,
+    ViewConfig,
+    check_config_declaration,
+    nearest_declared_settings,
+    own_declared_settings,
+)
+from beanie._odm.settings.config import (
+    settings_attributes as settings_attributes,
+)
 from beanie._odm.settings.document import DocumentSettings
 from beanie._odm.settings.renamed import RENAMED_SETTINGS, warn_old_names
 from beanie._odm.settings.view import ViewSettings
@@ -22,11 +32,7 @@ from beanie._odm.stored_keys import StoredKey, _resolve_key
 from beanie._odm.utils.close_match import close_match, close_text
 from beanie._odm.utils.encoder import check_bson_encoders
 from beanie._odm.utils.init.model_checks import check_stored_key_clash
-from beanie._odm.utils.inner_class import (
-    inner_class,
-    inner_class_owner,
-    own_inner_class,
-)
+from beanie._odm.utils.inner_class import inner_class_owner
 from beanie._odm.utils.typing import field_names
 from beanie._odm.views import View
 from beanie._pipeline import pipeline_sources
@@ -173,21 +179,6 @@ def translate_old_names(cls: type, settings_vars: dict[str, Any]) -> None:
     warn_old_names(cls, old_names, stacklevel=4)
 
 
-def settings_attributes(settings_class: object | None) -> dict[str, Any]:
-    """Attributes of a Settings class (own and inherited) as a new dict.
-
-    Names are in ascending order, names with two leading underscores are
-    left out, values are what reading the name from the class gives.
-    """
-    if settings_class is None:
-        return {}
-    return {
-        name: getattr(settings_class, name)
-        for name in dir(settings_class)
-        if not name.startswith("__")
-    }
-
-
 def active_keys(settings: DocumentSettings) -> dict[str, str]:
     """The keys Beanie stores in a document of this class, by the name of the
     setting that names them: the class key of a family, the revision key with
@@ -213,9 +204,9 @@ _INHERITED_DOCUMENT_SETTINGS = (
 def _inherit_document_settings(
     cls: type[Document], settings_vars: dict[str, Any]
 ) -> None:
-    """Inherit safety and lifecycle flags from ancestor `Document.Settings`
-    classes along the MRO when `cls` does not explicitly set them (nearer
-    ancestor wins per key)."""
+    """Inherit safety and lifecycle flags from ancestor `Document` configs or
+    `Settings` classes along the MRO when `cls` does not explicitly set them
+    (nearer ancestor wins per key)."""
     inherited: dict[str, Any] = {}
     for base in reversed(cls.__mro__[1:]):
         if not (
@@ -224,10 +215,9 @@ def _inherit_document_settings(
             and base is not Document
         ):
             continue
-        ancestor_settings = own_inner_class(base, "Settings")
-        if ancestor_settings is None:
+        attrs = own_declared_settings(base, include_settings_bases=True)
+        if not attrs:
             continue
-        attrs = settings_attributes(ancestor_settings)
         for key in _INHERITED_DOCUMENT_SETTINGS:
             if key in attrs:
                 inherited[key] = attrs[key]
@@ -238,8 +228,13 @@ def _inherit_document_settings(
 def _declared_settings(
     cls: type[Document] | type[View], strict: bool
 ) -> dict[str, Any]:
-    """The attributes of the `Settings` class of `cls`, checked."""
-    settings_vars = settings_attributes(inner_class(cls, "Settings"))
+    """The attributes of `beanie_config` or legacy `Settings` of `cls`,
+    checked."""
+    expected = DocumentConfig if issubclass(cls, Document) else ViewConfig
+    check_config_declaration(cls, expected=expected)
+    settings_vars = nearest_declared_settings(
+        cls, expected=expected, warn_settings=True
+    )
     translate_old_names(cls, settings_vars)
     if issubclass(cls, Document):
         _inherit_document_settings(cls, settings_vars)

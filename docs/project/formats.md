@@ -28,7 +28,7 @@ The commands and options of `beanie` (`beanie migrations run`, `--connection-str
 | `[collections.<name>]` | Admin & MCP | `history_ttl`, `run_hooks` |
 | `[admin]` | Admin | `analysis_max_rows`, `approval_days`, `approval_default_role`, `approval_rejected_days`, `assistant`, `assistant_auto_limit`, `assistant_chat_ttl`, `max_waiting`, `mcp_url`, `notebook`, `notebook_folder`, `notebook_gateway`, `notebook_gateway_token_env`, `notebook_image`, `notebook_runner`, `notebook_runner_token_env`, `notebook_runners`, `notebook_timeout`, `notebook_uri_env`, `output_retention_days`, `secret_env`, `session_absolute_timeout`, `session_idle_timeout`, `store_sensitive_outputs`, `title` |
 | `[admin.notebook_limits]` | Admin | `max_cell_output`, `max_cell_text`, `max_cell_value`, `max_cells`, `max_code`, `max_column_name`, `max_columns`, `max_error_message`, `max_error_name`, `max_failed_message`, `max_file_compressed`, `max_import_title`, `max_notebook_title`, `max_notebooks`, `max_reason`, `max_rows`, `max_source_name`, `max_stream`, `max_stream_slack`, `max_text`, `max_upload`, `notebook_import_parallel` |
-| `[tls]` | Admin | `allow_hosts`, `cert`, `insecure_cookies`, `key` |
+| `[tls]` | Admin & MCP | `allow_hosts`, `cert`, `insecure_cookies`, `key` |
 | `[mcp]` | MCP | `transport` |
 | `[mcp.local]` | MCP | `collections`, `exclude_names`, `exclude_prefixes`, `mode`, `rights`, `select_names`, `select_prefixes` |
 

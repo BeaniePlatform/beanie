@@ -46,6 +46,8 @@ result = await delete  # sent here
 
 A write query (`update`, `upsert`, `delete`, `restore`, `replace_one`, `update_all`, `delete_all`) that is built and never awaited does nothing, and when it is freed it gives one `RuntimeWarning: UpdateMany was created and never awaited (use await)`, like a coroutine that was never awaited. A query that you keep in a variable and await later is not affected, and a step of a chain (`query.update(...)`) counts the query it was called on as used. A method that acts on a document you already hold is not a query: `await product.save()`, `await product.insert()`, `await product.replace()`, `await product.delete()`, `await product.restore()` and `await product.update(...)` run when they are called, so you always `await` them.
 
+A read query (`find`, `find_one`, `aggregate`) that was not awaited is not its result. Its truth value, a plain `for` loop, `len()` and an index such as `[0]` raise `QueryError` with a hint to `await` it.
+
 ## Get one document by id
 
 `Document.get()` takes an id and returns the document, or `None` if there is no such document. A string id is converted to the type of the `id` field. Passing `None` as the id is a bug of the caller and raises `QueryError` with a hint.

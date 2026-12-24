@@ -367,7 +367,7 @@ def test_bad_query_and_search_inputs_raise_typed_and_builtin_errors():
     assert isinstance(not_err.value, TypeError)
     assert "Not() needs a query expression" in str(not_err.value)
     assert not_err.value.beanie_hint is not None
-    assert "Compare a model field" in not_err.value.beanie_hint
+    assert "Pass a model field comparison" in not_err.value.beanie_hint
 
     with pytest.raises(TypeError) as or_err:
         _ = Or(True).query

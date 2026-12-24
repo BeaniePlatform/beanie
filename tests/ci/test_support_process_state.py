@@ -61,12 +61,13 @@ def test_forgotten_modules_removes_what_the_block_imported(tmp_path):
 
 
 def test_a_script_is_loaded_under_its_name():
-    with forgotten_modules("git_run_probe"):
+    with forgotten_modules("verify_version_probe"):
         module = load_script(
-            "git_run_probe", REPOSITORY / "scripts" / "git_run.py"
+            "verify_version_probe",
+            REPOSITORY / "scripts" / "verify_package_version.py",
         )
-        assert sys.modules["git_run_probe"] is module
-        assert hasattr(module, "normalize_repo_path")
+        assert sys.modules["verify_version_probe"] is module
+        assert hasattr(module, "main")
 
 
 FAILING_SCRIPT = "raise RuntimeError('the script fails')\n"

@@ -1,7 +1,7 @@
 import logging
 from datetime import datetime
 from enum import IntEnum, StrEnum
-from typing import Any
+from typing import Any, Self
 
 from pydantic import BaseModel, Field
 from pymongo import ASCENDING, DESCENDING, IndexModel
@@ -128,7 +128,7 @@ class Task(Document):
         ]
 
     @classmethod
-    async def take_next(cls, find_query: dict[str, Any]) -> "Task | None":
+    async def take_next(cls, find_query: dict[str, Any]) -> Self | None:
         """
         Take the first free task that matches the query: look up its `_id`
         without validating the full payload, then switch it CREATED to RUNNING
@@ -169,11 +169,11 @@ class Task(Document):
                     {"$set": {"state": State.FAILED.value}},
                 )
                 continue
-            if isinstance(task, Task):
+            if isinstance(task, cls):
                 return task
 
     @classmethod
-    async def pop(cls) -> "Task | None":
+    async def pop(cls) -> Self | None:
         """Get the first task from the queue, or None if there is none."""
         return await cls.take_next(cls.make_find_query())
 

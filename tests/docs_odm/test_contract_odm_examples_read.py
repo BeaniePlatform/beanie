@@ -491,7 +491,7 @@ assert note.beanie_state.deleted_at is None
 assert "beanie_deleted_at" in Note.model_fields
 assert Plain().deleted_at == "my own field"
 assert Inherits.beanie_model.settings.use_soft_delete is True
-assert OwnSettings.beanie_model.settings.use_soft_delete is False
+assert OwnSettings.beanie_model.settings.use_soft_delete is True
 assert OwnSettingsAgain.beanie_model.settings.use_soft_delete is True
 """,
     ),

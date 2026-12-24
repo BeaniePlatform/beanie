@@ -99,7 +99,7 @@ class AggregateModelInterface:
         cls: type[DocType],
         query_vector: Sequence[float] | str,
         *,
-        path: str,
+        path: str | Any,
         limit: int,
         num_candidates: int | None = None,
         **options: Unpack[ScopeOptions],
@@ -142,7 +142,7 @@ class AggregateModelInterface:
     def find_similar(
         self,
         *,
-        path: str | None = None,
+        path: str | Any | None = None,
         limit: int,
         num_candidates: int | None = None,
         **options: Unpack[ScopeOptions],

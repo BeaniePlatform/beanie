@@ -98,7 +98,7 @@ async def test_a_role_without_export_cannot_export(
     client = await client_for(make_client, person(READ))
     answer = await client.get("/c/items/export?format=json")
     assert answer.status_code == 403
-    assert "may not export" in answer.text
+    assert "Export is not among the rights you hold" in answer.text
     assert "As JSON" not in (await client.get("/c/items")).text
 
 

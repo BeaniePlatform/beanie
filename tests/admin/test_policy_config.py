@@ -157,7 +157,7 @@ async def test_max_limit_caps_the_page(
     page = await client.get("/c/orders", params={"size": 100})
     assert page.status_code == 200
     ids = [f"o{n:02d}" for n in range(30)]
-    shown = [i for i in ids if f"/d/{i}" in page.text]
+    shown = [i for i in ids if f">{i}<" in page.text]
     assert len(shown) == 5
 
 

@@ -115,7 +115,7 @@ def _contains(declared: Any, actual: Any, where: str = "root") -> bool:
             and _contains(value, actual[key], _inside(where, key, declared))
             for key, value in declared.items()
         )
-    return declared == actual
+    return bool(declared == actual)
 
 
 def _inside(where: str, key: str, mapping: Mapping[str, Any]) -> str:

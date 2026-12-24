@@ -7,7 +7,7 @@ from contextlib import AsyncExitStack
 
 import pytest
 
-from beanie import Document
+from beanie import Document, DocumentConfig
 from beanie.fields import DeleteRules, Link
 from tests.support.database import init
 
@@ -31,8 +31,7 @@ class Dad(Document):
 class SoftKid(Document):
     n: int = 0
 
-    class Settings:
-        use_soft_delete = True
+    beanie_config = DocumentConfig(use_soft_delete=True)
 
     async def restore(self, *args, **kwargs):
         CALLS.append("soft kid restore")

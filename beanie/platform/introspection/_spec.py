@@ -20,20 +20,24 @@ from dataclasses import dataclass
 from functools import partial
 from typing import Any, Literal
 
+from beanie._odm.settings.config import (
+    nearest_declared_settings,
+    own_declared_settings,
+)
 from beanie._odm.settings.renamed import read_setting
 from beanie._odm.stored_keys import StoredKey, default_key
-from beanie._odm.utils.inner_class import inner_class, own_inner_class
 from beanie.documents import Document, View
 from beanie.exceptions import IntrospectionError
 
 
 def _own(cls: type, attribute: str) -> Any:
-    """A value from the `Settings` class written on `cls` itself."""
-    return getattr(own_inner_class(cls, "Settings"), attribute, None)
+    """A value from the `beanie_config` or `Settings` written on `cls`
+    itself."""
+    return own_declared_settings(cls).get(attribute)
 
 
 def _inherited(cls: type, attribute: str) -> Any:
-    return getattr(inner_class(cls, "Settings"), attribute, None)
+    return nearest_declared_settings(cls).get(attribute)
 
 
 def _class_key_setting(root: type) -> Any:

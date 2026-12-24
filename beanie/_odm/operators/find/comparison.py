@@ -1,5 +1,5 @@
 from collections.abc import Iterable, Mapping
-from typing import Any
+from typing import Any, TypeGuard
 
 from bson import Code
 from pydantic import BaseModel
@@ -334,7 +334,7 @@ class GTE(_RangeOperator):
     operator = "$gte"
 
 
-def is_collection(value: Any) -> bool:
+def is_collection(value: Any) -> TypeGuard[Iterable[Any]]:
     """Whether a value is a collection of values (a list, a tuple, a set, a
     range, the keys of a dict, a generator), not a text, bytes, a dict or a
     scalar."""

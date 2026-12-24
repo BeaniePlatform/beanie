@@ -1,6 +1,8 @@
-"""Cascade writes (`link_rule=WriteRules.WRITE`) preserve the revision of
-loaded linked documents when `validate_on_save=True` is enabled, while still
-validating linked documents and detecting real revision conflicts."""
+"""Cascade writes (`link_rule=WriteRules.WRITE`) with `use_revision` and
+`validate_on_save=True`: `save()` and `replace()` keep the revision of loaded
+linked documents and detect real revision conflicts, `insert()` leaves a
+stored linked document and its revision as they are, and linked documents are
+validated."""
 
 import pytest
 from pydantic import Field, ValidationError
@@ -94,7 +96,7 @@ async def database():
         yield database
 
 
-async def test_insert_with_write_rule_and_saved_revisioned_link(database):
+async def test_insert_with_write_rule_leaves_a_revisioned_link(database):
     author = await Author(name="Ada").insert()
     initial_revision = author.beanie_revision_id
     author.name = "Ada Lovelace"
@@ -105,21 +107,20 @@ async def test_insert_with_write_rule_and_saved_revisioned_link(database):
 
     assert article.id is not None
     assert article.beanie_revision_id is not None
-    assert author.beanie_revision_id is not None
-    assert author.beanie_revision_id != initial_revision
+    assert author.beanie_revision_id == initial_revision
     assert isinstance(article.author, Author)
     assert article.author.beanie_revision_id == author.beanie_revision_id
 
     reloaded_author = await Author.get(author.id)
     assert reloaded_author is not None
-    assert reloaded_author.name == "Ada Lovelace"
-    assert reloaded_author.beanie_revision_id == author.beanie_revision_id
+    assert reloaded_author.name == "Ada"
+    assert reloaded_author.beanie_revision_id == initial_revision
 
     reloaded_article = await Article.get(article.id, fetch_links=True)
     assert reloaded_article is not None
     assert reloaded_article.title == "Notes"
     assert isinstance(reloaded_article.author, Author)
-    assert reloaded_article.author.name == "Ada Lovelace"
+    assert reloaded_article.author.name == "Ada"
 
     after_insert_article_rev = article.beanie_revision_id
     after_insert_author_rev = article.author.beanie_revision_id
@@ -136,7 +137,7 @@ async def test_insert_with_write_rule_and_saved_revisioned_link(database):
     assert reloaded_after_save.author.name == "Ada King"
 
 
-async def test_insert_with_write_rule_and_saved_revisioned_link_list(database):
+async def test_insert_with_write_rule_leaves_a_revisioned_link_list(database):
     lead = await Author(name="Ada").insert()
     coauthor = await Author(name="Grace").insert()
     initial_coauthor_revision = coauthor.beanie_revision_id
@@ -148,14 +149,14 @@ async def test_insert_with_write_rule_and_saved_revisioned_link_list(database):
 
     assert article.id is not None
     assert article.coauthors[0] is coauthor
-    assert coauthor.beanie_revision_id != initial_coauthor_revision
+    assert coauthor.beanie_revision_id == initial_coauthor_revision
     reloaded_coauthor = await Author.get(coauthor.id)
     assert reloaded_coauthor is not None
-    assert reloaded_coauthor.name == "Grace Hopper"
-    assert reloaded_coauthor.beanie_revision_id == coauthor.beanie_revision_id
+    assert reloaded_coauthor.name == "Grace"
+    assert reloaded_coauthor.beanie_revision_id == initial_coauthor_revision
 
 
-async def test_insert_many_with_write_rule_and_saved_revisioned_link(database):
+async def test_insert_many_with_write_rule_leaves_a_revisioned_link(database):
     author = await Author(name="Ada").insert()
     initial_revision = author.beanie_revision_id
     author.name = "Ada Batch"
@@ -166,8 +167,8 @@ async def test_insert_many_with_write_rule_and_saved_revisioned_link(database):
 
     reloaded_author = await Author.get(author.id)
     assert reloaded_author is not None
-    assert reloaded_author.name == "Ada Batch"
-    assert reloaded_author.beanie_revision_id != initial_revision
+    assert reloaded_author.name == "Ada"
+    assert reloaded_author.beanie_revision_id == initial_revision
     assert await Article.find_all().count() == 2
 
 
@@ -229,7 +230,7 @@ async def test_replace_with_write_rule_and_revisioned_link(database):
     )
 
 
-async def test_insert_with_write_rule_parent_without_revision_child_with_revision(
+async def test_insert_of_a_parent_without_revision_leaves_the_revisioned_child(
     database,
 ):
     author = await Author(name="Ada").insert()
@@ -242,7 +243,7 @@ async def test_insert_with_write_rule_parent_without_revision_child_with_revisio
     assert review.id is not None
     reloaded_author = await Author.get(author.id)
     assert reloaded_author is not None
-    assert reloaded_author.name == "Ada Revised"
+    assert reloaded_author.name == "Ada"
 
 
 async def test_state_management_with_revision_and_validate_on_save_write_rule(
@@ -256,7 +257,7 @@ async def test_state_management_with_revision_and_validate_on_save_write_rule(
         link_rule=WriteRules.WRITE
     )
     initial_article_rev = article.beanie_revision_id
-    assert author.beanie_revision_id != initial_author_rev
+    assert author.beanie_revision_id == initial_author_rev
 
     article.title = "Tracked v2"
     await article.save_changes()
@@ -266,31 +267,7 @@ async def test_state_management_with_revision_and_validate_on_save_write_rule(
     assert reloaded.title == "Tracked v2"
     assert reloaded.beanie_revision_id != initial_article_rev
     assert isinstance(reloaded.author, TrackedAuthor)
-    assert reloaded.author.name == "Ada Tracked"
-
-
-async def test_insert_with_write_rule_detects_real_revision_conflict(database):
-    author = await Author(name="Ada").insert()
-    stale_author = await Author.get(author.id)
-    assert stale_author is not None
-
-    author.name = "Ada Updated"
-    await author.save()
-
-    stale_author.name = "Ada Stale"
-    with pytest.raises(RevisionConflictError) as exc_info:
-        await Article(title="Conflict", author=stale_author).insert(
-            link_rule=WriteRules.WRITE
-        )
-
-    assert "Author" in str(exc_info.value)
-    assert str(stale_author.id) in str(exc_info.value)
-    assert exc_info.value.beanie_hint is not None
-    assert "ignore_revision=True" in exc_info.value.beanie_hint
-    assert await Article.find_all().count() == 0
-    reloaded_author = await Author.get(author.id)
-    assert reloaded_author is not None
-    assert reloaded_author.name == "Ada Updated"
+    assert reloaded.author.name == "Ada"
 
 
 async def test_save_and_replace_with_write_rule_detect_real_revision_conflict(

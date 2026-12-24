@@ -212,7 +212,7 @@ def detect_query_mode(
     if q is not None:
         try:
             raw = json.loads(q)
-        except json.JSONDecodeError:
+        except (json.JSONDecodeError, RecursionError):
             return "aggregate" if q.lstrip().startswith("[") else "find"
         if isinstance(raw, list):
             return "aggregate"

@@ -15,7 +15,6 @@ from typing import Any
 
 import pytest
 import uvicorn
-from playwright.async_api import async_playwright
 from pydantic import BaseModel
 from pymongo.asynchronous.database import AsyncDatabase
 
@@ -162,7 +161,9 @@ async def test_no_second_sidebar_and_collapsible_drawers_html(
         assert re.search(
             r'<details\b[^>]*class="[^"]*\bref-drawer\b[^"]*"(?![^>]*\bopen\b)',
             nb_html,
-        ), "Notebook must have a closed-by-default .ref-drawer for Ready in every cell"
+        ), (
+            "Notebook must have a closed-by-default .ref-drawer for Ready in every cell"
+        )
         assert "Ready in every cell" in nb_html
         assert "style=" not in nb_html
 
@@ -213,6 +214,9 @@ async def test_layout_system_and_zero_sidebar_jump_in_chromium(
     page_errors: list[str] = []
 
     try:
+        async_playwright = pytest.importorskip(
+            "playwright.async_api"
+        ).async_playwright
         async with async_playwright() as p:
             browser = await p.chromium.launch()
             context = await browser.new_context(
@@ -241,8 +245,12 @@ async def test_layout_system_and_zero_sidebar_jump_in_chromium(
             for path in tab_paths:
                 await page.goto(f"{base_url}{path}?key={key}")
                 await page.wait_for_load_state("networkidle")
-                h1_box = await page.locator("main h1.page-title").first.bounding_box()
-                tabs_box = await page.locator("main nav.tabs").first.bounding_box()
+                h1_box = await page.locator(
+                    "main h1.page-title"
+                ).first.bounding_box()
+                tabs_box = await page.locator(
+                    "main nav.tabs"
+                ).first.bounding_box()
                 assert h1_box is not None, f"Missing h1 on {path}"
                 assert tabs_box is not None, f"Missing .tabs on {path}"
                 h1_xs[path] = h1_box["x"]
@@ -306,7 +314,9 @@ async def test_layout_system_and_zero_sidebar_jump_in_chromium(
             await page.wait_for_load_state("networkidle")
             # /notebook redirects on first visit, or lists notebooks on second visit
             if "/notebook/" not in page.url:
-                await page.locator('.panel a[href*="/notebook/"]').first.click()
+                await page.locator(
+                    '.panel a[href*="/notebook/"]'
+                ).first.click()
                 await page.wait_for_load_state("networkidle")
             assert await page.locator("#side2").count() == 0
             nb_drawer = page.locator("details.ref-drawer").first
@@ -335,7 +345,9 @@ async def test_layout_system_and_zero_sidebar_jump_in_chromium(
             scroll_after = await page.evaluate("() => window.scrollY")
             assert scroll_after == scroll_before
             await ok_toast.locator(".toast-close").click()
-            assert await page.locator("#toast-stack .toast.toast-ok").count() == 0
+            assert (
+                await page.locator("#toast-stack .toast.toast-ok").count() == 0
+            )
 
             # HTMX error -> .toast-err stays until dismissed
             await page.evaluate(
@@ -354,10 +366,15 @@ async def test_layout_system_and_zero_sidebar_jump_in_chromium(
             assert err_box is not None
             assert err_box["y"] + err_box["height"] <= 800
             await err_toast.locator(".toast-close").click()
-            assert await page.locator("#toast-stack .toast.toast-err").count() == 0
+            assert (
+                await page.locator("#toast-stack .toast.toast-err").count()
+                == 0
+            )
 
             # window.beanieToast helper is exposed
-            has_helper = await page.evaluate("() => typeof window.beanieToast === 'function'")
+            has_helper = await page.evaluate(
+                "() => typeof window.beanieToast === 'function'"
+            )
             assert has_helper is True
 
             # 5. Standardized .adder dropdown stays within viewport & closes on Escape / outside click
@@ -388,7 +405,9 @@ async def test_layout_system_and_zero_sidebar_jump_in_chromium(
             assert await saved_details.evaluate("el => el.open") is False
 
             # 6. Sidebar (i) icon sits on the COLLECTIONS heading row and opens to the right
-            heading_box = await page.locator(".sidebar .nav-title").first.bounding_box()
+            heading_box = await page.locator(
+                ".sidebar .nav-title"
+            ).first.bounding_box()
             info_btn = page.locator(".sidebar .nav-info-btn").first
             info_btn_box = await info_btn.bounding_box()
             sidebar_box = await page.locator(".sidebar").first.bounding_box()
@@ -403,7 +422,9 @@ async def test_layout_system_and_zero_sidebar_jump_in_chromium(
             await info_pop.wait_for(state="visible")
             pop_box = await info_pop.bounding_box()
             assert pop_box is not None
-            assert pop_box["x"] >= sidebar_box["x"] + sidebar_box["width"] - 20, (
+            assert (
+                pop_box["x"] >= sidebar_box["x"] + sidebar_box["width"] - 20
+            ), (
                 f"(i) popover should open to the right of sidebar: pop={pop_box}, sidebar={sidebar_box}"
             )
             await info_btn.click()

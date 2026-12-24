@@ -54,6 +54,31 @@ def test_the_svg_takes_an_id_too_and_the_clip_path_follows():
     assert _make().id not in markup
 
 
+@pytest.mark.parametrize("theme", ["light", "dark", "auto"])
+def test_svg_emits_id_attribute_on_root_element_for_all_themes(theme: str):
+    chart = _make()
+    custom = chart.svg(theme=theme, id="rev-chart")
+    root = parse_xml(custom)
+    assert root.attrib.get("id") == "rev-chart"
+    assert custom.count('id="rev-chart"') == 1
+    assert 'id="rev-chart-t"' in custom
+    assert 'id="rev-chart-d"' in custom
+    assert chart.id not in custom
+
+    default = chart.svg(theme=theme)
+    default_root = parse_xml(default)
+    assert default_root.attrib.get("id") == chart.id
+    assert default.count(f'id="{chart.id}"') == 1
+
+
+def test_html_keeps_id_on_figure_without_duplicating_on_svg():
+    markup = _make().html(id="rev-chart")
+    assert markup.count('id="rev-chart"') == 1
+    svg_start = markup.index("<svg")
+    svg_tag = markup[svg_start : markup.index(">", svg_start) + 1]
+    assert 'id="' not in svg_tag
+
+
 @pytest.mark.parametrize(
     "bad", ["", "1abc", "a b", 'a"b', "a" * 65, "<x>", 5, "ü"]
 )

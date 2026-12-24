@@ -98,34 +98,23 @@ def test_the_docs_name_the_host_cookie() -> None:
         encoding="utf-8"
     )
     assert f"`{HOST_NAME}_<tag>`" in page
-    assert "a cookie of the plain name is not read at all" in page
+    assert "plain-named cookies are ignored" in page
 
 
 def test_the_docs_name_the_cookies_a_sibling_can_plant() -> None:
     page = (REPOSITORY / "docs" / "batteries" / "admin-server.md").read_text(
         encoding="utf-8"
     )
-    assert "and the same holds with `secure_cookies = false`" in page
-    assert (
-        "can sign a person out or sign them in under the planted session"
-        in page
-    )
-    assert (
-        "`beanie_admin_<port>`, with the port the panel answers on (the name ends in `0` when the server socket has no port, for example a unix socket), so two local panels do not sign each other out. Another local app on the same host can still set a cookie of that name and shadow it, which can only sign a person out"
-        in page
-    )
-    assert (
-        "a sibling that plants a cookie `beanie_panel_sid_<tag>` for your host can sign a person out or in"
-        in page
-    )
+    assert "with `secure_cookies = false`" in page
+    assert "sign a user out or in under the planted session" in page
+    assert "`beanie_admin_<port>`" in page
+    assert "Another local app on the same host can still shadow it, which can only sign the user out" in page
+    assert "`beanie_panel_sid_<tag>`" in page
 
 
 def test_the_docs_say_that_the_same_database_name_shares_the_cookie() -> None:
     page = (REPOSITORY / "docs" / "batteries" / "admin-server.md").read_text(
         encoding="utf-8"
     )
-    assert "share the cookie name and sign each other out" in page
-    assert (
-        "Give them a different database name or a different service collection"
-        in page
-    )
+    assert "share a cookie name and will sign each other out" in page
+    assert "Give them different database names or service collections" in page

@@ -173,41 +173,36 @@ async def test_adm_75_the_panel_and_the_tools_list_open_overwrite_and_delete_sav
                     connected(url, ann_secret) as ann_tools,
                     connected(url, root_secret) as root_tools,
                 ):
-                    # list: ann sees the one she can still open, the administrator sees all
-                    for tools, client, names in (
-                        (ann_tools, ann, {"q_orders"}),
-                        (
-                            root_tools,
-                            root,
-                            {
-                                "q_orders",
-                                "q_customers",
-                                "q_joined",
-                                "r_customers",
-                            },
-                        ),
-                    ):
-                        listed = await _tool(
-                            tools, "saved", {"action": "list"}
-                        )
-                        assert {q["name"] for q in listed["queries"]} == names
-                        assert (
-                            _panel_names((await client.get("/query")).text)
-                            == names
-                        )
+                    # list: ann sees the one she can still open; tokens are never
+                    # administrators (BT-205), so root's MCP token sees only
+                    # root's own query while root's panel session sees all four
+                    ann_listed = await _tool(
+                        ann_tools, "saved", {"action": "list"}
+                    )
+                    assert {q["name"] for q in ann_listed["queries"]} == {
+                        "q_orders"
+                    }
+                    assert _panel_names((await ann.get("/query")).text) == {
+                        "q_orders"
+                    }
+                    root_listed = await _tool(
+                        root_tools, "saved", {"action": "list"}
+                    )
+                    assert {q["name"] for q in root_listed["queries"]} == {
+                        "r_customers"
+                    }
+                    assert _panel_names((await root.get("/query")).text) == {
+                        "q_orders",
+                        "q_customers",
+                        "q_joined",
+                        "r_customers",
+                    }
                     by_root = {
-                        q["name"]: (q["collection"], q["owner"])
-                        for q in (
-                            await _tool(
-                                root_tools, "saved", {"action": "list"}
-                            )
-                        )["queries"]
+                        q["name"]: q["collection"]
+                        for q in root_listed["queries"]
                     }
                     assert by_root == {
-                        "q_orders": ("orders", "ann"),
-                        "q_customers": ("customers", "ann"),
-                        "q_joined": ("orders", "ann"),
-                        "r_customers": ("customers", "root"),
+                        "r_customers": "customers",
                     }
 
                     # open and run: a query on a closed collection or a join into it is not there for ann
@@ -224,7 +219,13 @@ async def test_adm_75_the_panel_and_the_tools_list_open_overwrite_and_delete_sav
                         said = notice_of(by_panel.text)
                         assert by_tool["error"] in said
                         assert by_tool["hint"] in said
-                        assert "$lookup" not in html.unescape(by_panel.text)
+                        editor = re.search(
+                            r"<textarea[^>]*>(.*?)</textarea>",
+                            by_panel.text,
+                            re.S,
+                        )
+                        assert editor is not None
+                        assert "$lookup" not in html.unescape(editor.group(1))
                     ran = await _tool(
                         ann_tools, "query", {"saved": "q_orders"}
                     )
@@ -234,14 +235,14 @@ async def test_adm_75_the_panel_and_the_tools_list_open_overwrite_and_delete_sav
                     assert '"$match"' in html.unescape(opened.text)
                     assert "1 rows" in _words(opened.text)
 
-                    # the administrator opens and runs the join on both
-                    joined = await _tool(
-                        root_tools, "query", {"saved": "q_joined"}
+                    # the administrator opens and runs the join on the panel
+                    # (a token is never an administrator, so root's MCP token
+                    # sees only root's own r_customers)
+                    own_ran = await _tool(
+                        root_tools, "query", {"saved": "r_customers"}
                     )
-                    assert joined["ok"] is True, joined
-                    assert [
-                        d["who"][0]["name"] for d in joined["documents"]
-                    ] == ["Ann"]
+                    assert own_ran["ok"] is True, own_ran
+                    assert [d["name"] for d in own_ran["documents"]] == ["Ann"]
                     on_panel = await root.get("/c/orders/query?use=q_joined")
                     assert '"$lookup"' in html.unescape(on_panel.text)
                     assert "1 rows" in _words(on_panel.text)
@@ -306,11 +307,11 @@ async def test_adm_75_the_panel_and_the_tools_list_open_overwrite_and_delete_sav
                         said = notice_of(by_panel.text)
                         assert by_tool["error"] in said
                         assert by_tool["hint"] in said
-                    # the administrator deletes one by each surface
+                    # root deletes own query via MCP and ann's query via panel
                     by_tool = await _tool(
                         root_tools,
                         "saved",
-                        {"action": "delete", "name": "q_joined"},
+                        {"action": "delete", "name": "r_customers"},
                     )
                     assert by_tool["ok"] is True, by_tool
                     await ann.app.state.admin.saved_changed()
@@ -322,14 +323,9 @@ async def test_adm_75_the_panel_and_the_tools_list_open_overwrite_and_delete_sav
                     assert by_panel.status_code == 303, notice_of(
                         by_panel.text
                     )
-                    left = {
-                        q["name"]
-                        for q in (
-                            await _tool(
-                                root_tools, "saved", {"action": "list"}
-                            )
-                        )["queries"]
+                    assert _panel_names((await root.get("/query")).text) == {
+                        "q_orders",
+                        "q_joined",
                     }
-                    assert left == {"q_orders", "r_customers"}
             finally:
                 await root.aclose()

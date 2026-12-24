@@ -70,7 +70,11 @@ async def test_warns_when_legacy_rows_use_child_settings_name_alias(database):
             document_models=[Shape, Circle, Square, Triangle, Diamond],
         )
 
-    messages = [str(record.message) for record in caught]
+    messages = [
+        str(record.message)
+        for record in caught
+        if issubclass(record.category, UserWarning)
+    ]
     assert len(messages) == 1
     assert "circle" in messages[0]
     assert "_class_id" in messages[0]
@@ -106,7 +110,11 @@ async def test_warns_for_alias_with_custom_class_key(database):
     ) as caught:
         await init_beanie(database=database, document_models=[Shape, Circle])
 
-    messages = [str(record.message) for record in caught]
+    messages = [
+        str(record.message)
+        for record in caught
+        if issubclass(record.category, UserWarning)
+    ]
     assert len(messages) == 1
     assert "circle" in messages[0]
     assert "kind" in messages[0]
@@ -139,7 +147,11 @@ async def test_warns_for_both_alias_and_plain_class_name_when_both_exist(
     ) as caught:
         await init_beanie(database=database, document_models=[Shape, Circle])
 
-    messages = [str(record.message) for record in caught]
+    messages = [
+        str(record.message)
+        for record in caught
+        if issubclass(record.category, UserWarning)
+    ]
     assert any("class_value = 'circle'" in msg for msg in messages)
     assert any("class_value = 'Circle'" in msg for msg in messages)
 

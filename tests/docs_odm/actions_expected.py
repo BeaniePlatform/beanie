@@ -102,14 +102,10 @@ EXPECTED = {
         "Plain2037.b.Insert",
         "Plain2037.a.Insert",
     ],
-    "insert WRITE cascade (linked saved)": [
+    "insert WRITE cascade (linked stored)": [
         "Owner2037.b.ValidateOnSave",
         "Owner2037.a.ValidateOnSave",
         "Owner2037.b.Insert",
-        "Child2037.b.ValidateOnSave",
-        "Child2037.a.ValidateOnSave",
-        "Child2037.b.Save",
-        "Child2037.a.Save",
         "Owner2037.a.Insert",
     ],
     "insert WRITE cascade (linked new)": [

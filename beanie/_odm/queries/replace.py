@@ -11,15 +11,14 @@ from pymongo.results import UpdateResult
 
 from beanie._odm.bulk import BulkWriter, WriterResult
 from beanie._odm.queries.capabilities import refuse_write
-from beanie._odm.queries.unawaited import WatchedQuery
-from beanie._odm.utils.query_checks import refuse_query_bool
+from beanie._odm.queries.unawaited import NoTruthValue, WatchedQuery
 
 if TYPE_CHECKING:
     from beanie._odm.queries.find.one import FindOne
     from beanie.documents import Document
 
 
-class ReplaceOne(WatchedQuery):
+class ReplaceOne(NoTruthValue, WatchedQuery):
     """
     A lazy replace of the first found document by another one. Build it with
     `Model.find_one(...).replace_one(document)` and `await` it:
@@ -29,9 +28,6 @@ class ReplaceOne(WatchedQuery):
     Nothing is sent before the await. A query that is built and freed
     without an await gives one RuntimeWarning.
     """
-
-    def __bool__(self) -> bool:
-        raise refuse_query_bool(self)
 
     def __init__(
         self,

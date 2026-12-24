@@ -27,14 +27,13 @@ PlainChild.beanie_model.collection_name  # "PlainChild"
 Set `is_root = True` in the `Settings` of the top class. The top class and all its children then share the collection of the top class.
 
 ```python
-from beanie import Document
+from beanie import Document, DocumentConfig
 
 
 class Vehicle(Document):
     color: str
 
-    class Settings:
-        is_root = True
+    beanie_config = DocumentConfig(is_root=True)
 
 
 class Bicycle(Vehicle):
@@ -142,8 +141,7 @@ class Vehicle(Document):
     def note(self):
         print(type(self).__name__)
 
-    class Settings:
-        is_root = True
+    beanie_config = DocumentConfig(is_root=True)
 
 
 await Car(color="green", body="sedan").insert()  # prints "Car"
@@ -157,13 +155,11 @@ To choose the stored value yourself, set `class_value` in the `Settings` of a cl
 class Animal(Document):
     name: str
 
-    class Settings:
-        is_root = True
+    beanie_config = DocumentConfig(is_root=True)
 
 
 class Dog(Animal):
-    class Settings:
-        class_value = "dog"
+    beanie_config = DocumentConfig(class_value="dog")
 
 
 await Dog(name="rex").insert()

@@ -27,6 +27,8 @@ import os
 import threading
 from typing import TYPE_CHECKING, Any, TextIO
 
+from beanie._encryption._keys import decode_root_key
+from beanie._env_names import EnvName
 from beanie._odm.utils.error_text import with_hint
 from beanie._text import comma_list
 from beanie.exceptions._admin import NotebookError
@@ -115,7 +117,9 @@ async def prepare(
     from beanie.platform.introspection._models import load_models
 
     dsn = os.environ.pop("BEANIE_NOTEBOOK_DSN", "")
-    use_scrubber(dsn)
+    raw_key = os.environ.pop(EnvName.KEYS, "").strip()
+    use_scrubber(dsn, extra=(raw_key,) if raw_key else ())
+    keys = decode_root_key(raw_key) if raw_key else None
     name = os.environ.pop("BEANIE_NOTEBOOK_DATABASE", "") or None
     modules = comma_list(os.environ.pop("BEANIE_NOTEBOOK_MODELS", ""))
     client: AsyncMongoClient[Any] = AsyncMongoClient(dsn)
@@ -145,6 +149,7 @@ async def prepare(
             await init_beanie(
                 database=database,
                 document_models=list(models),
+                keys=keys,
                 skip_indexes=True,
                 skip_search_indexes=True,
             )

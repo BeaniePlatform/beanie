@@ -214,6 +214,13 @@
       ],
       "reason": "XML namespace names (SVG, RDF, Dublin Core). They are identifiers, not addresses that are called."
     },
+    "beanie/charts/static/beanie-charts-export.js": {
+      "items": [
+        "http://scripts.sil.org/OFL",
+        "https://github.com/rsms/inter"
+      ],
+      "reason": "The text of the license comment of the embedded Inter font in the chart export script. Comment only, never called."
+    },
     "beanie/charts/static/beanie-charts-font.js": {
       "items": [
         "https://github.com/rsms/inter"
@@ -222,6 +229,7 @@
     }
   },
   "required_dependencies": [
+    "beanie-core",
     "pydantic",
     "click",
     "pymongo",

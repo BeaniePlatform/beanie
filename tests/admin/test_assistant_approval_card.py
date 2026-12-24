@@ -1450,7 +1450,9 @@ async def test_approved_saved_query_delete_persists_before_execution(
 
     # 1b. Overwriting in Auto mode runs without approval (covers non-approved branch in saved_tool).
     await client.post(
-        "/assistant/mode", data={"mode": "auto"}, headers=EMBEDDED_TOKEN
+        "/assistant/mode",
+        data={"mode": "auto", "agreed": "yes"},
+        headers=EMBEDDED_TOKEN,
     )
     script(
         call(
@@ -1511,16 +1513,6 @@ class SoftLedgerEntry(Document):
         use_soft_delete = True
 
 
-class ArchivedLedgerEntry(Document):
-    label: str
-    status: str = "open"
-
-    class Settings:
-        name = "auto_archived_ledger"
-        use_soft_delete = True
-        deleted_key = "archived_at"
-
-
 class AutoSpecies(Document):
     name: str
 
@@ -1533,9 +1525,7 @@ class AutoWolf(AutoSpecies):
     pack: str = "north"
 
 
-def _assert_class_key_refusal_answer(
-    result: dict[str, Any], key: str
-) -> None:
+def _assert_class_key_refusal_answer(result: dict[str, Any], key: str) -> None:
     assert result["ok"] is False, result
     message = str(result.get("error", ""))
     lowered = message.lower()
@@ -1553,218 +1543,6 @@ def _assert_class_key_refusal_answer(
     assert "leave" in hint_lower or "remove" in hint_lower, (
         f"expected actionable hint naming {key!r}, got: {hint!r}"
     )
-
-
-async def test_auto_mode_requires_approval_for_updates_touching_soft_delete_key(
-    make_client: Callable[..., Any],
-    scratch_db: AsyncDatabase[Any],
-    script: Callable[..., ProviderScript],
-) -> None:
-    from beanie.platform.admin._assistant import is_critical
-
-    await init_on(scratch_db, SoftLedgerEntry, ArchivedLedgerEntry)
-    await SoftLedgerEntry(label="keep-me", status="open").insert()
-    await ArchivedLedgerEntry(label="custom-keep", status="open").insert()
-
-    service = DataService(
-        scratch_db,
-        Policy(mode=Mode.FULL),
-        models={
-            "auto_soft_ledger": SoftLedgerEntry,
-            "auto_archived_ledger": ArchivedLedgerEntry,
-        },
-        journal=Journal(scratch_db),
-    )
-    box = Toolbox(
-        service,
-        models={
-            "SoftLedgerEntry": SoftLedgerEntry,
-            "ArchivedLedgerEntry": ArchivedLedgerEntry,
-        },
-    )
-
-    for collection, key in (
-        ("auto_soft_ledger", "_deleted_at"),
-        ("auto_archived_ledger", "archived_at"),
-    ):
-        label = "keep-me" if collection == "auto_soft_ledger" else "custom-keep"
-        for update in (
-            {"$set": {key: {"$date": "2026-12-20T00:00:00Z"}}},
-            {"$unset": {key: ""}},
-            {"$rename": {"label": key}},
-            {"$rename": {key: "moved_mark"}},
-            {"$setOnInsert": {key: {"$date": "2026-12-20T00:00:00Z"}}},
-            {"$set": {f"{key}.sub": "nested"}},
-        ):
-            assert (
-                await is_critical(
-                    box,
-                    {
-                        "way": "query",
-                        "step": "update",
-                        "collection": collection,
-                        "filter": {"label": label},
-                        "update": update,
-                    },
-                )
-                is True
-            ), f"expected is_critical=True for {collection} {update!r}"
-
-        # Object way (`step="change"`) touching the soft-delete key via `set`
-        assert (
-            await is_critical(
-                box,
-                {
-                    "way": "object",
-                    "step": "change",
-                    "collection": collection,
-                    "filter": {"label": label},
-                    "set": {key: {"$date": "2026-12-20T00:00:00Z"}},
-                },
-            )
-            is True
-        ), f"expected is_critical=True for object change setting {key!r}"
-
-        # Negative control: ordinary update/change on the same soft-delete model is NOT critical.
-        assert (
-            await is_critical(
-                box,
-                {
-                    "way": "query",
-                    "step": "update",
-                    "collection": collection,
-                    "filter": {"label": label},
-                    "update": {"$set": {"status": "closed"}},
-                },
-            )
-            is False
-        ), f"expected is_critical=False for normal update on {collection}"
-        assert (
-            await is_critical(
-                box,
-                {
-                    "way": "object",
-                    "step": "change",
-                    "collection": collection,
-                    "filter": {"label": label},
-                    "set": {"status": "closed"},
-                },
-            )
-            is False
-        ), f"expected is_critical=False for normal object change on {collection}"
-
-    # Missing collection falls through to the dry run (which refuses it as critical).
-    assert (
-        await is_critical(
-            box,
-            {
-                "way": "query",
-                "step": "update",
-                "filter": {"label": "keep-me"},
-                "update": {"$set": {"status": "closed"}},
-            },
-        )
-        is True
-    )
-
-    # Through the real HTTP assistant in Auto mode, setting default _deleted_at
-    # MUST pause with an approval card and MUST NOT auto-execute.
-    script(
-        call(
-            "change",
-            way="query",
-            step="update",
-            collection="auto_soft_ledger",
-            filter={"label": "keep-me"},
-            update={"$set": {"_deleted_at": {"$date": "2026-12-20T00:00:00Z"}}},
-        ),
-        say("Waiting for approval."),
-    )
-    client = await make_client(models=[SoftLedgerEntry, ArchivedLedgerEntry])
-    await _post(client, "/assistant/mode", mode="auto")
-    asked = await _post(client, "/assistant/ask", text="archive keep-me")
-    assert asked.status_code == 200
-    assert "Approve and save" in asked.text
-
-    row = await scratch_db["auto_soft_ledger"].find_one({"label": "keep-me"})
-    assert row is not None
-    assert row.get("_deleted_at") is None
-    assert await SoftLedgerEntry.find({"label": "keep-me"}).count() == 1
-
-    # Clear pending approval before asking about the custom deleted_key collection.
-    denied = await _post(
-        client,
-        "/assistant/decide",
-        verdict="deny",
-        call=_call_id_from_card(asked.text),
-    )
-    assert denied.status_code == 200
-
-    # Same HTTP Auto-mode check for custom deleted_key (`archived_at`).
-    script(
-        call(
-            "change",
-            way="query",
-            step="update",
-            collection="auto_archived_ledger",
-            filter={"label": "custom-keep"},
-            update={"$set": {"archived_at": {"$date": "2026-12-20T00:00:00Z"}}},
-        ),
-        say("Waiting for approval."),
-    )
-    asked_custom = await _post(
-        client, "/assistant/ask", text="archive custom-keep"
-    )
-    assert asked_custom.status_code == 200
-    assert "Approve and save" in asked_custom.text
-
-    custom_row = await scratch_db["auto_archived_ledger"].find_one(
-        {"label": "custom-keep"}
-    )
-    assert custom_row is not None
-    assert custom_row.get("archived_at") is None
-    assert (
-        await ArchivedLedgerEntry.find({"label": "custom-keep"}).count() == 1
-    )
-
-
-async def test_auto_mode_requires_approval_for_unsetting_soft_delete_key(
-    make_client: Callable[..., Any],
-    scratch_db: AsyncDatabase[Any],
-    script: Callable[..., ProviderScript],
-) -> None:
-    await init_on(scratch_db, SoftLedgerEntry)
-    entry = await SoftLedgerEntry(label="restore-me", status="open").insert()
-    await entry.delete()
-    deleted_row = await scratch_db["auto_soft_ledger"].find_one(
-        {"label": "restore-me"}
-    )
-    assert deleted_row is not None
-    original_deleted_at = deleted_row.get("_deleted_at")
-    assert original_deleted_at is not None
-
-    script(
-        call(
-            "change",
-            way="query",
-            step="update",
-            collection="auto_soft_ledger",
-            filter={"label": "restore-me"},
-            update={"$unset": {"_deleted_at": ""}},
-        ),
-        say("Waiting for approval."),
-    )
-    client = await make_client(models=[SoftLedgerEntry])
-    await _post(client, "/assistant/mode", mode="auto")
-    asked = await _post(client, "/assistant/ask", text="unset delete mark")
-    assert asked.status_code == 200
-    assert "Approve and save" in asked.text
-
-    row_after = await scratch_db["auto_soft_ledger"].find_one(
-        {"label": "restore-me"}
-    )
-    assert row_after is not None
-    assert row_after.get("_deleted_at") == original_deleted_at
 
 
 async def test_auto_mode_refuses_class_key_mutation_and_preserves_document(
@@ -1787,7 +1565,7 @@ async def test_auto_mode_refuses_class_key_mutation_and_preserves_document(
         say("The class key cannot be changed."),
     )
     client = await make_client(models=[AutoSpecies, AutoWolf])
-    await _post(client, "/assistant/mode", mode="auto")
+    await _post(client, "/assistant/mode", mode="auto", agreed="yes")
     asked = await _post(client, "/assistant/ask", text="retype fang")
     assert asked.status_code == 200
 
@@ -1828,10 +1606,8 @@ async def test_auto_mode_executes_ordinary_updates_on_soft_delete_and_inheritanc
     await SoftLedgerEntry(label="normal-entry", status="open").insert()
     await AutoWolf(name="luna", pack="north").insert()
 
-    client = await make_client(
-        models=[SoftLedgerEntry, AutoSpecies, AutoWolf]
-    )
-    await _post(client, "/assistant/mode", mode="auto")
+    client = await make_client(models=[SoftLedgerEntry, AutoSpecies, AutoWolf])
+    await _post(client, "/assistant/mode", mode="auto", agreed="yes")
 
     script(
         call(

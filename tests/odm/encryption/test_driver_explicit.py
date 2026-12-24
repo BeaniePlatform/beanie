@@ -18,11 +18,21 @@ from beanie.exceptions import (
     StoredDataError,
     UpdateError,
 )
-from beanie.fields import AesGcm256, Encrypted, Keys, MongoExplicit, Sensitive
+from beanie.fields import (
+    AesGcm256,
+    Encrypted,
+    Keys,
+    MongoExplicit,
+    MongoQueryable,
+    Search,
+    Sensitive,
+    client_encryption_options,
+)
 from tests.ci.optional_imports import raised
 from tests.support.database import (
     init,
     init_on,
+    require_replica_set,
     scratch_database,
     server_dsn,
     unique_database_name,
@@ -420,3 +430,77 @@ async def test_driver_ciphertext_in_an_own_backend_field_says_so():
         assert "driver encryption" in str(caught.value)
         assert "newer Beanie" not in str(caught.value)
         assert "migrate" in (caught.value.beanie_hint or "")
+
+
+class SharedQueryable(Document):
+    label: str
+    code: Annotated[str, Encrypted(MongoQueryable(Search.EQUALITY))]
+
+
+async def test_explicit_works_on_a_client_with_auto_encryption_opts():
+    async with AsyncMongoClient(server_dsn()) as probe:
+        await require_replica_set(probe)
+    name = unique_database_name("enc_explicit_auto")
+    options = client_encryption_options(KEYS, name)
+    async with AsyncMongoClient(
+        server_dsn(), auto_encryption_opts=options
+    ) as client:
+        database = client[name]
+        try:
+            await init_on(database, SharedQueryable, SecretNote, keys=KEYS)
+            made = await make_note(other="o1", own="w1").insert()
+            found = await SecretNote.find_one(SecretNote.id == made.id)
+            assert found is not None
+            assert found.body.reveal() == "secret-n1"
+            assert found.other is not None
+            assert found.other.reveal() == "o1"
+            assert found.own is not None
+            assert found.own.reveal() == "w1"
+
+            # re-init runs check_stored against auto-decrypted rows
+            await init_on(database, SharedQueryable, SecretNote, keys=KEYS)
+
+            # save still re-encrypts cleanly
+            found.title = "updated"
+            await found.save()
+            again = await SecretNote.get(made.id)
+            assert again is not None
+            assert again.title == "updated"
+            assert again.body.reveal() == "secret-n1"
+
+            # plaintext tampering is still refused
+            await SecretNote.get_pymongo_collection().update_one(
+                {"_id": made.id}, {"$set": {"body": "plain"}}
+            )
+            with pytest.raises(StoredDataError) as plain_err:
+                await SecretNote.get(made.id)
+            assert "without encryption" in str(plain_err.value)
+
+            # field-swap tampering is still refused
+            fresh = await make_note("n2", other="o2").insert()
+            async with AsyncMongoClient(server_dsn()) as plain_client:
+                raw_coll = plain_client[name][
+                    SecretNote.get_pymongo_collection().name
+                ]
+                raw_row = await raw_coll.find_one({"_id": fresh.id})
+                assert raw_row is not None
+                await raw_coll.update_one(
+                    {"_id": fresh.id}, {"$set": {"other": raw_row["body"]}}
+                )
+            with pytest.raises(StoredDataError) as swap_err:
+                await SecretNote.get(fresh.id)
+            assert "another field" in str(swap_err.value)
+        finally:
+            await client.drop_database(name)
+
+
+async def test_forged_context_dict_without_auto_encryption_is_refused():
+    async with init(SecretNote, keys=KEYS):
+        made = await make_note().insert()
+        await SecretNote.get_pymongo_collection().update_one(
+            {"_id": made.id},
+            {"$set": {"body": {"c": "SecretNote.body", "v": "forged"}}},
+        )
+        with pytest.raises(StoredDataError) as caught:
+            await SecretNote.get(made.id)
+        assert "without encryption" in str(caught.value)

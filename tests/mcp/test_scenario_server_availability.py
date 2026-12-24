@@ -29,7 +29,19 @@ from tests.support.mcp import assert_refused, connected, serving
 pytestmark = [pytest.mark.scenario, pytest.mark.e2e]
 
 CONFIG = McpConfig(mode=Mode.NO_DELETE, run=RunMode.SERVER)
-STREAM = {"Accept": "text/event-stream"}
+STREAM = {
+    "Accept": "application/json, text/event-stream",
+    "Content-Type": "application/json",
+}
+SLOW_QUERY = {
+    "jsonrpc": "2.0",
+    "id": 1,
+    "method": "tools/call",
+    "params": {
+        "name": "query",
+        "arguments": {"collection": "orders", "pipeline": []},
+    },
+}
 
 
 class Order(Document):
@@ -42,97 +54,134 @@ class Order(Document):
 async def test_mcp_53_a_revoked_or_expired_token_loses_its_open_stream_and_its_next_request() -> (
     None
 ):
-    async with scratch_database("mcp_revoked_stream") as db:
-        await init_on(db, Order, skip_indexes=True)
-        async with serving(
-            db, CONFIG, MemoryAudit(), models=[Order], cache_seconds=0.1
-        ) as (url, accounts):
-            editor = preset("editor").role("editor")
-            await accounts.create_role(editor)
-            await accounts.create_user("ann", [editor.name])
-            await accounts.create_user("bob", [editor.name])
-            ann, _ = await accounts.create_token(
-                "ann", "laptop", mode=Mode.NO_DELETE
-            )
-            bob, _ = await accounts.create_token(
-                "bob", "laptop", mode=Mode.NO_DELETE
-            )
-            soon, _ = await accounts.create_token(
-                "ann",
-                "short",
-                mode=Mode.NO_DELETE,
-                expires=dt.date.today() + dt.timedelta(days=1),
-            )
-            async with httpx2.AsyncClient(timeout=30) as client:
-                async with (
-                    client.stream(
-                        "GET",
-                        url,
-                        headers={**STREAM, "Authorization": f"Bearer {ann}"},
-                    ) as opened,
-                    client.stream(
-                        "GET",
-                        url,
-                        headers={**STREAM, "Authorization": f"Bearer {bob}"},
-                    ) as other,
-                ):
-                    assert opened.status_code == 200
-                    assert opened.headers["content-type"].startswith(
-                        "text/event-stream"
-                    )
-
-                    async def drained(response: httpx2.Response) -> None:
-                        async for _ in response.aiter_raw():
-                            pass
-
-                    watching = asyncio.create_task(drained(opened))
-                    watching_other = asyncio.create_task(drained(other))
-                    await asyncio.sleep(0.5)
-                    assert not watching.done()
-                    await accounts.revoke_token("ann", "laptop")
-                    started = time.monotonic()
-                    await asyncio.wait_for(watching, 5)
-                    # the stream ended within a few cache windows, not a minute
-                    assert time.monotonic() - started < 3
-                    # the stream of the other person is still open
-                    assert not watching_other.done()
-                    watching_other.cancel()
-                    await asyncio.gather(
-                        watching_other, return_exceptions=True
-                    )
-
-                # the next request of the revoked token is refused
-                refused = await client.get(
-                    url, headers={**STREAM, "Authorization": f"Bearer {ann}"}
+    mongo: AsyncMongoClient[Any] = AsyncMongoClient(
+        server_dsn(), appName=unique_app_name()
+    )
+    try:
+        async with scratch_database("mcp_revoked_stream") as db:
+            flaky = mongo[db.name]
+            await init_on(flaky, Order, skip_indexes=True)
+            await flaky["orders"].insert_one({"status": "open"})
+            async with serving(
+                flaky, CONFIG, MemoryAudit(), models=[Order], cache_seconds=0.1
+            ) as (url, accounts):
+                editor = preset("editor").role("editor")
+                await accounts.create_role(editor)
+                await accounts.create_user("ann", [editor.name])
+                await accounts.create_user("bob", [editor.name])
+                ann, _ = await accounts.create_token(
+                    "ann", "laptop", mode=Mode.NO_DELETE
                 )
-                assert refused.status_code == 401
-                assert refused.headers["www-authenticate"] == "Bearer"
-                assert refused.text == "unauthorized"
+                bob, _ = await accounts.create_token(
+                    "bob", "laptop", mode=Mode.NO_DELETE
+                )
+                soon, _ = await accounts.create_token(
+                    "ann",
+                    "short",
+                    mode=Mode.NO_DELETE,
+                    expires=dt.date.today() + dt.timedelta(days=1),
+                )
+                async with httpx2.AsyncClient(timeout=30) as client:
+                    opened_headers: dict[str, str] = {}
 
-                # an expired token: the stored expiry is moved into the past
-                moved = await db[f"{SERVICE_COLLECTION}_tokens"].update_many(
-                    {"name": "short"},
-                    {
-                        "$set": {
-                            "expires_at": dt.datetime.now(dt.UTC).replace(
-                                tzinfo=None
+                    async def open_stream(
+                        token: str, *, record: bool = False
+                    ) -> None:
+                        async with client.stream(
+                            "POST",
+                            url,
+                            json=SLOW_QUERY,
+                            headers={
+                                **STREAM,
+                                "Authorization": f"Bearer {token}",
+                            },
+                        ) as response:
+                            if record:
+                                opened_headers["status"] = str(
+                                    response.status_code
+                                )
+                                opened_headers["content-type"] = (
+                                    response.headers.get("content-type", "")
+                                )
+                            async for _ in response.aiter_raw():
+                                pass
+
+                    async with failpoint(
+                        mongo,
+                        data={
+                            "failCommands": ["explain"],
+                            "blockConnection": True,
+                            "blockTimeMS": 10_000,
+                        },
+                    ):
+                        watching = asyncio.create_task(
+                            open_stream(ann, record=True)
+                        )
+                        watching_other = asyncio.create_task(open_stream(bob))
+                        try:
+                            await asyncio.sleep(0.5)
+                            assert opened_headers.get("status") == "200"
+                            assert opened_headers.get(
+                                "content-type", ""
+                            ).startswith("text/event-stream")
+                            assert not watching.done()
+                            assert not watching_other.done()
+                            await accounts.revoke_token("ann", "laptop")
+                            started = time.monotonic()
+                            await asyncio.wait_for(watching, 5)
+                            # the stream ended within a few cache windows, not a minute
+                            assert time.monotonic() - started < 3
+                            # the stream of the other person is still open
+                            assert not watching_other.done()
+                        finally:
+                            watching.cancel()
+                            watching_other.cancel()
+                            await asyncio.gather(
+                                watching,
+                                watching_other,
+                                return_exceptions=True,
                             )
-                            - dt.timedelta(days=1)
-                        }
-                    },
-                )
-                assert moved.modified_count == 1
-                await asyncio.sleep(0.3)
-                expired = await client.get(
-                    url, headers={**STREAM, "Authorization": f"Bearer {soon}"}
-                )
-                assert expired.status_code == 401
-                assert expired.headers["www-authenticate"] == "Bearer"
 
-                # the server was never restarted: another token still works
-                async with connected(url, bob) as session:
-                    listing = await session.call_tool("describe", {})
-                    assert json.loads(listing.content[0].text)["ok"] is True
+                    # the next request of the revoked token is refused
+                    refused = await client.post(
+                        url,
+                        json=SLOW_QUERY,
+                        headers={**STREAM, "Authorization": f"Bearer {ann}"},
+                    )
+                    assert refused.status_code == 401
+                    assert refused.headers["www-authenticate"] == "Bearer"
+                    assert refused.text == "unauthorized"
+
+                    # an expired token: the stored expiry is moved into the past
+                    moved = await db[
+                        f"{SERVICE_COLLECTION}_tokens"
+                    ].update_many(
+                        {"name": "short"},
+                        {
+                            "$set": {
+                                "expires_at": dt.datetime.now(dt.UTC).replace(
+                                    tzinfo=None
+                                )
+                                - dt.timedelta(days=1)
+                            }
+                        },
+                    )
+                    assert moved.modified_count == 1
+                    await asyncio.sleep(0.3)
+                    expired = await client.post(
+                        url,
+                        json=SLOW_QUERY,
+                        headers={**STREAM, "Authorization": f"Bearer {soon}"},
+                    )
+                    assert expired.status_code == 401
+                    assert expired.headers["www-authenticate"] == "Bearer"
+
+                    # the server was never restarted: another token still works
+                    async with connected(url, bob) as session:
+                        listing = await session.call_tool("describe", {})
+                        assert json.loads(listing.content[0].text)["ok"] is True
+    finally:
+        await mongo.close()
 
 
 async def test_mcp_60_the_probes_say_alive_while_the_database_is_down_and_ready_says_unavailable() -> (

@@ -16,6 +16,7 @@ from beanie._odm.queries.session import SessionQueryInterface
 from beanie._odm.queries.sort_keys import SortKey, read_keys
 from beanie._odm.queries.spec import QuerySpec
 from beanie._odm.queries.stage_copy import copied
+from beanie._odm.queries.unawaited import UnawaitedRead
 from beanie._odm.utils.driver_errors import wrap_driver_errors
 from beanie._odm.utils.driver_options import (
     for_read_command,
@@ -26,7 +27,6 @@ from beanie._odm.utils.query_checks import (
     check_count,
     check_projection_model,
     refuse_agg_expr,
-    refuse_query_bool,
 )
 from beanie._odm.utils.raw_decode import (
     RawDecoder,
@@ -55,6 +55,7 @@ class AggregationQuery(
     SessionQueryInterface,
     DatabaseQueryInterface,
     ReadSpecFieldsInterface,
+    UnawaitedRead,
 ):
     """
     A lazy query that runs an aggregation pipeline.
@@ -62,9 +63,6 @@ class AggregationQuery(
     It is built with `aggregate`. Iterate over it with `async for`, or read
     the results with `to_list()`.
     """
-
-    def __bool__(self) -> bool:
-        raise refuse_query_bool(self)
 
     def __init__(
         self,

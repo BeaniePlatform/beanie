@@ -8,7 +8,7 @@
 #
 # Build: images/notebook-kernel/build.py (builds the beanie wheel and copies
 # `--core-wheel` into `wheels/`). The base image is pinned by digest.
-ARG PYTHON_IMAGE=python:3.14-slim-trixie@sha256:22eafb370920ad8b429e0aec3fff433e0669968519f5d60469d83729c138b28b
+ARG PYTHON_IMAGE=python:3.14-slim-trixie@sha256:6d1ef73b35eb9aa9e2e268517bc82e2e8ec7a74dbac397b46c70b020331084d0
 
 FROM ${PYTHON_IMAGE} AS build
 ENV PIP_DISABLE_PIP_VERSION_CHECK=1 \

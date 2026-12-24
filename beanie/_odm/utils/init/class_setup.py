@@ -18,12 +18,12 @@ from beanie._odm.actions import ActionDirections, ActionRegistry, EventTypes
 from beanie._odm.cache import cache_state_of, restore_cache
 from beanie._odm.fields import IndexModelField
 from beanie._odm.registry import DocsRegistry
+from beanie._odm.settings.config import own_declared_settings
 from beanie._odm.settings.document import DocumentSettings
 from beanie._odm.settings.renamed import old_name_of, warn_old_names
 from beanie._odm.settings.timeseries import TimeSeriesConfig
 from beanie._odm.utils.class_plans import forget_class_plans
 from beanie._odm.utils.init.shared import build_document_settings
-from beanie._odm.utils.inner_class import own_inner_class
 from beanie._odm.utils.typing import (
     embedded_structures,
     get_index_attributes,
@@ -58,12 +58,9 @@ def document_bases(cls: type) -> list[type[Document]]:
 
 
 def _own_settings_name(cls: type[Document]) -> str | None:
-    """The collection name `cls` itself declares in its own `Settings`
-    (not inherited from a base), or None."""
-    own_settings = own_inner_class(cls, "Settings")
-    if own_settings is None:
-        return None
-    name = vars(own_settings).get("name")
+    """The collection name `cls` itself declares in its own `beanie_config` or
+    `Settings` (not inherited from a base), or None."""
+    name = own_declared_settings(cls).get("name")
     return name if isinstance(name, str) and name else None
 
 
@@ -114,10 +111,9 @@ def _own_collection_name(
 
 
 def _own_class_id_value(cls: type[Document]) -> str | None:
-    own_settings = own_inner_class(cls, "Settings")
-    if own_settings is None:
+    own = own_declared_settings(cls)
+    if not own:
         return None
-    own = vars(own_settings)
     # the old name of the setting still counts
     if "class_value" in own:
         return own["class_value"]
@@ -129,9 +125,9 @@ def _own_class_id_value(cls: type[Document]) -> str | None:
 
 
 def _writes_projection(cls: type[Document]) -> bool:
-    """Whether the class writes `projection` in its own `Settings`."""
-    own_settings = own_inner_class(cls, "Settings")
-    return own_settings is not None and "projection" in vars(own_settings)
+    """Whether the class writes `projection` in its own `beanie_config` or
+    `Settings`."""
+    return "projection" in own_declared_settings(cls)
 
 
 def children_of(top: type[Document]) -> Mapping[str, type[Document]]:

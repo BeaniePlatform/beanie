@@ -214,18 +214,23 @@ def test_up107_changed_view_stops_init_beanie_is_documented_in_guide() -> None:
 
 
 def test_up004_beanie_odm_actions_moved_names_are_listed_in_migration_guide() -> None:
-    """UP-004: All 11 non-shimmed beanie.odm.actions names are listed and importable from beanie.actions."""
+    """UP-004: All 11 restored beanie.odm.actions names are listed and importable."""
+    import warnings
+
     guide = GUIDE_PATH.read_text(encoding="utf-8")
-    gone_section = _markdown_section(
-        guide, "### Internal names of Beanie 2 that are gone"
+    deep_section = _markdown_section(
+        guide, "### The deep paths of 2.x (`beanie.odm.*`)"
     )
-    rows = [
+    deep_rows = [
         row
-        for row in _table_rows(gone_section)
+        for row in _table_rows(deep_section)
         if len(row) == 3 and row[0] == "`beanie.odm.actions`"
     ]
-    assert len(rows) == 1, f"Expected one row for beanie.odm.actions, got {rows!r}"
-    names_col, details_col = rows[0][1], rows[0][2]
+    assert len(deep_rows) == 1, (
+        f"Expected one deep-path row for beanie.odm.actions, got {deep_rows!r}"
+    )
+    assert deep_rows[0][1] == "`beanie.actions`"
+    deep_names_col = deep_rows[0][2]
 
     expected_moved = (
         "ActionDirections",
@@ -241,30 +246,37 @@ def test_up004_beanie_odm_actions_moved_names_are_listed_in_migration_guide() ->
         "After",
     )
     for name in expected_moved:
-        assert f"`{name}`" in names_col, (
-            f"{name} must be listed in the Names column for beanie.odm.actions"
+        assert f"`{name}`" in deep_names_col, (
+            f"{name} must be listed in the deep-paths table for beanie.odm.actions"
         )
+
+    gone_section = _markdown_section(
+        guide, "### Internal names of Beanie 2 that are gone"
+    )
+    rows = [
+        row
+        for row in _table_rows(gone_section)
+        if len(row) == 3 and row[0] == "`beanie.odm.actions`"
+    ]
+    assert len(rows) == 1, f"Expected one row for beanie.odm.actions, got {rows!r}"
+    names_col, details_col = rows[0][1], rows[0][2]
     for internal_name in ("ActionRegistry", "wrap_with_actions"):
         assert f"`{internal_name}`" in names_col
-
     assert re.search(
         r"`ActionRegistry`.*`wrap_with_actions`.*no replacement",
         details_col,
     ), "Details column must state that ActionRegistry and wrap_with_actions have no replacement"
-    assert re.search(
-        r"import.*`beanie\.actions`|from `beanie\.actions`",
-        details_col,
-        re.IGNORECASE,
-    ), "Details column must point the 11 moved names to beanie.actions"
-    for name in expected_moved:
-        assert f"`{name}`" in details_col, (
-            f"Details column must name {name} as moved to beanie.actions"
-        )
 
     actions_mod = importlib.import_module("beanie.actions")
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore", DeprecationWarning)
+        shim_mod = importlib.import_module("beanie.odm.actions")
     for name in expected_moved:
         assert hasattr(actions_mod, name), (
             f"{name} must be importable from beanie.actions"
+        )
+        assert getattr(shim_mod, name) is getattr(actions_mod, name), (
+            f"{name} must be re-exported by beanie.odm.actions"
         )
 
 

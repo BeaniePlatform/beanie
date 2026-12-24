@@ -10,10 +10,11 @@ import dataclasses
 import io
 import json
 import textwrap
-from typing import Annotated, ForwardRef, TypedDict
+from typing import Annotated, ForwardRef
 
 import pytest
 from pydantic import BaseModel, Field
+from typing_extensions import TypedDict
 
 from beanie import Document
 from beanie.fields import (

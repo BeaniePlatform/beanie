@@ -9,7 +9,7 @@ Set `timeseries` in `Settings` to a `TimeSeriesConfig`. `time_field` is required
 ```python
 from datetime import datetime
 
-from beanie import Document
+from beanie import Document, DocumentConfig
 from beanie.settings import Granularity, TimeSeriesConfig
 
 
@@ -18,13 +18,14 @@ class Reading(Document):
     sensor: str
     value: float
 
-    class Settings:
-        timeseries = TimeSeriesConfig(
+    beanie_config = DocumentConfig(
+        timeseries=TimeSeriesConfig(
             time_field="ts",
             meta_field="sensor",
             granularity=Granularity.MINUTES,
             expire_after_seconds=86400,
         )
+    )
 ```
 
 `init_beanie()` creates the collection as a time series collection when it does not exist yet.

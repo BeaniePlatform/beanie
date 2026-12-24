@@ -93,6 +93,7 @@ from beanie.exceptions import (
     AuthSetupError,
     IdentifierTakenError,
     PolicyError,
+    PolicySettingsError,
     RoleNotFoundError,
     TokenNotFoundError,
     UserNotFoundError,
@@ -112,14 +113,19 @@ SERVICE_COLLECTION = "_beanie_admin"
 
 def _check_service_collection_name(name: str) -> str:
     if "\x00" in name:
-        raise ValueError(
-            "service_collection must not contain a null byte ('\\x00')"
+        raise PolicySettingsError(
+            "service_collection must not contain a null byte ('\\x00')",
+            hint="Use a plain collection name without null bytes.",
         )
     if "$" in name:
-        raise ValueError("service_collection must not contain '$'")
+        raise PolicySettingsError(
+            "service_collection must not contain '$'",
+            hint="Use a plain collection name without '$'.",
+        )
     if name.startswith("system."):
-        raise ValueError(
-            "service_collection must not start with 'system.' (reserved by MongoDB)"
+        raise PolicySettingsError(
+            "service_collection must not start with 'system.' (reserved by MongoDB)",
+            hint="Pick a collection name that does not start with 'system.'.",
         )
     return name
 

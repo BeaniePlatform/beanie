@@ -8,12 +8,14 @@ What it can do is what the person can do, no more:
   service of the person, so the role and the mode apply to everything the
   model sees. A role that may not change data
   does not get the `change` tool at all.
-- Reading is free. Every change waits for the person's approval, shown with
-  the exact operation (not the words of the model), and is written to the
-  edit log before it runs.
+- Reading is free. In Write mode every change waits for the person's
+  approval; in Auto mode only a risky one does (see `is_risky`), and it is
+  offered at the end of the answer. An approval card shows the exact
+  operation (not the words of the model). A change is written to the edit
+  log before it runs.
 - What comes out of the database is data. The instructions say so, results
-  are cut to a size, and nothing in a result can switch a tool on or skip an
-  approval, because those are decided in code, not by the model.
+  are cut to a size, and nothing in a result can switch a tool on or change which
+  changes are risky: those are decided in code, not by the model.
 - An answer has limits: requests, tool calls, tokens and the size of a
   result. A key never enters a prompt, a result, a page or the history.
 - A person has several chats. Each is kept by a `ChatStore` (see
@@ -41,6 +43,7 @@ from uuid import UUID
 
 from bson import ObjectId
 
+from beanie._codec.ejson import from_ejson
 from beanie._modes import Way
 from beanie._odm.utils.typing import find_path
 from beanie._optional import install_command, missing
@@ -113,8 +116,9 @@ INSTRUCTIONS = (
     "tools you are given. Be brief and concrete.\n\n"
     + base_instructions()
     + "\nAdmin assistant rules:\n"
-    "- In Write mode (and for critical changes in Auto mode), a change is "
-    "shown to the person for approval, who may refuse it.\n"
+    "- In Write mode a change is shown to the person for approval, who may "
+    "refuse it. In Auto mode a risky change is not made: it waits for the "
+    "person, who sees it after your answer.\n"
     "- When an analysis would help, use `analysis` to make a link the person "
     "can open, and say what it shows.\n"
     '- When the person says "here", "this page" or "these", call `page` to '
@@ -190,7 +194,7 @@ def _not_installed(row: ChatProvider, error: ImportError) -> AssistantError:
 
 MODES = ("read", "write", "auto")
 DEFAULT_MODE = "read"  # the safe one: the person picks more, never the code
-AUTO_LIMIT = 10  # Auto asks for more documents than this (a setting)
+AUTO_LIMIT = 10  # Auto holds a change of more documents (a setting)
 
 
 def writes_logged(toolbox: Toolbox) -> bool:
@@ -211,58 +215,57 @@ def modes_for(toolbox: Toolbox) -> tuple[str, ...]:
     return ("read",)
 
 
-def _touches_soft_delete(
-    toolbox: Toolbox, step: Any, arguments: Mapping[str, Any]
+def _rewrites_delete_mark(
+    toolbox: Toolbox, arguments: Mapping[str, Any]
 ) -> bool:
-    """Whether an update or object change writes to the collection's
-    soft-delete key (the gateway treats that as a delete, so Auto must ask)."""
-    collection = arguments.get("collection")
-    if not isinstance(collection, str):
-        return False
-    if step == StepName.UPDATE:
-        changes = arguments.get("update")
-        return isinstance(
-            changes, Mapping
-        ) and toolbox.service._touches_delete_mark(collection, changes)
-    values = arguments.get("set")
-    return isinstance(
-        values, Mapping
-    ) and toolbox.service._touches_delete_mark(collection, {"$set": values})
+    """Whether a change writes a soft-delete key other than to set it to a
+    date (a soft delete) or to unset it (a restore)."""
+    service = toolbox.service
+    collection = str(arguments.get("collection"))
+    marks = service._delete_marks(collection)
+    if arguments.get("step") == StepName.CHANGE:
+        # the model of the collection gives a value by object its type, so
+        # any value but null is a date
+        values = {
+            name: value
+            for name, value in dict(arguments.get("set") or {}).items()
+            if name not in marks or value is None
+        }
+        return service._touches_delete_mark(collection, {"$set": values})
+    changes = dict(arguments.get("update") or {})
+    changes.pop("$unset", None)
+    changes["$set"] = {
+        name: value
+        for name, value in dict(changes.get("$set") or {}).items()
+        if name not in marks or not isinstance(from_ejson(value), dt.datetime)
+    }
+    return service._touches_delete_mark(collection, changes)
 
 
-async def is_critical(
-    toolbox: Toolbox, arguments: Mapping[str, Any], limit: int = AUTO_LIMIT
+def is_risky(
+    toolbox: Toolbox,
+    arguments: Mapping[str, Any],
+    count: int,
+    limit: int = AUTO_LIMIT,
 ) -> bool:
-    """A change Auto must not make alone: a delete, `many`, an insert of
-    more than `limit` documents, an update without a filter or with more
-    than `limit` matches, or an update that writes a soft-delete key.
-    Doubt counts as critical."""
+    """A change Auto does not make by itself (`count`: the documents it
+    inserts or matches): more than `limit` documents, no filter, a delete
+    that cannot be undone, or another write of the soft-delete key than a
+    soft delete or a restore."""
     step = arguments.get("step")
-    if step == StepName.DELETE or arguments.get("many") is True:
+    if count > limit:
         return True
     if step == StepName.INSERT:
-        documents = arguments.get("documents")
-        return not isinstance(documents, list) or len(documents) > limit
-    if step not in (StepName.UPDATE, StepName.CHANGE) or not arguments.get(
-        "filter"
-    ):
+        return False
+    if not arguments.get("filter"):
         return True
-    if _touches_soft_delete(toolbox, step, arguments):
-        return True
-    try:
-        found = await toolbox.call("change", {**arguments, "dry_run": True})
-    except Exception as error:
-        # a change that cannot be tried is treated as critical (it needs a
-        # person), and the operator can see why
-        logger.debug(
-            "the dry run of a change failed, so it counts as critical: %s",
-            type(error).__name__,
-        )
-        return True
-    matched = found.get("matched")
-    return (
-        not found.get("ok") or not isinstance(matched, int) or matched > limit
-    )
+    if step == StepName.DELETE:
+        soft = str(arguments.get("collection")) in toolbox.service.soft_delete
+        return not soft or arguments.get("hard") is True
+    return step in (
+        StepName.UPDATE,
+        StepName.CHANGE,
+    ) and _rewrites_delete_mark(toolbox, arguments)
 
 
 @dataclass
@@ -313,6 +316,10 @@ class Pending:
     of: int = 1
     # dry-run matched count enforced when the person approves (S2-322)
     expected_count: int | None = None
+    tool: str = "change"
+    # the call as JSON text when Auto held it: the answer is finished, so an
+    # approval runs it from here. None when the run of the model waits on it
+    held_arguments: str | None = None
 
 
 def new_chat_id() -> str:
@@ -503,8 +510,8 @@ def summarize_change(
         "way": clip(str(arguments.get("way")), 20),
         "way_label": way_label(arguments.get("way"), hooks_run),
         "collection": clip(str(arguments.get("collection")), 100),
-        "many": bool(arguments.get("many")) if "many" in allowed else False,
-        "hard": bool(arguments.get("hard")) if "hard" in allowed else False,
+        "many": "many" in allowed and arguments.get("many") is True,
+        "hard": "hard" in allowed and arguments.get("hard") is True,
         "expected_count": (
             arguments.get("expected_count")
             if "expected_count" in allowed
@@ -739,53 +746,78 @@ async def change_diff(
     return _trim_diff(rows), note
 
 
+def _uncounted(arguments: Mapping[str, Any]) -> dict[str, Any]:
+    """The arguments of a change by object whose count a dry run has checked:
+    a document that already holds the values counts as not written, so a
+    count given to the write would fail a change that was made."""
+    return {k: v for k, v in arguments.items() if k != "expected_count"}
+
+
+async def _make_approved(
+    toolbox: Toolbox,
+    tool: str,
+    arguments: Mapping[str, Any],
+    expected: int | None,
+) -> dict[str, Any]:
+    """Make a call the person approved, refusing it when another number of
+    documents matches than the card said (a change by object is checked
+    before the write, see `_uncounted`)."""
+    if expected is None:
+        return await toolbox.call(tool, arguments)
+    counted = {**arguments, "expected_count": expected}
+    if arguments.get("step") != StepName.CHANGE:
+        return await toolbox.call(tool, counted)
+    checked = await toolbox.call(tool, {**counted, "dry_run": True})
+    if not checked.get("ok"):
+        return checked
+    return await toolbox.call(tool, _uncounted(arguments))
+
+
+@dataclass(frozen=True, slots=True)
+class Held:
+    """A call Auto did not make: it waits for the person."""
+
+    call_id: str
+    tool: str
+    arguments: dict[str, Any]
+    # what the dry run matched; None for a call that has no count
+    matched: int | None = None
+    # the dry run Auto held the call after, so the card does not try it again
+    dry: Mapping[str, Any] | None = None
+
+
+# what the model is told about a held call
+HELD_RESULT: Mapping[str, Any] = {
+    "ok": False,
+    "waits_for_approval": True,
+    "error": "Not made: this change waits for the approval of the person, "
+    "who is asked after your answer. Do not send it again.",
+}
+
+
 @dataclass
 class RunState:
-    """What one run collects on the side: buttons, cards and the Auto guard."""
+    """What one run collects on the side: buttons, cards and held calls."""
 
     actions: list[Action] = field(default_factory=list)
     runs: list[Run] = field(default_factory=list)
+    held: list[Held] = field(default_factory=list)
     max_rows: int = MAX_ROWS
     changes: int = 0  # changes this run has made
     committed: bool = False  # approved calls were persisted as consumed
-    auto_changes: int = 0  # automatic writes claimed in this answer
-    saw_stored_text: bool = False  # tool result returned stored text/rows
 
-    def observe_tool_result(
+    def hold(
         self,
-        tool_name: str,
+        tool: str,
         arguments: Mapping[str, Any],
-        result: Mapping[str, Any],
-    ) -> None:
-        """Mark the answer when a tool returns stored text or document rows."""
-        if not result.get("ok"):
-            return
-        if (
-            (tool_name == "query" and result.get("documents"))
-            or (
-                tool_name == "saved"
-                and (
-                    arguments.get("action") == "show"
-                    or (
-                        arguments.get("action") == "list"
-                        and result.get("queries")
-                    )
-                )
-            )
-            or (
-                tool_name == "describe"
-                and arguments.get("topic") == "saved"
-                and result.get("queries")
-            )
-        ):
-            self.saw_stored_text = True
-
-    def claim_auto_change(self) -> bool:
-        """Claim the single automatic write slot for this answer, if open."""
-        if self.saw_stored_text or self.auto_changes > 0:
-            return False
-        self.auto_changes += 1
-        return True
+        matched: int | None = None,
+        dry: Mapping[str, Any] | None = None,
+    ) -> dict[str, Any]:
+        """Keep a call for the person; the result the model gets."""
+        self.held.append(
+            Held(str(ObjectId()), tool, dict(arguments), matched, dry)
+        )
+        return dict(HELD_RESULT)
 
 
 def run_card(
@@ -860,7 +892,6 @@ def reader_tools(toolbox: Toolbox, state: RunState) -> list[AgentTool[None]]:
             ) -> dict[str, Any]:
                 started = time.monotonic()
                 result = await toolbox.call(name, arguments)
-                state.observe_tool_result(name, arguments, result)
                 if name == "query":
                     card = run_card(
                         arguments, result, time.monotonic() - started
@@ -892,7 +923,8 @@ def saved_tool(
 ) -> AgentTool[None]:
     """The `saved` tool: reads and brand-new saves run directly; deleting or
     overwriting an existing saved query is refused in Read mode (or without an
-    edit log) and requires approval in Write mode (and Auto mode for deletes)."""
+    edit log) and requires approval in Write mode. In Auto mode an overwrite
+    runs and a delete, which cannot be undone, is held."""
     saved = next(t for t in toolbox.tools() if t.name == "saved")
     guard = state if state is not None else RunState()
 
@@ -924,20 +956,16 @@ def saved_tool(
                     ),
                     "hint": "Turn on the edit log (AdminConfig(history=True)) before changing saved queries.",
                 }
-            if not ctx.tool_call_approved and (
-                is_delete or mode != "auto" or not guard.claim_auto_change()
-            ):
-                raise ApprovalRequired()
+            if not ctx.tool_call_approved:
+                if mode != "auto":
+                    raise ApprovalRequired()
+                if is_delete:
+                    return guard.hold("saved", arguments)
             if ctx.tool_call_approved and before_approved is not None:
                 await before_approved()
         result = await toolbox.call("saved", arguments)
-        guard.observe_tool_result("saved", arguments, result)
-        if (
-            (is_delete or is_overwrite)
-            and result.get("ok")
-            and state is not None
-        ):
-            state.changes += 1
+        if (is_delete or is_overwrite) and result.get("ok"):
+            guard.changes += 1
         return shrink(result)
 
     return AgentTool.from_schema(
@@ -989,8 +1017,9 @@ def change_tool(
     expected_counts: Mapping[str, int] | None = None,
     before_approved: Callable[[], Awaitable[None]] | None = None,
 ) -> AgentTool[None] | None:
-    """The `change` tool, behind approval. None when the person may not, or
-    when there is no edit log to write the change to."""
+    """The `change` tool: behind approval in Write mode, holding the risky
+    changes in Auto mode. None when the person may not, or when there is no
+    edit log to write the change to."""
     if mode == "read" or not writes_logged(toolbox):
         return None
     change = next((t for t in toolbox.tools() if t.name == "change"), None)
@@ -1003,32 +1032,44 @@ def change_tool(
     ) -> dict[str, Any]:
         if arguments.get("dry_run") is True:
             return shrink(await toolbox.call("change", arguments))
-        if not ctx.tool_call_approved and (
-            mode != "auto"
-            or await is_critical(toolbox, arguments, limit)
-            or not guard.claim_auto_change()
-        ):
-            raise ApprovalRequired()
-        if ctx.tool_call_approved and before_approved is not None:
-            await before_approved()
-        if (
-            ctx.tool_call_approved
-            and expected_counts is not None
-            and ctx.tool_call_id is not None
-            and ctx.tool_call_id in expected_counts
-        ):
-            arguments = {
-                **arguments,
-                "expected_count": expected_counts[ctx.tool_call_id],
-            }
         started = time.monotonic()
-        result = await toolbox.call("change", arguments)
-        if state is not None:
-            state.runs.append(
-                change_card(arguments, result, time.monotonic() - started)
+        if ctx.tool_call_approved:
+            if before_approved is not None:
+                await before_approved()
+            result = await _make_approved(
+                toolbox,
+                "change",
+                arguments,
+                (expected_counts or {}).get(ctx.tool_call_id or ""),
             )
-            if result.get("ok"):
-                state.changes += 1
+        else:
+            if mode != "auto":
+                raise ApprovalRequired()
+            dry = await toolbox.call("change", {**arguments, "dry_run": True})
+            if not dry.get("ok"):
+                # nothing to approve: the model is told why
+                guard.runs.append(
+                    change_card(arguments, dry, time.monotonic() - started)
+                )
+                return shrink(dry)
+            step = arguments.get("step")
+            inserted = step == StepName.INSERT
+            count = len(arguments["documents"]) if inserted else dry["matched"]
+            if is_risky(toolbox, arguments, count, limit):
+                return guard.hold(
+                    "change", arguments, None if inserted else count, dry
+                )
+            if step == StepName.CHANGE:
+                arguments = _uncounted(arguments)
+            elif not inserted:
+                # the write refuses when more documents match by then
+                arguments = {**arguments, "expected_count": count}
+            result = await toolbox.call("change", arguments)
+        guard.runs.append(
+            change_card(arguments, result, time.monotonic() - started)
+        )
+        if result.get("ok"):
+            guard.changes += 1
         return shrink(result)
 
     return AgentTool.from_schema(
@@ -1036,16 +1077,16 @@ def change_tool(
         name="change",
         description=change.description
         + (
-            " At most one small change per answer runs at once and is logged, "
-            "and none after a tool result containing stored text; a second "
-            "change, a change after reading stored data, a delete, "
-            "several documents, no filter or more than "
-            f"{limit} documents wait for the person."
+            " A change runs at once and is logged, except one with no "
+            f"filter, of more than {limit} documents, a delete that cannot "
+            "be undone or an unusual write of a soft delete mark: that one "
+            "is not made and waits for the person."
             if mode == "auto"
             else " The person must approve every change before it is made."
         ),
         json_schema=change.schema,
         takes_ctx=True,
+        sequential=True,
     )
 
 
@@ -1269,10 +1310,20 @@ class Assistant:
                 "change that is shown now",
                 hint="Approve or refuse the change that is shown now.",
             )
-        chat.verdicts[pending.call_id] = approve
         word = "Approved" if approve else "Refused"
         marker = Turn("user", f"{word} the change.")
         chat.turns.append(marker)
+        if pending.held_arguments is not None:
+            await self._settle_held(
+                chat,
+                pending,
+                pending.held_arguments,
+                approve,
+                toolbox,
+                on_commit,
+            )
+            return
+        chat.verdicts[pending.call_id] = approve
         if chat.pending is not None:
             return  # more changes wait for an answer
         results = DeferredToolResults(
@@ -1322,6 +1373,95 @@ class Assistant:
                 chat.verdicts.pop(pending.call_id, None)
                 chat.turns.remove(marker)
 
+    @staticmethod
+    async def _settle_held(
+        chat: Chat,
+        pending: Pending,
+        held_arguments: str,
+        approve: bool,
+        toolbox: Toolbox,
+        on_commit: Callable[[], Awaitable[None]] | None,
+    ) -> None:
+        """Make or drop a call Auto held. The answer it came with is
+        finished, so the model is not asked again. The card is consumed
+        (and persisted) before the change, so it never runs twice."""
+        chat.approvals.remove(pending)
+        if not approve:
+            return
+        if on_commit is not None:
+            await on_commit()
+        arguments: dict[str, Any] = json.loads(held_arguments)
+        started = time.monotonic()
+        result = await _make_approved(
+            toolbox, pending.tool, arguments, pending.expected_count
+        )
+        runs = (
+            [change_card(arguments, result, time.monotonic() - started)]
+            if pending.tool == "change"
+            else []
+        )
+        text = (
+            "The change was made."
+            if result.get("ok")
+            else "The change was not made: "
+            + clip(str(result.get("error")), 300)
+        )
+        chat.turns.append(Turn("assistant", text, runs=runs))
+
+    async def _card(
+        self,
+        toolbox: Toolbox,
+        call: Held,
+        number: int,
+        of: int,
+        *,
+        held: bool,
+    ) -> Pending:
+        """The approval card of one call (`held`: Auto held it)."""
+        arguments = call.arguments
+        kept = json.dumps(arguments) if held else None
+        if call.tool == "saved":
+            summary, preview = summarize_saved(arguments)
+            return Pending(
+                call.call_id,
+                summary,
+                preview,
+                number=number,
+                of=of,
+                tool=call.tool,
+                held_arguments=kept,
+            )
+        dry = call.dry
+        if dry is None:
+            dry = await dry_run(toolbox, arguments)
+        lines = await change_diff(toolbox, arguments, dry)
+        dry_matched = (
+            dry["matched"]
+            if dry is not None
+            and dry.get("ok")
+            and isinstance(dry.get("matched"), int)
+            else None
+        )
+        expected = None
+        if arguments.get("step") != StepName.INSERT:
+            expected = call.matched if dry_matched is None else dry_matched
+        return Pending(
+            call.call_id,
+            summarize_change(
+                arguments,
+                str(arguments.get("collection")) in toolbox.service.run_hooks,
+                dry_matched=dry_matched,
+            ),
+            self._preview(dry),
+            lines[0] if lines else None,
+            lines[1] if lines else None,
+            number,
+            of,
+            expected_count=expected,
+            tool=call.tool,
+            held_arguments=kept,
+        )
+
     async def _run(
         self,
         chat: Chat,
@@ -1344,10 +1484,7 @@ class Assistant:
         except (AssistantError, NotFoundError) as error:
             chat.turns.append(Turn("assistant", str(error)))
             return False
-        state = RunState(
-            max_rows=self._max_rows,
-            auto_changes=1 if results is not None else 0,
-        )
+        state = RunState(max_rows=self._max_rows)
 
         on_before_approved: Callable[[], Awaitable[None]] | None = None
         if before_approved is not None:
@@ -1401,15 +1538,16 @@ class Assistant:
             return True
 
         try:
-            result = await asyncio.wait_for(
-                agent.run(
-                    prompt,
-                    message_history=chat.history,
-                    deferred_tool_results=results,
-                    usage_limits=self._limits,
-                ),
-                timeout=self._run_timeout,
-            )
+            async with agent:
+                result = await asyncio.wait_for(
+                    agent.run(
+                        prompt,
+                        message_history=chat.history,
+                        deferred_tool_results=results,
+                        usage_limits=self._limits,
+                    ),
+                    timeout=self._run_timeout,
+                )
         except TimeoutError:
             return failed("The provider took too long to answer.")
         except UsageLimitExceeded:
@@ -1451,79 +1589,36 @@ class Assistant:
         chat.history = list(result.all_messages())
         output = result.output
         usage = count_words(result.usage)
-        chat.approvals, chat.verdicts = [], {}
+        chat.verdicts = {}
+        # Write mode: the run stopped on the calls. Auto: it finished, and
+        # what it held is offered after the answer
+        deferred = isinstance(output, DeferredToolRequests)
+        asked = (
+            [
+                Held(c.tool_call_id, c.tool_name, c.args_as_dict())
+                for c in output.approvals
+            ]
+            if isinstance(output, DeferredToolRequests)
+            else state.held
+        )
+        chat.approvals = [
+            await self._card(
+                toolbox, call, number, len(asked), held=not deferred
+            )
+            for number, call in enumerate(asked, start=1)
+        ]
         if isinstance(output, DeferredToolRequests):
-            asked = output.approvals
-            for number, call in enumerate(asked, start=1):
-                arguments = call.args_as_dict()
-                if call.tool_name == "saved":
-                    summary, preview = summarize_saved(arguments)
-                    chat.approvals.append(
-                        Pending(
-                            call.tool_call_id,
-                            summary,
-                            preview,
-                            None,
-                            None,
-                            number,
-                            len(asked),
-                        )
-                    )
-                    continue
-                dry = await dry_run(toolbox, arguments)
-                lines = await change_diff(toolbox, arguments, dry)
-                dry_matched = (
-                    dry["matched"]
-                    if dry is not None
-                    and dry.get("ok")
-                    and isinstance(dry.get("matched"), int)
-                    else None
-                )
-                enforced = (
-                    dry_matched
-                    if arguments.get("step") != StepName.INSERT
-                    else None
-                )
-                chat.approvals.append(
-                    Pending(
-                        call.tool_call_id,
-                        summarize_change(
-                            arguments,
-                            str(arguments.get("collection"))
-                            in toolbox.service.run_hooks,
-                            dry_matched=dry_matched,
-                        ),
-                        self._preview(dry),
-                        lines[0] if lines else None,
-                        lines[1] if lines else None,
-                        number,
-                        len(asked),
-                        expected_count=enforced,
-                    )
-                )
-            many = len(asked) > 1
-            chat.turns.append(
-                Turn(
-                    "assistant",
-                    f"I want to make {len(asked)} changes. Look at each one, "
-                    "then approve or refuse it."
-                    if many
-                    else "I want to make this change. Look at it, then "
-                    "approve or refuse.",
-                    state.actions,
-                    usage,
-                    state.runs,
-                )
+            text = (
+                f"I want to make {len(asked)} changes. Look at each one, "
+                "then approve or refuse it."
+                if len(asked) > 1
+                else "I want to make this change. Look at it, then "
+                "approve or refuse."
             )
-            return True
+        else:
+            text = scrub_text(output, *secrets)[:MAX_ANSWER_CHARS]
         chat.turns.append(
-            Turn(
-                "assistant",
-                scrub_text(output, *secrets)[:MAX_ANSWER_CHARS],
-                state.actions,
-                usage,
-                state.runs,
-            )
+            Turn("assistant", text, state.actions, usage, state.runs)
         )
         return True
 

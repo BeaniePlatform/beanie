@@ -56,9 +56,18 @@ def test_resolve_contracts_dir_defaults_to_repo_contracts(
     monkeypatch,
 ) -> None:
     monkeypatch.delenv("BEANIE_CONTRACTS_DIR", raising=False)
-    resolved = resolve_contracts_dir()
-    assert resolved == REPOSITORY / "contracts"
-    assert resolved.is_dir()
+    default_dir = REPOSITORY / "contracts"
+    if default_dir.is_dir():
+        resolved = resolve_contracts_dir()
+        assert resolved == default_dir
+    else:
+        with pytest.raises(ContractsMissingError) as exc_info:
+            resolve_contracts_dir()
+        _assert_loud_missing_error(
+            exc_info.value,
+            expected_in_message=str(default_dir),
+            expected_in_hint="BEANIE_CONTRACTS_DIR",
+        )
 
 
 def test_resolve_contracts_dir_respects_env_override(

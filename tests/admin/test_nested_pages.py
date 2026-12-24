@@ -178,7 +178,7 @@ async def test_nested_values_open_in_place_with_their_size_in_the_summary(
 ) -> None:
     client, _ = world
     page = (await client.get("/c/companies")).text
-    assert '<details class="kv-nest">' in page
+    assert '<details class="kv-nest"' in page
     assert "[] 2 items" in page
     assert "{} 4 fields" in page or "{} 3 fields" in page
     for text in ("Sales", "Ann", "python", "net_days", "48.86"):
@@ -203,8 +203,8 @@ async def test_the_json_view_writes_extended_json_that_folds(
     page = unescape((await client.get("/c/companies?view=json")).text)
     assert f'ObjectId("{ids[0]}")' in page
     assert '"Hill Tea Co"' in page
-    assert '<details class="j-nest">' in page
-    assert "[] 2 items" in page
+    assert '<details class="j-nest"' in page
+    assert '<span class="meta">2 items</span>' in page
     assert page.count('class="j-root"') == 2
 
 

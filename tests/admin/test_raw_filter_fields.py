@@ -86,7 +86,7 @@ async def test_a_raw_filter_on_a_nested_field_finds_the_row(
     page = await raw_filter(client, spec)
     assert page.status_code == 200
     assert "ann" in page.text
-    assert "bob" not in page.text
+    assert "bob" not in page.text.replace("combobox", "")
 
 
 async def test_the_table_shows_the_values_as_they_are(

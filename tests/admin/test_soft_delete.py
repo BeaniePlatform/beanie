@@ -432,16 +432,16 @@ async def test_the_side_list_counts_only_live_documents(
     page = (await client.get("/")).text
     nav = page.split('aria-label="Collections"')[1].split("</nav>")[0]
     assert re.search(
-        r'<span class="nav-name">sd_notes</span>\s*<span class="nav-count">1</span>',
+        r'<span class="nav-name">sd_notes</span>\s*<span class="nav-count"[^>]*>1</span>',
         nav,
     )
     assert re.search(
-        r'<span class="nav-name">sd_plain</span>\s*<span class="nav-count">1</span>',
+        r'<span class="nav-name">sd_plain</span>\s*<span class="nav-count"[^>]*>1</span>',
         nav,
     )
     shown = (await client.get("/c/sd_notes?deleted=1")).text
     side = shown.split('aria-label="Collections"')[1].split("</nav>")[0]
-    assert '<span class="nav-count">1</span>' in side
+    assert re.search(r'<span class="nav-count"[^>]*>1</span>', side)
 
 
 async def test_the_list_hides_and_shows_the_rows_marked_under_the_key(

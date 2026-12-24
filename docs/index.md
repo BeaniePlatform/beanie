@@ -113,6 +113,7 @@ Optional parts have their own extras, so you install only what you use (for exam
 | `beanie[cache-redis]`, `beanie[cache-valkey]`, `beanie[cache-memcached]` | A client for the shared query cache. |
 | `beanie[aws]`, `beanie[gssapi]`, `beanie[ocsp]`, `beanie[snappy]`, `beanie[zstd]` | The extras of the same names of PyMongo: AWS authentication, Kerberos (`gssapi` builds `pykerberos`, which needs the system package `libkrb5-dev` on Linux), OCSP, and snappy and zstd compression. |
 | `beanie[queue]`, `beanie[auth]` | Empty: the task queue and the auth core are part of Beanie and need nothing more. |
+| `beanie[ci]` | Repository CI checks (type checking and license scanning). |
 | `beanie[fastapi]`, `beanie[graphql]` | FastAPI helpers and Strawberry GraphQL (`ObjectId` scalar and loader). |
 | `beanie[vector]` | Embeddings for vector search. Add a provider with `vector-openai`, `vector-cohere`, `vector-voyageai`, `vector-google`, `vector-bedrock`, or `vector-sentence-transformers`. |
 

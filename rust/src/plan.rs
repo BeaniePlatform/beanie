@@ -507,7 +507,7 @@ fn text(item: &Bound<'_, PyAny>) -> PyResult<String> {
 }
 
 fn shape_from(item: &Bound<'_, PyAny>) -> PyResult<Shape> {
-    let tuple = item.downcast::<PyTuple>()?;
+    let tuple = item.cast::<PyTuple>()?;
     let code: String = tuple.get_item(0)?.extract()?;
     let shape = match code.as_str() {
         "plain" => Shape::Plain,
@@ -535,7 +535,7 @@ fn shape_from(item: &Bound<'_, PyAny>) -> PyResult<Shape> {
 }
 
 fn class_from(name: &str, spec: &Bound<'_, PyAny>) -> PyResult<Class> {
-    let spec = spec.downcast::<PyDict>()?;
+    let spec = spec.cast::<PyDict>()?;
     // the name shown in a message: `name` of the description, else the key
     let name = match spec.get_item("name")? {
         Some(shown) => text(&shown)?,
@@ -550,7 +550,7 @@ fn class_from(name: &str, spec: &Bound<'_, PyAny>) -> PyResult<Class> {
     if let Some(listed) = spec.get_item("fields")? {
         for entry in listed.try_iter()? {
             let entry = entry?;
-            let entry = entry.downcast::<PyTuple>()?;
+            let entry = entry.cast::<PyTuple>()?;
             let field = Field {
                 name: text(&entry.get_item(0)?)?,
                 stored: text(&entry.get_item(1)?)?,
@@ -564,7 +564,7 @@ fn class_from(name: &str, spec: &Bound<'_, PyAny>) -> PyResult<Class> {
     }
     let mut meta = HashMap::new();
     if let Some(table) = spec.get_item("meta")? {
-        for (key, value) in table.downcast::<PyDict>()?.iter() {
+        for (key, value) in table.cast::<PyDict>()?.iter() {
             meta.insert(text(&key)?, text(&value)?);
         }
     }
@@ -581,7 +581,7 @@ fn segments_from(items: &Bound<'_, PyAny>) -> PyResult<Vec<Segment>> {
     let mut out = Vec::new();
     for item in items.try_iter()? {
         let item = item?;
-        let pair = item.downcast::<PyTuple>()?;
+        let pair = item.cast::<PyTuple>()?;
         let code: String = pair.get_item(0)?.extract()?;
         let value = pair.get_item(1)?;
         out.push(match code.as_str() {
@@ -642,7 +642,7 @@ impl FieldPlan {
     /// [shapes]).
     #[new]
     fn new(description: &Bound<'_, PyAny>) -> PyResult<Self> {
-        let description = description.downcast::<PyDict>()?;
+        let description = description.cast::<PyDict>()?;
         let mut plan = Plan::default();
         for (key, spec) in description.iter() {
             let name = text(&key)?;

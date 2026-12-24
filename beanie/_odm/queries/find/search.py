@@ -4,7 +4,7 @@ add. `FindMany` inherits `SearchMixin`; the state stays the spec of the
 query, the mixin keeps none of its own."""
 
 import math
-from collections.abc import Iterable, Mapping, Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import replace
 from typing import TYPE_CHECKING, Any, Self, TypeAlias, cast
 
@@ -18,6 +18,7 @@ from beanie._odm.fields.score_markers import (
 )
 from beanie._odm.fields.search import SearchIndex
 from beanie._odm.fields.vector import AutoEmbedIndex, VectorIndex
+from beanie._odm.operators.find.comparison import is_collection
 from beanie._odm.queries.find.base import (
     FindQuery,
     FindQueryResultType,
@@ -66,7 +67,7 @@ class SearchMixin(FindQuery[FindQueryResultType]):
         self,
         query_vector: Sequence[float] | str,
         *,
-        path: str,
+        path: str | Any,
         limit: int,
         num_candidates: int | None = None,
         session: AsyncClientSession | None = None,
@@ -469,9 +470,7 @@ def _query_vector(value: object, index: VectorIndex) -> list[float]:
         "Pass the embedding as a list of numbers, for example "
         "vector_search([0.1, 0.2, 0.3], path='embedding', limit=10)."
     )
-    if not isinstance(value, Iterable) or isinstance(
-        value, (str, bytes, bytearray, Mapping)
-    ):
+    if not is_collection(value):
         raise QueryError(
             "query_vector takes a sequence of numbers, got "
             f"{type(value).__name__}",

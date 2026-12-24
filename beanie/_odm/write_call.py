@@ -14,7 +14,7 @@ body that does the real work. `run_write` runs the steps in one fixed order:
 from collections.abc import Awaitable, Callable, Sequence
 from dataclasses import dataclass
 from inspect import isawaitable
-from typing import TYPE_CHECKING, Any, TypeVar, overload
+from typing import TYPE_CHECKING, Any, Final, TypeVar, overload
 
 from beanie._odm.actions import (
     ActionDirections,
@@ -43,6 +43,11 @@ if TYPE_CHECKING:
     from beanie.documents import Document
 
 R = TypeVar("R")
+
+# what the body of a write gives when the database kept the row it had: the
+# document is not stored by this call, so it gets no baseline and no after
+# hooks
+NOT_WRITTEN: Final = object()
 
 
 @dataclass(frozen=True, eq=False)
@@ -176,6 +181,8 @@ async def run_write(
     queued = call.writer is not None
     outcome = body(call)
     result = await outcome if isawaitable(outcome) else outcome
+    if result is NOT_WRITTEN:
+        return None
     if queued:
         if call.after.taken:
             mark_queued(document)

@@ -16,6 +16,8 @@ from beanie.fields import (
 )
 from tests.support.database import init
 
+pytest.importorskip("pymongocrypt")
+
 pytestmark = [pytest.mark.scenario, pytest.mark.crypto]
 
 ROOT = b"S1-ROOT-0123456789abcdefghijklmnop"

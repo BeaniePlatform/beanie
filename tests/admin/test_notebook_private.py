@@ -104,12 +104,19 @@ async def test_notebook_routes_refuse_access_and_mutations_from_another_owner() 
         request.scope["beanie_principal"] = Principal(name=who)
         return await call_next(request)
 
+    async def _no_accounts() -> Any:
+        from beanie.exceptions import AccessError
+
+        await asyncio.sleep(0)
+        raise AccessError("no accounts", hint="Test stub.")
+
     state = SimpleNamespace(
         notebooks=books,
         notebook_off=None,
         notebook_mode="local",
         notebook_limits=books._limits,
         journal=None,
+        accounts=_no_accounts,
         _policy=lambda identity: None,
     )
 

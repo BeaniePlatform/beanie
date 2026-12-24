@@ -135,7 +135,7 @@ impl Forgetter {
         for table in [&self.kinds, &self.plans] {
             let table = table.bind(py);
             if let Some(entry) = table.get_item(self.id)? {
-                let entry = entry.downcast_into::<PyTuple>()?;
+                let entry = entry.cast_into::<PyTuple>()?;
                 if entry.get_item(0)?.is(dead) {
                     table.del_item(self.id)?;
                 }
@@ -219,7 +219,7 @@ impl Custom {
         let mut exact = HashMap::new();
         for entry in mapping.call_method0("items")?.try_iter()? {
             let entry = entry?;
-            let pair = entry.downcast::<PyTuple>()?;
+            let pair = entry.cast::<PyTuple>()?;
             let (ty, function) = (pair.get_item(0)?, pair.get_item(1)?);
             exact.entry(ty.as_ptr() as usize).or_insert(ordered.len());
             ordered.push((ty.unbind(), function.unbind()));
@@ -288,7 +288,7 @@ impl Filter {
         let mut names = HashSet::new();
         for item in container.try_iter()? {
             let item = item?;
-            let Ok(name) = item.downcast::<PyString>() else {
+            let Ok(name) = item.cast::<PyString>() else {
                 let kind = item.get_type().name()?;
                 return Err(refuse(&format!(
                     "holds a name that is not a string ({kind})"
@@ -333,7 +333,7 @@ fn pairs_of<'py>(
 ) -> PyResult<Vec<(Bound<'py, PyAny>, Bound<'py, PyAny>)>> {
     let mut pairs = Vec::with_capacity(dict.len());
     for entry in dict.items().iter() {
-        let pair = entry.downcast::<PyTuple>()?;
+        let pair = entry.cast::<PyTuple>()?;
         pairs.push((pair.get_item(0)?, pair.get_item(1)?));
     }
     Ok(pairs)
@@ -692,7 +692,7 @@ impl Setup {
         // The entry of a dead class is dropped by the callback of its weak
         // reference while the class is being freed, before its address can
         // go to another class, so an entry found here is the one of `ty`.
-        let entry = entry.downcast_into::<PyTuple>()?;
+        let entry = entry.cast_into::<PyTuple>()?;
         Ok(Some(entry.get_item(1)?))
     }
 
@@ -775,7 +775,7 @@ impl Setup {
     ) -> PyResult<Arc<ClassPlan>> {
         let plans = self.plans.bind(py);
         if let Some(known) = Self::recall(plans, ty)? {
-            return Ok(known.downcast::<PlanBox>()?.get().0.clone());
+            return Ok(known.cast::<PlanBox>()?.get().0.clone());
         }
         // user code runs here (the class description): nothing is held
         let plan = Arc::new(self.build_plan(py, ty, document)?);
@@ -802,11 +802,11 @@ impl Setup {
         if document {
             counted();
             let described = self.describe.bind(py).call1((ty,))?;
-            let described = described.downcast::<PyTuple>()?;
+            let described = described.cast::<PyTuple>()?;
             let id_key = described.get_item(0)?;
             let id_value = described.get_item(1)?;
             if !id_value.is_none() {
-                let id_key = id_key.downcast::<PyString>()?.clone();
+                let id_key = id_key.cast::<PyString>()?.clone();
                 class_id = Some((
                     id_key.clone().unbind(),
                     Arc::from(id_key.to_string_lossy().as_ref()),
@@ -814,7 +814,7 @@ impl Setup {
                 ));
             }
             let kinds_of = described.get_item(2)?;
-            for (field, kind) in pairs_of(kinds_of.downcast::<PyDict>()?)? {
+            for (field, kind) in pairs_of(kinds_of.cast::<PyDict>()?)? {
                 kinds.insert(field.extract()?, kind.extract()?);
             }
             encoders = Custom::from_mapping(&described.get_item(3)?)?;
@@ -822,7 +822,7 @@ impl Setup {
             revision_key = Arc::from(
                 described
                     .get_item(5)?
-                    .downcast::<PyString>()?
+                    .cast::<PyString>()?
                     .to_string_lossy()
                     .as_ref(),
             );
@@ -831,10 +831,10 @@ impl Setup {
         let mut fields = Vec::new();
         for entry in described_fields.try_iter()? {
             let entry = entry?;
-            let entry = entry.downcast::<PyTuple>()?;
-            let name = entry.get_item(0)?.downcast::<PyString>()?.clone();
+            let entry = entry.cast::<PyTuple>()?;
+            let name = entry.get_item(0)?.cast::<PyString>()?.clone();
             let alias = entry.get_item(1)?;
-            let key = match alias.downcast::<PyString>() {
+            let key = match alias.cast::<PyString>() {
                 Ok(alias) if alias.len()? > 0 => alias.clone(),
                 _ => name.clone(),
             };
@@ -1140,12 +1140,12 @@ impl<'py, S: Sink<'py>> Walker<'_, 'py, S> {
     fn enter_mapping(&mut self, value: Bound<'py, PyAny>, opts: &Rc<Opts>) -> PyResult<()> {
         let py = self.py;
         let enum_class = self.setup.classes.enum_class.bind(py);
-        let capacity = value.downcast::<PyDict>().map_or(0, |dict| dict.len());
+        let capacity = value.cast::<PyDict>().map_or(0, |dict| dict.len());
         let mut pairs: Vec<Pair<'py>> = Vec::with_capacity(capacity);
         let mut checked = false;
         let mut add = |key: Bound<'py, PyAny>, item: Bound<'py, PyAny>| -> PyResult<()> {
             let text = if key.is_exact_instance_of::<PyString>() {
-                key.downcast_into::<PyString>()?
+                key.cast_into::<PyString>()?
             } else {
                 checked = true;
                 if !plain_key(&key) && key.is_instance(enum_class)? {
@@ -1157,7 +1157,7 @@ impl<'py, S: Sink<'py>> Walker<'_, 'py, S> {
             pairs.push((text, item, None));
             Ok(())
         };
-        if let Ok(dict) = value.downcast::<PyDict>() {
+        if let Ok(dict) = value.cast::<PyDict>() {
             // the pairs first, with no code of the caller in between: `add`
             // runs `str()` and `value` of the keys, which may change the dict
             for (key, item) in pairs_of(dict)? {
@@ -1166,7 +1166,7 @@ impl<'py, S: Sink<'py>> Walker<'_, 'py, S> {
         } else {
             for entry in value.call_method0("items")?.try_iter()? {
                 let entry = entry?;
-                let pair = entry.downcast::<PyTuple>()?;
+                let pair = entry.cast::<PyTuple>()?;
                 add(pair.get_item(0)?, pair.get_item(1)?)?;
             }
         }
@@ -1247,7 +1247,7 @@ impl<'py, S: Sink<'py>> Walker<'_, 'py, S> {
         }
         let mut extras = false;
         if let Ok(extra) = value.getattr("__pydantic_extra__") {
-            if let Ok(extra) = extra.downcast::<PyDict>() {
+            if let Ok(extra) = extra.cast::<PyDict>() {
                 for (name, item) in pairs_of(extra)? {
                     let key = name.str()?;
                     let text = key.to_string_lossy();

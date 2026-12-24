@@ -31,6 +31,7 @@ from beanie.notebook._right import LABEL, WARNING
 from beanie.platform.access import _account_log as account_log
 from beanie.platform.access._accounts import (
     DEFAULT_TOKEN_EXPIRY,
+    ROLE_NAMES_HINT,
     Accounts,
     Token,
     parse_expiry,
@@ -39,11 +40,16 @@ from beanie.platform.access._accounts import (
 from beanie.platform.access._journal import Journal
 from beanie.platform.access._presets import PRESETS, presets_of
 from beanie.platform.access._presets import preset as find_preset
-from beanie.platform.access._role import AccessRole, Collections
+from beanie.platform.access._role import (
+    COLLECTIONS_CHOICES,
+    AccessRole,
+    Collections,
+    parse_collections,
+)
 from beanie.platform.access._sensitive_warning import role_grant_warnings
 
 _MODES = click.Choice(MODE_WORDS)
-_COLLECTIONS = click.Choice([m.value.replace("_", "-") for m in Collections])
+_COLLECTIONS = click.Choice(COLLECTIONS_CHOICES)
 _MODE_BY_VALUE = {m.value: m for m in Mode}
 _RIGHT_BY_VALUE = {r.value: r for r in Right}
 _DATA_BY_VALUE = {r.value: r for r in DATA_RIGHTS}
@@ -238,7 +244,7 @@ def role_create(
     except AccessError as error:
         raise click.UsageError(with_hint(error)) from error
     if collections:
-        chosen = Collections(collections[0].replace("-", "_"))
+        chosen = parse_collections(collections[0])
     elif preset_item is not None and preset_item.needs_collections:
         chosen = Collections.SELECTED
     else:
@@ -430,8 +436,13 @@ def roles_given(
     try:
         return list(role_names(roles))
     except AccessError as error:
+        message = (
+            f"{error.message}. Give a role name, for example --role support."
+            if error.beanie_hint == ROLE_NAMES_HINT
+            else with_hint(error)
+        )
         raise click.BadParameter(
-            with_hint(error), ctx=context, param=parameter
+            message, ctx=context, param=parameter
         ) from error
 
 
@@ -525,6 +536,7 @@ def user_role(connection: Connection, name: str, roles: list[str]) -> None:
         log = operator_log(accounts)
         target = await accounts.get_user(name)
         known = await accounts.roles_by_name()
+        await accounts._need_stored(roles, known)
 
         await account_log.logged_with_notebook_right(
             log,

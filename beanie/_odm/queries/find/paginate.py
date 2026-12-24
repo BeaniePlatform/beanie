@@ -78,6 +78,11 @@ class Page(BaseModel, Generic[T]):
     has_more: bool = False
 
 
+# Set public module eagerly so `Page[T]` return annotations evaluated at import
+# time on Python <3.14 match PEP 649 lazy evaluation on Python 3.14+.
+Page.__module__ = "beanie.queries"
+
+
 Keys = list[tuple[str, SortDirection]]
 
 

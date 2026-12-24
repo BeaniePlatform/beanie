@@ -74,7 +74,11 @@ from pymongo import IndexModel
 from beanie.fields import IndexModelField
 
 declared = IndexModelField(
-    IndexModel([("room", 1), ("starts_at", -1)], name="room_starts_at")
+    IndexModel(
+        [("room", 1), ("starts_at", -1)],
+        name="room_starts_at",
+        unique=True,
+    )
 )
 other = IndexModelField(IndexModel([("starts_at", 1), ("room", 1)]))
 
@@ -122,13 +126,15 @@ Declare it in `Settings.indexes` with a pymongo `IndexModel`:
 import pymongo
 from pymongo import IndexModel
 
+from beanie import Document, DocumentConfig
+
 
 class Booking(Document):
     room: str
     starts_at: datetime
 
-    class Settings:
-        indexes = [
+    beanie_config = DocumentConfig(
+        indexes=[
             IndexModel(
                 [
                     ("room", pymongo.ASCENDING),
@@ -138,6 +144,7 @@ class Booking(Document):
                 unique=True,
             ),
         ]
+    )
 ```
 
 Use `Settings.indexes` for any option that `Indexed()` cannot express. Give the index a `name`, so you can find it later. Two entries of one list with the same name are refused by `init_beanie()` with a `ModelError` (`two indexes of Booking are named 'room_starts_at'`, hint `Give each index its own name.`); an index is never dropped silently.
@@ -171,15 +178,15 @@ A child class that has no `Settings` class uses the one of its parent, with its 
 class Base(Document):
     kind: Annotated[str, Indexed()]
 
-    class Settings:
-        indexes = [IndexModel([("kind", 1), ("name", 1)], name="kind_name")]
+    beanie_config = DocumentConfig(
+        indexes=[IndexModel([("kind", 1), ("name", 1)], name="kind_name")]
+    )
 
 
 class Child(Base):
     name: str
 
-    class Settings:
-        merge_indexes = True
+    beanie_config = DocumentConfig(merge_indexes=True)
 ```
 
 `Child` then has the indexes from `Base`, including `kind_name`, and any you list in its own `Settings`. When both declare an index with the same keys or the same name, the nearer class wins and a warning is logged when the options differ; an index on the same field in another direction is a second index. See [Inheritance](inheritance.md).
@@ -192,8 +199,7 @@ Classes of one family share one collection (`is_root = True`, see [Inheritance](
 class Vehicle(Document):
     color: Annotated[str, Indexed()] = ""
 
-    class Settings:
-        is_root = True
+    beanie_config = DocumentConfig(is_root=True)
 
 
 class Car(Vehicle):

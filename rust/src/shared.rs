@@ -7,7 +7,7 @@ use std::sync::{Arc, Mutex};
 
 use pyo3::exceptions::{PyRecursionError, PyValueError};
 use pyo3::prelude::*;
-use pyo3::sync::GILOnceCell;
+use pyo3::sync::PyOnceLock;
 use pyo3::types::PyDict;
 
 /// The one number of levels for every walk.
@@ -96,15 +96,15 @@ pub fn shared_errors() -> Arc<Errors> {
         .and_then(|slot| slot.clone())
         .unwrap_or_else(|| Arc::new(Errors::new(None, None)))
 }
-static OBJECT_ID: GILOnceCell<Py<PyAny>> = GILOnceCell::new();
-static DECIMAL128: GILOnceCell<Py<PyAny>> = GILOnceCell::new();
-static DECIMAL: GILOnceCell<Py<PyAny>> = GILOnceCell::new();
-static BINARY: GILOnceCell<Py<PyAny>> = GILOnceCell::new();
-static DATETIME: GILOnceCell<Py<PyAny>> = GILOnceCell::new();
-static UTC: GILOnceCell<Py<PyAny>> = GILOnceCell::new();
+static OBJECT_ID: PyOnceLock<Py<PyAny>> = PyOnceLock::new();
+static DECIMAL128: PyOnceLock<Py<PyAny>> = PyOnceLock::new();
+static DECIMAL: PyOnceLock<Py<PyAny>> = PyOnceLock::new();
+static BINARY: PyOnceLock<Py<PyAny>> = PyOnceLock::new();
+static DATETIME: PyOnceLock<Py<PyAny>> = PyOnceLock::new();
+static UTC: PyOnceLock<Py<PyAny>> = PyOnceLock::new();
 
 fn cached<'py>(
-    cell: &GILOnceCell<Py<PyAny>>,
+    cell: &PyOnceLock<Py<PyAny>>,
     py: Python<'py>,
     module: &str,
     name: &str,

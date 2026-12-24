@@ -277,6 +277,7 @@ async def test_admin_rbac_denies_payroll_chart_to_viewer_and_unauthenticated_cli
 
         viewer = Principal(
             name="viewer_user",
+            user_id="viewer_user",
             roles=(
                 AccessRole(
                     name="viewer",

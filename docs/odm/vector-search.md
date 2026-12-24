@@ -39,6 +39,7 @@ A definition that cannot work is refused when it is made: `dimensions` below 1, 
 You can also list the index in `Settings.search_indexes` with `VectorIndex`. The result is the same index:
 
 ```python
+from beanie import Document, DocumentConfig
 from beanie.fields import VectorIndex
 
 
@@ -46,8 +47,8 @@ class Product(Document):
     title: str
     embedding: list[float] | None = None
 
-    class Settings:
-        search_indexes = [
+    beanie_config = DocumentConfig(
+        search_indexes=[
             VectorIndex(
                 name="embedding_vector",
                 path="embedding",
@@ -55,6 +56,7 @@ class Product(Document):
                 similarity="cosine",
             )
         ]
+    )
 ```
 
 | Option | Meaning |
@@ -282,9 +284,9 @@ class Product(Document):
     title: str
     embedding: list[float] | None = None
 
-    class Settings:
-        auto_embed = False
-        search_indexes = [
+    beanie_config = DocumentConfig(
+        auto_embed=False,
+        search_indexes=[
             VectorIndex(
                 name="v",
                 path="embedding",
@@ -294,7 +296,8 @@ class Product(Document):
                 embedder=embedder,
                 max_chars=8000,
             )
-        ]
+        ],
+    )
 
 
 product = await Product(
@@ -320,8 +323,8 @@ class Doc(Document):
     vec: list[float] | None = None
     title_hash: str | None = None
 
-    class Settings:
-        search_indexes = [
+    beanie_config = DocumentConfig(
+        search_indexes=[
             VectorIndex(
                 name="v",
                 path="vec",
@@ -333,6 +336,7 @@ class Doc(Document):
                 fingerprint="title_hash",
             )
         ]
+    )
 ```
 
 Without state management and without a fingerprint, Beanie only fills a missing vector and warns about it with `StaleEmbeddingWarning` at start.
@@ -452,18 +456,20 @@ The generated fields are not known to type checkers. If you want typed access, u
 With an automated embedding index, Atlas makes and updates the vectors itself, for writes from any program. No vector field is stored on your document and you need no embedder. You search with a text.
 
 ```python
+from beanie import Document, DocumentConfig
 from beanie.fields import AutoEmbedIndex
 
 
 class Product(Document):
     description: str
 
-    class Settings:
-        search_indexes = [
+    beanie_config = DocumentConfig(
+        search_indexes=[
             AutoEmbedIndex(
                 name="auto", path="description", model="voyage-4"
             )
         ]
+    )
 
 
 await Product.vector_search(

@@ -36,6 +36,11 @@ LIST_OPERATORS = (
     "`QueryError` in the constructor (`In` and `NotIn` refuse a dict too); a "
     "tuple, a set or a range works like a list"
 )
+UNAWAITED_READ = (
+    "A read query (`find`, `find_one`, `aggregate`) that was not awaited is "
+    "not its result. Its truth value, a plain `for` loop, `len()` and an "
+    "index such as `[0]` raise `QueryError` with a hint to `await` it."
+)
 SORT_EXCEPTION = (
     "except `sort`: a `sort` named in a later `find` adds its keys after the "
     "earlier ones, and a field that is already in the sort raises "
@@ -159,6 +164,28 @@ async def test_the_operators_that_take_a_list_refuse_what_the_code_refuses(
             each(ShopItem.tags, {"a": 1})
     assert LIST_OPERATORS in text()
     assert "with a value that is not a list raise" not in text()
+
+
+def use_as_a_result(query: Any) -> None:
+    for use in (
+        lambda: bool(query),
+        lambda: [row for row in query],
+        lambda: len(query),
+        lambda: query[0],
+    ):
+        with pytest.raises(QueryError) as caught:
+            use()
+        assert "await" in str(caught.value.beanie_hint)
+
+
+async def test_a_read_query_that_was_not_awaited_is_not_its_result(
+    fresh: Any,
+):
+    await fresh(ShopItem)
+    use_as_a_result(ShopItem.find())
+    use_as_a_result(ShopItem.find_one())
+    use_as_a_result(ShopItem.aggregate([{"$match": {}}]))
+    assert UNAWAITED_READ in text()
 
 
 async def test_a_later_find_adds_the_sort_keys_and_refuses_a_repeated_field(

@@ -9,7 +9,7 @@ A document has the methods you wrote and the fields you declared. Beanie adds a 
 | `beanie_links` | Which fields are links, and how to make a link or a reference. |
 | `beanie_family` | Where is this class in a family of classes that share a collection. |
 
-Each group reads from the class or from a document. `Note.beanie_model.collection_name` works on the class. `note.beanie_state.changes()` needs a document (because it tracks one instance), while class-level `Note.beanie_state` exposes field references to service keys (`deleted_at` and `revision_id`).
+Each group reads from the class or from a document. `Note.beanie_model.collection_name` works on the class. `note.beanie_state.changes()` needs a document (because it tracks one instance), while class-level `Note.beanie_state` exposes field references to service keys (`Note.beanie_state.deleted_at` and `Note.beanie_state.revision_id`).
 
 ## `beanie_state`
 
@@ -28,7 +28,7 @@ await owner.save_changes()
 owner.beanie_state.previous_changes()  # {"name": "b"}, needs state_management_save_previous = True
 ```
 
-On a document instance, `beanie_state` exposes `is_changed`, `has_changed`, `changes()`, `changed_paths(paths)`, `previous_changes()`, `rollback()`, `saved_state`, `previous_saved_state`, `has_pending_write`, `deleted_at`, `revision_id`, `lifecycle`, and `origin`. Change tracking needs `use_state_management = True`; see [State management](state-management.md).
+On a document instance, `doc.beanie_state` exposes `is_changed`, `has_changed`, `changes()`, `changed_paths(paths)`, `previous_changes()`, `rollback()`, `saved_state`, `previous_saved_state`, `has_pending_write`, `lifecycle`, `origin`, and the service fields `doc.beanie_state.deleted_at` and `doc.beanie_state.revision_id`. Change tracking needs `use_state_management = True`; see [State management](state-management.md).
 
 On a document class, `beanie_state` exposes `FieldRef` handles for the stored service fields so you can query them regardless of `deleted_key` / `revision_key`:
 

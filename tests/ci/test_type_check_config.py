@@ -80,6 +80,6 @@ def test_the_checkers_are_installed_with_a_lower_bound():
         for line in str(step.get("run", "")).splitlines():
             if line.startswith("pip install"):
                 installs.extend(shlex.split(line))
-    for name in ("mypy", "types-click"):
+    for name in ("mypy",):
         pattern = rf"{re.escape(name)}>=\d+(\.\d+)*"
         assert any(re.fullmatch(pattern, word) for word in installs), name

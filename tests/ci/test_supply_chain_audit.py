@@ -12,7 +12,6 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import parse_qs, urlsplit
 
-import pymongocrypt
 import pytest
 import yaml
 
@@ -291,6 +290,7 @@ def test_parse_osv_advisories_handles_multi_interval_ranges_and_zero(
 def test_fetch_ghsa_and_check_installed_against_loopback_http_server(
     audit: Any, capsys: pytest.CaptureFixture[str]
 ) -> None:
+    pytest.importorskip("pymongocrypt")
     responses: dict[str, tuple[int, Any]] = {
         "/repos/mongodb/libmongocrypt/security-advisories?per_page=100": (
             200,
@@ -439,6 +439,7 @@ def test_scan_wheel_native_libs_detects_versioned_unversioned_dylib_and_dll(
 def test_discover_bundled_native_libs_probes_real_installed_pymongocrypt(
     audit: Any,
 ) -> None:
+    pymongocrypt = pytest.importorskip("pymongocrypt")
     specs = {s.python_package: s for s in audit.BUNDLED_NATIVE_SPECS}
     assert "pymongocrypt" in specs
     assert specs["pymongocrypt"].native_name == "libmongocrypt"

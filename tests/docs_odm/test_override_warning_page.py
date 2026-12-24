@@ -5,7 +5,7 @@ import re
 
 import pytest
 
-from beanie import Document
+from beanie import Document, DocumentConfig
 from tests.support.database import init
 from tests.support.process import REPOSITORY
 
@@ -15,8 +15,7 @@ PAGE = REPOSITORY / "docs" / "odm" / "relations.md"
 class OwChild(Document):
     name: str
 
-    class Settings:
-        name = "doc_ow_child"
+    beanie_config = DocumentConfig(name="doc_ow_child")
 
     async def save(self, *args, **kwargs):
         return await super().save(*args, **kwargs)

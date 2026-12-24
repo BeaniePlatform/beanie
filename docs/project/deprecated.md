@@ -90,6 +90,8 @@ Importing one of these modules warns. The names in it are the objects of the new
 | `beanie.odm.actions` | `beanie.actions` |
 | `beanie.odm.bulk` | `beanie.bulk` |
 | `beanie.odm.custom_types` | `beanie.fields` |
+| `beanie.odm.custom_types.bson.binary` | `beanie.fields` |
+| `beanie.odm.custom_types.decimal` | `beanie.fields` |
 | `beanie.odm.documents` | `beanie`, `beanie.documents` |
 | `beanie.odm.enums` | `beanie.queries` |
 | `beanie.odm.fields` | `beanie.fields` |

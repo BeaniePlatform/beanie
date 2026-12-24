@@ -11,11 +11,15 @@ await init_beanie(db, document_models=[User], manage_schema=True)
 To decide per class, set it in the `Settings` of the model. The setting of the class beats the argument of `init_beanie`:
 
 ```python
+from beanie import Document, DocumentConfig
+
+
 class User(Document):
     name: str
 
-    class Settings:
-        manage_schema = False  # this collection never gets a validator
+    beanie_config = DocumentConfig(
+        manage_schema=False  # this collection never gets a validator
+    )
 ```
 
 ## What init does

@@ -32,13 +32,13 @@ def section() -> str:
     [
         "Product.get_pymongo_database()",
         "Product.get_pymongo_collection()",
-        "Product.get_pymongo_database(client.main)",
+        "Product.get_pymongo_database(\n        client.main\n    )",
         "Both follow active `Database` blocks: the argument beats the block, "
         "and the block beats the default database",
         "get_settings().pymongo_db",
         "get_settings().pymongo_collection",
         "DeprecationWarning",
-        "pymongo_db is deprecated, use Model.beanie_model.pymongo_database() instead",
+        "pymongo_db is deprecated, use Model.beanie_model.pymongo_database(). It will be removed in a future release.",
     ],
 )
 def test_the_page_says(statement):
@@ -102,7 +102,10 @@ async def test_the_example_runs_and_every_comment_names_the_database(cli):
                 if isinstance(node.value, ast.Call):
                     node.value = ast.Call(
                         func=ast.Name(id="__record", ctx=ast.Load()),
-                        args=[ast.Constant(node.lineno), node.value],
+                        args=[
+                            ast.Constant(node.end_lineno or node.lineno),
+                            node.value,
+                        ],
                         keywords=[],
                     )
                 return node

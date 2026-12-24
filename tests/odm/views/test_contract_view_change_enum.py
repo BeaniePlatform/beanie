@@ -6,7 +6,7 @@ import warnings
 
 import pytest
 
-from beanie import Document, View
+from beanie import Document, View, ViewConfig
 from beanie.documents import ViewChange
 from beanie.exceptions import InitError, ViewChangedError
 from tests.support.database import init_on, scratch_database
@@ -24,10 +24,11 @@ def make_catalog_view(minimum: int) -> type[View]:
     class CatalogView(View):
         price: int
 
-        class Settings:
-            name = VIEW_NAME
-            source = CatalogItem
-            pipeline = [{"$match": {"price": {"$gt": minimum}}}]
+        beanie_config = ViewConfig(
+            name=VIEW_NAME,
+            source=CatalogItem,
+            pipeline=[{"$match": {"price": {"$gt": minimum}}}],
+        )
 
     return CatalogView
 

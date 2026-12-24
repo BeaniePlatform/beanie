@@ -160,9 +160,10 @@ def _lower_percent(text: str) -> str:
     return _ESCAPE.sub(lambda found: found.group(0).lower(), text)
 
 
-def for_uri(uri: str) -> Scrubber:
-    """A scrubber for one connection string: the whole string, and its
-    password (both decoded as PyMongo reads it and as written in the URI)."""
+def for_uri(uri: str, extra: Iterable[str] = ()) -> Scrubber:
+    """A scrubber for one connection string: the whole string, its password
+    (both decoded as PyMongo reads it and as written in the URI), and any
+    additional secret values such as an encryption root key."""
     netloc = uri.split("://", 1)[-1].split("/", 1)[0].split("?", 1)[0]
     userinfo, at, _ = netloc.rpartition("@")
     _user, colon, raw_password = (
@@ -172,6 +173,9 @@ def for_uri(uri: str) -> Scrubber:
     secrets = [uri]
     if decoded and len(decoded) >= MIN_ALONE and raw_password != decoded:
         secrets.append(raw_password)
+    for item in extra:
+        if item and len(item) >= MIN_ALONE:
+            secrets.append(item)
     return Scrubber(
         secrets,
         password=decoded,

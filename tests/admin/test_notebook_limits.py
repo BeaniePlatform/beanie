@@ -545,6 +545,6 @@ def test_notebook_and_server_docs_match_limits_model() -> None:
     assert "AdminConfig.notebook_limits" in server_text
     assert "max_cells" in server_text
     low, high = bounds("max_cells")
-    assert "`max_cells = 100`" in server_text
+    assert "max_cells = 100" in server_text
     assert low <= 100 <= high
-    assert f"at most {high}" in server_text
+    assert f"max {high}" in server_text

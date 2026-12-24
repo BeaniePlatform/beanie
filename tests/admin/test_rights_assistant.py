@@ -58,7 +58,7 @@ async def test_a_role_without_the_right_has_no_assistant(
     client = await client_for(make_client, user)
     answer = await client.get("/assistant/panel")
     assert answer.status_code == 403
-    assert "may not use the assistant" in answer.text
+    assert "Assistant is not among the rights you hold" in answer.text
     assert "assistant/panel" not in (await client.get("/")).text
     assert (await client.get("/assistant/context")).status_code == 403
 

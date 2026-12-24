@@ -11,7 +11,7 @@ from typing import Any
 
 from pydantic import BaseModel
 
-from beanie import Document, search
+from beanie import Document, DocumentConfig, search
 from beanie.fields import (
     RankFusionDetails,
     RankFusionScore,
@@ -25,8 +25,8 @@ class Product(Document):
     category: str = "x"
     embedding: list[float] | None = None
 
-    class Settings:
-        search_indexes = [
+    beanie_config = DocumentConfig(
+        search_indexes=[
             VectorIndex(
                 name="v",
                 path="embedding",
@@ -41,6 +41,7 @@ class Product(Document):
                 name="default", fields={"title": {"type": "string"}}
             ),
         ]
+    )
 ```
 
 ## Merge two searches

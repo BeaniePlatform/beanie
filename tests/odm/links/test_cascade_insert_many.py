@@ -169,7 +169,7 @@ async def test_one_linked_document_in_two_owners_is_written_once(database):
     assert CALLS.count("customer-after-insert:ann") == 1
 
 
-async def test_a_linked_document_that_is_stored_already_is_saved(database):
+async def test_a_linked_document_that_is_stored_already_is_left(database):
     ann = await Customer(name="ann").insert()
     ann.name = "anna"
     CALLS.clear()
@@ -177,9 +177,8 @@ async def test_a_linked_document_that_is_stored_already_is_saved(database):
         [Order(number=1, customer=ann)], link_rule=WriteRules.WRITE
     )
     assert await count(Customer) == 1
-    assert (await Customer.get(ann.id)).name == "anna"
-    assert CALLS.count("customer-before-save:anna") == 1
-    assert "customer-before-insert:anna" not in CALLS
+    assert (await Customer.get(ann.id)).name == "ann"
+    assert not [call for call in CALLS if call.startswith("customer-")]
 
 
 async def test_a_new_linked_document_runs_only_the_insert_hooks(database):

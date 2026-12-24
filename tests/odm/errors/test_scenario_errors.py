@@ -89,7 +89,7 @@ async def test_application_handles_odm_errors_through_public_api() -> None:
     assert isinstance(not_err.value, BeanieError)
     assert "Not() needs a query expression" in str(not_err.value)
     assert not_err.value.beanie_hint is not None
-    assert "Compare a model field" in not_err.value.beanie_hint
+    assert "Pass a model field comparison" in not_err.value.beanie_hint
 
     with pytest.raises(QueryError) as nor_err:
         _ = Nor().query
@@ -179,7 +179,7 @@ async def test_application_handles_odm_errors_through_public_api() -> None:
                     bulk_writer=writer,
                     ordered=False,
                 )
-            assert "ordered" in str(unsupported_err.value)
+            assert "pymongo_kwargs" in str(unsupported_err.value)
             assert unsupported_err.value.beanie_hint is not None
             assert "BulkWriter" in unsupported_err.value.beanie_hint
 

@@ -579,6 +579,7 @@ def test_capture_pipeline_renders_real_light_and_dark_screenshots_end_to_end(
     tmp_path: Path,
 ) -> None:
     """Run the real Playwright pipeline for all 5 slugs against a seeded app."""
+    pytest.importorskip("playwright.sync_api")
     assert CAPTURE_SCRIPT.is_file(), f"missing {CAPTURE_SCRIPT}"
     dsn = os.environ.get("MONGODB_DSN")
     if not dsn:

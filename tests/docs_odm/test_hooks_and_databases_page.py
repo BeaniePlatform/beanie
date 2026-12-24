@@ -9,7 +9,10 @@ import re
 import types
 from uuid import uuid4
 
+from pymongo import AsyncMongoClient
+
 from beanie.database import Database
+from tests.support.database import server_dsn
 from tests.support.process import REPOSITORY
 
 DOCS = REPOSITORY / "docs"
@@ -33,23 +36,26 @@ def test_the_section_says_what_a_hook_gets():
     assert "`Database(None)` raises `InitError`" in text
 
 
-async def test_the_example_runs_and_the_comments_are_true(cli):
-    source = re.search(r"```python\n(.*?)```", section(), re.S).group(1)
-    main = cli[f"doc_1869_{uuid4().hex[:8]}_main"]
-    customer_a = cli[f"doc_1869_{uuid4().hex[:8]}_a"]
-    client = types.SimpleNamespace(main=main, customer_a=customer_a)
-    # top-level `await` and `async with` of the page: the lines become the
-    # body of an async function (the imports and the classes stay in it)
-    body = "\n".join("    " + line for line in source.splitlines())
-    scope: dict = {"client": client, "Database": Database}
-    exec(f"async def example():\n{body}\n", scope)
-    try:
-        await scope["example"]()
-        notes = {}
-        for name, database in (("main", main), ("a", customer_a)):
-            rows = await database["AuditLog"].find({}).to_list(None)
-            notes[name] = sorted(row["note"] for row in rows)
-    finally:
-        await cli.drop_database(main.name)
-        await cli.drop_database(customer_a.name)
+async def test_the_example_runs_and_the_comments_are_true():
+    match = re.search(r"```python[^\n]*\n(.*?)```", section(), re.S)
+    assert match is not None
+    source = match.group(1)
+    async with AsyncMongoClient(server_dsn()) as raw_client:
+        main = raw_client[f"doc_1869_{uuid4().hex[:8]}_main"]
+        customer_a = raw_client[f"doc_1869_{uuid4().hex[:8]}_a"]
+        client = types.SimpleNamespace(main=main, customer_a=customer_a)
+        # top-level `await` and `async with` of the page: the lines become the
+        # body of an async function (the imports and the classes stay in it)
+        body = "\n".join("    " + line for line in source.splitlines())
+        scope: dict = {"client": client, "Database": Database}
+        exec(f"async def example():\n{body}\n", scope)
+        try:
+            await scope["example"]()
+            notes = {}
+            for name, database in (("main", main), ("a", customer_a)):
+                rows = await database["AuditLog"].find({}).to_list(None)
+                notes[name] = sorted(row["note"] for row in rows)
+        finally:
+            await raw_client.drop_database(main.name)
+            await raw_client.drop_database(customer_a.name)
     assert notes == {"main": ["caller Lindt"], "a": ["product Lindt"]}

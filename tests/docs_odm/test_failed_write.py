@@ -81,7 +81,7 @@ def test_atomicity_has_the_rule_and_an_example():
     assert RULE in ATOMICITY.lower()
     assert "do not `save()` it" in ATOMICITY
     assert "beanie_state.rollback()" in ATOMICITY
-    assert "`rollback()` if state management is on" in ATOMICITY
+    assert "`beanie_state.rollback()` if state management is on" in ATOMICITY
 
 
 def test_update_page_has_the_rule_and_says_actions_are_for_side_effects():

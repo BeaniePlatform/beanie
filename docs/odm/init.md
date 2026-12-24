@@ -172,9 +172,31 @@ await init_beanie(
 
 It works even when the server is not reachable yet. It does not support `View` classes or documents with a `timeseries` setting, and raises `NotSupportedError` for them.
 
+## Model configuration (`beanie_config`)
+
+Configure a `Document` class with `beanie_config = DocumentConfig(...)` (and a `View` with `beanie_config = ViewConfig(...)`) for full IDE autocomplete and static type checking:
+
+```python
+from beanie import Document, DocumentConfig
+
+
+class Product(Document):
+    name: str
+    price: float
+
+    beanie_config = DocumentConfig(
+        name="products",
+        use_state_management=True,
+    )
+```
+
+`DocumentConfig` and `ViewConfig` are frozen Pydantic models (`extra="forbid"`), so mistyped option names fail immediately on class definition. Defining both `beanie_config` and an inner `class Settings:` on the same class raises `ModelError`.
+
+The legacy inner `class Settings:` still works in Beanie 3.0 with a `DeprecationWarning`.
+
 ## Typos in Settings
 
-`init_beanie` checks the `Settings` class of every model. A name it has no setting for raises `ModelError` and says what you may have meant:
+For models still using the deprecated inner `class Settings:`, `init_beanie` checks every attribute name. A name it has no setting for raises `ModelError` and says what you may have meant:
 
 ```python
 class Product(Document):

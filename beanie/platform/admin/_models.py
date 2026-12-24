@@ -36,11 +36,12 @@ from beanie._odm.utils.declared_fields import undeclared_names
 from beanie._odm.utils.error_text import validation_line
 from beanie._odm.utils.field_shapes import model_class_of, stored_key
 from beanie._odm.utils.parsing import class_of_row
-from beanie._odm.utils.stored_walk import convert_stored
+from beanie._odm.utils.stored_walk import convert_stored, validate_stored
 from beanie.documents import Document
 from beanie.exceptions import (
     CollectionNotInitializedError,
     QueryError,
+    StoredDataError,
     UnknownClassValueError,
     ViewNotInitializedError,
 )
@@ -328,13 +329,17 @@ class ModelView:
             for key, info in model.model_fields.items()
         )
 
-    def problems(self, document: Mapping[str, Any]) -> list[str]:
+    def problems(
+        self, document: Mapping[str, Any], *, stored: bool = False
+    ) -> list[str]:
         """
         What the model says is wrong with a document, one line each. The
         whole document is judged, because a document is written as an
         object: a broken field nobody touched refuses the write. A rule of
         the whole model is judged when no field fails (pydantic skips it
-        otherwise).
+        otherwise). When `stored` is True, the document comes from MongoDB
+        (with untouched encrypted fields holding ciphertext), so stored
+        values are decrypted before Pydantic validation.
         """
         model = self.model_of(document)
         try:
@@ -342,15 +347,21 @@ class ModelView:
             # its settings, which raises exactly then. Building an object does
             # not raise any more.
             _ = model.beanie_model.settings
-            model.model_validate(
-                convert_stored(model, dict(document)),
-                context=STORED_CONTEXT,
-            )
+            if stored:
+                validate_stored(model, dict(document))
+            else:
+                model.model_validate(
+                    convert_stored(model, dict(document)),
+                    context=STORED_CONTEXT,
+                )
         except (CollectionNotInitializedError, ViewNotInitializedError):
             return [
                 f"{model.__name__} is not initialised, so it cannot "
                 "check this change (call init_beanie before the panel starts)"
             ]
+        except StoredDataError as error:
+            prefix = f"{error.field}: " if error.field else ""
+            return [f"{prefix}{error.message}"]
         except ValidationError as error:
             return [validation_line(item) for item in error.errors()]
         return []

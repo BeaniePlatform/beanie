@@ -102,6 +102,9 @@ class RefusingAuth(Auth[RetryAfterMember]):
     async def attempts_wait(self, key: str, address: str | None) -> float:
         return 1.25
 
+    async def attempts_reserve(self, key: str, address: str | None) -> None:
+        raise TooManyAttemptsError(1.25)
+
 
 class RefusingMFA(MFA[RetryAfterMember]):
     async def finish(

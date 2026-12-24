@@ -267,16 +267,19 @@ Secrets start with a prefix that tells what they are, so that a leak is easy to 
 A token may carry a limit. A limit only narrows: what a request may do is what the person may do, cut down to what the limit names. A limit is a `TokenLimit`: a ceiling of the mode (`read-only`, `no-delete` or `full`), the rights it names, and, optionally, a list of collections it may reach (see [Roles & Access](../batteries/roles.md) for `Name` and `Prefix`). A token with no limit narrows no data rights, and a token is never an administrator (administrator rights are exercised only by a session). A limit that names no right holds nothing.
 
 ```python
+from beanie.platform.access import Mode
+
 secret = await auth.create_token(
     user,
-    mode="read-only",
+    mode=Mode.READ_ONLY,
     rights={Post.READ},
     collections=None,        # or [Prefix("Order")]: only these collections
     name="reports",
+    policy="script",         # defaults to "api"
 )
 ```
 
-`create_token` returns the secret once. Before creating an API token on behalf of a signed-in user, call `await auth.confirm_presence(user, current_password, principal=principal)` so a borrowed session cannot mint a long-lived token that outlives a password change. A person gives only what they hold: a right the person does not hold is refused at once with `AuthSetupError` and a hint; a right the person loses later is taken away from the token when it is read. A token never carries the right to the direct notebook (the notebook is opened by the person), and it never makes its person an administrator: a token of an administrator holds the rights it names and nothing more.
+`create_token` uses `policy="api"` by default (matching the default `TokenSettings` policies); if you defined custom `policies` without `"api"`, pass `policy=...` (such as `policy="script"` above) or define an `"api"` policy. `create_token` returns the secret once. Before creating an API token on behalf of a signed-in user, call `await auth.confirm_presence(user, current_password, principal=principal)` so a borrowed session cannot mint a long-lived token that outlives a password change. A person gives only what they hold: a right the person does not hold is refused at once with `AuthSetupError` and a hint; a right the person loses later is taken away from the token when it is read. A token never carries the right to the direct notebook (the notebook is opened by the person), and it never makes its person an administrator: a token of an administrator holds the rights it names and nothing more.
 
 `login` takes the same limit (`auth.login(user, policy="mobile", limit=TokenLimit(...))`). At the edge, in the stored row of the token and in the claims of a JWT, the limit is written as one text and one list:
 

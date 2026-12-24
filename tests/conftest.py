@@ -8,6 +8,7 @@ from pathlib import Path
 
 import pytest
 from pymongo import AsyncMongoClient
+from pymongo.errors import PyMongoError
 
 from tests.support.database import server_dsn, unique_database_name
 from tests.support.layers import apply_folder_markers
@@ -37,11 +38,15 @@ async def cli(dsn):
 
 
 @pytest.fixture(scope="session")
-async def db(cli):
+async def db(cli, dsn):
     """The one database of this run: a new name, dropped when the run ends."""
     name = unique_database_name("run")
     yield cli[name]
-    await cli.drop_database(name)
+    try:
+        await cli.drop_database(name)
+    except PyMongoError:
+        async with AsyncMongoClient(dsn) as cleanup:
+            await cleanup.drop_database(name)
 
 
 def pytest_addoption(parser):

@@ -7,15 +7,14 @@ Revision protects against lost updates. Imagine two requests that load the same 
 Set `use_revision = True` in `Settings`.
 
 ```python
-from beanie import Document
+from beanie import Document, DocumentConfig
 
 
 class Account(Document):
     owner: str
     balance: int
 
-    class Settings:
-        use_revision = True
+    beanie_config = DocumentConfig(use_revision=True)
 ```
 
 Beanie then keeps a hidden revision on each document. It is a UUID stored in the database; read it with `document.beanie_state.revision_id` (the name `revision_id` itself is free for your own field). Every save of the document changes it. The row stores it under `_revision_id`; `init_beanie(v2_compatibility=True)` stores it under the 2.x name `revision_id`, and `Settings.revision_key = "rev"` names any key you want (a setting beats the flag).

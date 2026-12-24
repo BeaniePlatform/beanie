@@ -160,6 +160,7 @@ from beanie._odm.refresh import (
 )
 from beanie._odm.revision import RevisionChange
 from beanie._odm.row_gateway import RowGateway
+from beanie._odm.settings.config import DocumentConfig, ViewConfig
 from beanie._odm.state import (
     DocumentState,
     tracked_state,
@@ -195,6 +196,7 @@ from beanie._odm.utils.typing import (
 )
 from beanie._odm.utils.write_guards import refuse_unsaved
 from beanie._odm.write_call import (
+    NOT_WRITTEN,
     WriteCall,
     prepare_many,
     run_write,
@@ -447,6 +449,8 @@ class Document(
         populate_by_name=True,
         alias_generator=document_alias_generator,
     )
+
+    beanie_config: ClassVar[DocumentConfig | None] = None
 
     id: BeanieObjectId | None = Field(
         default=None, description="MongoDB document ObjectID"
@@ -738,11 +742,11 @@ class Document(
                     # is not an assignment by the caller (`__setattr__` would
                     # validate again and mark the field as set)
                     if info.link_type.is_back:
-                        self.__dict__[name] = BackLinkList(
+                        vars(self)[name] = BackLinkList(
                             value, loaded=name in self.model_fields_set
                         )
                     else:
-                        self.__dict__[name] = LinkList(value)
+                        vars(self)[name] = LinkList(value)
         return self
 
     def __setattr__(self, name: str, value: Any) -> None:
@@ -953,10 +957,12 @@ class Document(
         before_done: bool = False,
         after_sink: AfterSink | None = None,
         database: AsyncDatabase | None = None,
+        if_absent: bool = False,
         on_hook_error: HookErrorHandler | None = None,
     ) -> Self:
         """The write of `insert`. The cascade calls it for a linked
-        document with `before_done=True`: the plan ran its before hooks."""
+        document with `before_done=True`: the plan ran its before hooks;
+        `if_absent` is for one that has an id."""
         with bound_to(self, database) as bound:
             call = WriteCall.of(
                 self,
@@ -972,15 +978,17 @@ class Document(
                 on_hook_error=on_hook_error,
             )
 
-            async def write(call: WriteCall) -> None:
-                await insert_row(
+            async def write(call: WriteCall) -> object:
+                written = await insert_row(
                     self,
                     link_rule=link_rule,
                     session=session,
                     skip_links=call.skip_links,
                     database=bound,
+                    if_absent=if_absent,
                     on_hook_error=call.on_hook_error,
                 )
+                return None if written else NOT_WRITTEN
 
             await run_write(self, call, write)
             return self
@@ -1043,6 +1051,7 @@ class Document(
         validated: bool = False,
         before_done: bool = False,
         database: AsyncDatabase | None = None,
+        if_absent: bool = False,
         on_hook_error: HookErrorHandler | None = None,
     ) -> Self:
         """Put the insert on the writer. The id is made here, on the
@@ -1075,6 +1084,10 @@ class Document(
                         self,
                         CascadeKind.INSERT,
                         call.skip_links,
+                        session=bulk_writer.session,
+                        database=bulk_writer._database
+                        if bound is None
+                        else bound,
                         on_hook_error=call.on_hook_error,
                     )
                     await apply_groups(
@@ -1096,7 +1109,9 @@ class Document(
                 ref = self._loaded_from
                 bulk_writer._add_operation(
                     type(self),
-                    InsertOne(row),
+                    RowGateway.insert_if_absent_operation(type(self), row)
+                    if if_absent
+                    else InsertOne(row),
                     database=None if ref is None else ref.database,
                     after=call.after,
                 )
@@ -1271,6 +1286,8 @@ class Document(
                 cascade=link_rule is WriteRules.WRITE,
                 owner_exclude=owner_exclude,
                 skip_links=skip_links,
+                session=session,
+                database=database,
                 on_hook_error=on_hook_error,
             )
             await embed_for_write(docs, owner_skipped, clear_empty=False)
@@ -2519,6 +2536,8 @@ class View(
 
     model_config = ConfigDict(ignored_types=(NameGroup,))
 
+    beanie_config: ClassVar[ViewConfig | None] = None
+
     @classmethod
     async def custom_init(cls) -> None:
         """A hook that `init_beanie` awaits once for this class, after the
@@ -2531,14 +2550,18 @@ class View(
     beanie_links: ClassVar[NameGroup[LinksGroup]] = NameGroup(LinksGroup)
 
 
+ViewConfig.model_rebuild(_types_namespace={"Document": Document, "View": View})
+
 __all__ = [
     "Document",
+    "DocumentConfig",
     "DocumentState",
     "Lifecycle",
     "MergeStrategy",
     "Origin",
     "View",
     "ViewChange",
+    "ViewConfig",
 ]
 
 

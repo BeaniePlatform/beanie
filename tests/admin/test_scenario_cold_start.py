@@ -332,11 +332,12 @@ async def test_adm_08_an_analysis_shows_its_python_and_pipeline_and_is_saved(
     assert cells == ["paid", "10", "19"], page.text[page.text.find("<main") :][
         :3000
     ]
-    assert "The same thing in Python" in page.text
+    assert ">Python<" in page.text
     python = await client.get(
         "/c/cold_orders/analysis?" + steps[1:] + "&view=python"
     )
-    assert "Frame(Order)" in python.text
+    assert "Python (Beanie Frame)" in python.text
+    assert "Frame(Order)" in re.sub(r"<[^>]+>", "", python.text)
     pipeline = await client.get(
         "/c/cold_orders/analysis?" + steps[1:] + "&view=pipeline"
     )

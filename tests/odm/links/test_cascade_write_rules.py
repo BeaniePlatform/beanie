@@ -136,12 +136,12 @@ async def test_a_new_linked_document_runs_only_the_insert_hooks(database):
     assert CALLS == ["b-insert:s", "a-insert:s"]
 
 
-async def test_a_stored_linked_document_runs_the_save_hooks_once(database):
+async def test_an_insert_runs_no_hook_of_a_stored_linked_document(database):
     shop = await Shop(name="s").insert()
     CALLS.clear()
     box = Box(name="b", shop=shop)
     await box.insert(link_rule=WriteRules.WRITE)
-    assert CALLS == ["b-save:s", "a-save:s"]
+    assert CALLS == []
 
 
 async def test_save_with_write_saves_a_changed_and_a_new_linked_document(

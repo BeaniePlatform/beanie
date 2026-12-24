@@ -39,6 +39,7 @@ def classes() -> list[type[BeanieError]]:
     found: list[type[BeanieError]] = []
     for name in MODULES:
         module = importlib.import_module(name)
+        defined = _defined_in(module)
         found += [
             cls
             for cls in vars(module).values()
@@ -47,7 +48,7 @@ def classes() -> list[type[BeanieError]]:
             and cls is not BeanieError
             # `__module__` of an exported class is the package path (row
             # 846 B), so the source of the file says where it is defined
-            and cls.__name__ in _defined_in(module)
+            and cls.__name__ in defined
             and not cls.__name__.startswith("_")
         ]
     return found

@@ -1279,6 +1279,31 @@
   }
 
   document.addEventListener("click", function (event) {
+    var closeBtn = event.target.closest && event.target.closest("[data-close-drawer]");
+    if (closeBtn) {
+      var drawer = document.getElementById("schema-field-drawer");
+      if (drawer) {
+        drawer.innerHTML = "";
+      }
+      document.querySelectorAll(".schema-fields-card .schema-row.is-active").forEach(function (row) {
+        row.classList.remove("is-active");
+      });
+      return;
+    }
+    var schemaRow = event.target.closest && event.target.closest(".schema-fields-card .schema-row");
+    if (schemaRow) {
+      var trigger = schemaRow.querySelector(".schema-dist-trigger");
+      if (trigger) {
+        document.querySelectorAll(".schema-fields-card .schema-row.is-active").forEach(function (row) {
+          row.classList.remove("is-active");
+        });
+        schemaRow.classList.add("is-active");
+        if (!event.target.closest("a, button")) {
+          trigger.click();
+        }
+      }
+      return;
+    }
     var form = event.target.closest && event.target.closest("[data-role-form]");
     if (!form) return;
     var target = event.target.closest("button");
