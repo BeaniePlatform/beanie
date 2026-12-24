@@ -716,7 +716,7 @@ async def test_auto_mode_and_unlogged_history_still_guard_saved_mutations(
     await _seed_saved_queries(store)
     visible = {"parity_orders": "/c/parity_orders/analysis"}
 
-    # Auto mode: deleting a saved query is critical and still requires approval
+    # Auto mode: deleting a saved query is permanent, so it waits for the person
     auto_box = _make_toolbox(
         scratch_db, store, owner="admin-user", owner_name="Admin", admin=True
     )

@@ -1988,6 +1988,15 @@ form.inline {
   color: var(--warn-fg);
 }
 
+.chat-warning {
+  max-width: 24rem;
+  padding: 16px;
+  background: var(--surface);
+  color: inherit;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
 .chat-foot {
   padding: 12px 16px;
   border-top: 1px solid var(--border);

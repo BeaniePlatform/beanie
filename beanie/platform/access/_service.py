@@ -499,7 +499,7 @@ class DataService:
         below it are one collection."""
         found: dict[str, CollectionSchema] = {}
         for name, model in self.models.items():
-            members = [model, *binding.family_of(model).children.values()]
+            members = self._family(model)
             schema = from_models(members).collections[0]
             root = mark_sensitive(schema.root, ())
             found[name] = replace(
@@ -1258,21 +1258,39 @@ class DataService:
             journal_detail=journal_detail,
         )
 
+    @staticmethod
+    def _family(model: type[Document]) -> list[type[Document]]:
+        """The classes a write to the collection of `model` may reach: the
+        model and the children of its class family."""
+        return [model, *binding.family_of(model).children.values()]
+
+    def _delete_marks(self, collection: str) -> frozenset[str]:
+        """The stored names of the soft-delete keys a document of
+        `collection` may have: of every class of the family with soft delete,
+        whatever its root says."""
+        model = self.models.get(collection)
+        if model is None:
+            return frozenset()
+        return frozenset(
+            deleted_key_of(member)
+            for member in self._family(model)
+            if binding.has_soft_delete(member)
+        )
+
     def _touches_delete_mark(
         self, collection: str, changes: Mapping[str, Any]
     ) -> bool:
-        """Whether an update writes to the soft-delete key of `collection`."""
-        if collection not in self.soft_delete:
-            return False
+        """Whether an update writes to a soft-delete key of `collection`."""
         return any(
-            _overlap(path, self.soft_delete[collection])
+            _overlap(path, mark)
+            for mark in self._delete_marks(collection)
             for path in _updated_paths(changes)
         )
 
     def _keep_delete_mark_to_delete(
         self, collection: str, changes: Mapping[str, Any]
     ) -> None:
-        """Marking or restoring a row of a soft delete collection is a
+        """Marking or restoring a document of a class with soft delete is a
         delete, so it needs the delete right."""
         if self._touches_delete_mark(collection, changes):
             self._require(collection, Right.DELETE)

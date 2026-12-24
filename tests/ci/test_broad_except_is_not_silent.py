@@ -29,7 +29,6 @@ KEPT = {
     ("_odm/cache.py", "_invalidate_scope", 0),
     # the failure is the answer: the person who asked sees it as text, or the
     # value of a probe is "unknown" and the caller asks the human
-    ("platform/admin/_assistant.py", "is_critical", 0),
     ("platform/admin/_assistant.py", "_first_match", 0),
     ("platform/admin/_assistant.py", "dry_run", 0),
     (

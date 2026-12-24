@@ -78,12 +78,10 @@ def mode_notes(limit: int) -> dict[str, str]:
         "This is where every chat starts.",
         "write": "Write: every change is shown first and waits for you to "
         "approve it, one by one. Every change goes to the edit log.",
-        "auto": "Auto: small changes run at once and go to the edit log "
-        "(at most one automatic change per answer, and none after a tool "
-        "result containing stored text). A second change, any change after "
-        "reading stored data, or anything critical (a delete, several "
-        f"documents, no filter, more than {limit} documents or doubt) still "
-        "asks you first.",
+        "auto": "Auto: changes run without asking and go to the edit log. "
+        "A change with no filter or of more than "
+        f"{limit} documents, and a delete that cannot be undone, waits for "
+        "you at the end of the answer.",
     }
 
 
@@ -470,7 +468,11 @@ class AssistantPages:
         return None
 
     async def pick_mode(
-        self, request: Request, mode: str = Form(""), chat: str = Form("")
+        self,
+        request: Request,
+        mode: str = Form(""),
+        chat: str = Form(""),
+        agreed: str = Form(""),
     ) -> Any:
         found = await self.setup(request)
         if isinstance(found, HTMLResponse):
@@ -485,6 +487,16 @@ class AssistantPages:
                 request, keys, store, current, problem=busy, status=400
             )
         if mode in request.state.chat_modes:
+            if mode == "auto" and current.mode != "auto" and agreed != "yes":
+                return await self.panel(
+                    request,
+                    keys,
+                    store,
+                    current,
+                    problem="Auto mode is turned on only after you agree to "
+                    "its warning. Press Auto and confirm.",
+                    status=400,
+                )
             current.mode = mode
         await keep(store, who(request), current)
         return await self.panel(request, keys, store, current)
