@@ -18,7 +18,7 @@ from beanie._odm.utils.init import InitResult, init_beanie
 from beanie.database import Database
 from beanie.documents import Document, DocumentConfig, View, ViewConfig
 
-__version__ = "3.0.0b1"
+__version__ = "3.0.0b2"
 __all__ = [
     "Database",
     "Document",
