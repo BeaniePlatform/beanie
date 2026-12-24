@@ -79,6 +79,15 @@ See [Inheritance](inheritance.md).
 
 A field or an alias that starts with `beanie_` (for example `beanie_extra: int = 0`) is refused when you call `init_beanie()`, raising `InitError` with a hint. The prefix belongs to Beanie.
 
+## A field cannot have the name of a method
+
+A field of a `Document` with the name of one of its methods (such as `count`, `save`, `insert`, `find` or `max`) would stand in the place of the method, so `init_beanie()` raises `InitError`. To keep the stored name, rename the field and give it an alias:
+
+```python
+class Counter(Document):
+    total: int = Field(default=0, alias="count")
+```
+
 ## The 2.x names
 
 The names of Beanie 2.x still work. Each gives a `DeprecationWarning` that names the new place, and the result is the same as the new name. The warning has no version of removal. See [Deprecated](../project/deprecated.md) for the warning text and how to see the warnings.

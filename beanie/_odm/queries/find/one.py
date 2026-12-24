@@ -32,6 +32,7 @@ from beanie._odm.queries.linked_write import (
     refuse_bulk_writer,
 )
 from beanie._odm.queries.replace import ReplaceOne
+from beanie._odm.queries.scope import scoped_stored_names
 from beanie._odm.queries.sort_keys import read_keys
 from beanie._odm.queries.update import UpdateOne, UpdateResponse
 from beanie._odm.revision import RevisionChange
@@ -164,7 +165,12 @@ class FindOne(FindQuery[FindQueryResultType]):
             )
         sort = options.get("sort")
         if sort is not None:
-            keys = read_keys([sort], stored_names=query._stored_names())
+            keys = read_keys(
+                [sort],
+                stored_names=scoped_stored_names(
+                    query.document_model, query.spec.scope
+                ),
+            )
             from beanie._encryption._rows import refuse_queryable_sort
 
             refuse_queryable_sort(query.document_model, keys)

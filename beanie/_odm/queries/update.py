@@ -18,6 +18,7 @@ from beanie._odm.operators.update import BaseUpdateOperator
 from beanie._odm.queries.capabilities import refuse_write
 from beanie._odm.queries.database import DatabaseQueryInterface
 from beanie._odm.queries.linked_write import Selection, refuse_bulk_writer
+from beanie._odm.queries.scope import scoped_stored_names
 from beanie._odm.queries.session import SessionQueryInterface
 from beanie._odm.queries.spec import QuerySpec
 from beanie._odm.queries.unawaited import NoTruthValue, UnawaitedWatch
@@ -28,6 +29,7 @@ from beanie._odm.utils.encoder import Encoder
 from beanie._odm.utils.parsing import parse_obj
 from beanie._odm.utils.query_checks import (
     refuse_agg_expr,
+    refuse_id_in_update,
     refuse_ignore_cache,
     refuse_on_conflict,
 )
@@ -439,6 +441,10 @@ class UpdateQuery(
         encoded = Encoder(
             custom_encoders=self.encoders, model=self.document_model
         ).encode(query)
+        refuse_id_in_update(
+            [encoded],
+            scoped_stored_names(self.document_model, self.spec.scope),
+        )
         check_written_update(self.document_model, encoded)
         from beanie._encryption._rows import refuse_encrypted_update
 

@@ -121,6 +121,37 @@ def check_reserved_prefix(cls: type) -> None:
                 )
 
 
+def document_method_names() -> frozenset[str]:
+    """The names a field of a Document cannot take: the public methods that
+    Document and its Beanie parents define (those of pydantic are its own
+    matter). The one list of init_beanie and of `describe_models`."""
+    return frozenset(
+        name
+        for klass in Document.__mro__
+        if not issubclass(BaseModel, klass)
+        for name, member in vars(klass).items()
+        if not name.startswith("_")
+        and isinstance(member, types.FunctionType | classmethod | staticmethod)
+    )
+
+
+def check_method_names(cls: type) -> None:
+    """A field with the name of a method of Document stands in the place of
+    the method, so it is refused."""
+    methods = document_method_names()
+    for name, info in get_model_fields(cls).items():
+        if name in methods:
+            stored = info.alias or name
+            raise InitError(
+                f"{cls.__name__}.{name} has the name of the method "
+                f"Document.{name}(); the field would stand in the place of "
+                "the method.",
+                hint=f"Rename the field and keep the stored name with "
+                f'Field(alias="{stored}"), for example {name}_value: int = '
+                f'Field(alias="{stored}").',
+            )
+
+
 def check_hidden_marker(cls: type, ignore: bool) -> None:
     """`json_schema_extra={"hidden": True}` is not a way to hide a field:
     use `Field(exclude=True)`. With `ignore` (init_beanie's
@@ -189,11 +220,13 @@ __all__ = [
     "check_class_names",
     "check_hidden_marker",
     "check_id_annotation",
+    "check_method_names",
     "check_nested_links",
     "check_reserved_prefix",
     "check_stored_file_rules",
     "check_stored_key_clash",
     "check_task_settings",
+    "document_method_names",
     "is_hidden_field",
     "mentions_link",
     "unsupported_link_shape",

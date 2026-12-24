@@ -45,7 +45,7 @@ from beanie._odm.queries.find_options import (
 from beanie._odm.queries.frame import Frame
 from beanie._odm.queries.linked_write import refuse_bulk_writer
 from beanie._odm.queries.links import links_of
-from beanie._odm.queries.scope import scope_filter
+from beanie._odm.queries.scope import scope_filter, scoped_stored_names
 from beanie._odm.queries.sort_keys import SortKey, read_keys
 from beanie._odm.queries.source import VectorSearch
 from beanie._odm.queries.text_place import refuse_misplaced_text, split_text
@@ -135,14 +135,16 @@ class FindMany(
             query = query.skip(skip)
         if limit is not None:
             query = query.limit(limit)
-        if sort is not None:
-            query = query.sort(sort)
         check_projection_model("projection_model=", projection_model)
         if projection_model is not None:
             query = query.project(projection_model)
         query = query._keep_session(session=session)
+        # after `project`, which clears `raw` for `on_error`
         remaining = {k: v for k, v in options.items() if k not in QUERY_LEVEL}
         query = query._with_spec(apply_options(query.spec, remaining))
+        # last: `with_children` decides which names `sort` can use
+        if sort is not None:
+            query = query.sort(sort)
         return cast(
             "FindMany[FindQueryResultType] | FindMany[FindQueryProjectionType]",
             query,
@@ -225,7 +227,12 @@ class FindMany(
         """
         Sort matching documents by `*args`, returning a new `FindMany`.
         """
-        keys = read_keys(args, stored_names=self._stored_names())
+        keys = read_keys(
+            args,
+            stored_names=scoped_stored_names(
+                self.document_model, self.spec.scope
+            ),
+        )
         from beanie._encryption._rows import refuse_queryable_sort
 
         refuse_queryable_sort(self.document_model, keys)

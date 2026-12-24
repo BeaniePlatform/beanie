@@ -3,6 +3,7 @@ from typing import Any, TypeAlias
 
 from beanie._odm.enums import SortDirection
 from beanie._odm.fields import FieldRef
+from beanie._odm.utils.query_checks import refuse_id_name
 from beanie.exceptions import QueryError
 
 Keys = list[tuple[str, SortDirection]]
@@ -19,11 +20,6 @@ SortKey: TypeAlias = SortItem | list[SortItem]
 ALLOWED = (
     "a field name, '+name', '-name', a model field, (name, direction) with "
     "a direction of 1 or -1 (or SortDirection), or a list of these"
-)
-
-ID_HINT = (
-    "the id of a document is stored as '_id': write '_id' or the model "
-    "field (for example Product.id)"
 )
 
 
@@ -117,14 +113,9 @@ def read_keys(
         items = arg if isinstance(arg, list) else [arg]
         for item in items:
             name, direction = _one(item)
-            if (
-                name == "id"
-                and stored_names is not None
-                and "id" not in stored_names
-            ):
-                raise QueryError(
-                    f"the sort key 'id' is refused: {ID_HINT}",
-                    hint="Use '_id' or the model field, for example sort(Product.id).",
+            if stored_names is not None:
+                refuse_id_name(
+                    name, stored_names, "the sort key", "sort(Product.id)"
                 )
             keys.append((name, direction))
     if not keys:

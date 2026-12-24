@@ -110,6 +110,7 @@ LAYER_ONLY = {
     "IdentifierTakenError",
     "IdentityConflictError",
     "LastSignInMethodError",
+    "LinkNotLoadedError",
     "LogoutTokenError",
     "MFAStateError",
     "NoSecondStepError",

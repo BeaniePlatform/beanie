@@ -16,6 +16,7 @@ from typing import TYPE_CHECKING, Any, Literal
 from beanie._odm import binding
 from beanie._odm.enums import ModelType
 from beanie._odm.stored_keys import StoredKey, default_key
+from beanie._odm.utils.typing import stored_names
 from beanie._time import utcnow
 from beanie.exceptions import (
     DocumentNotFoundError,
@@ -86,6 +87,16 @@ class Scope:
 def link_scope(with_deleted: bool) -> Scope:
     """The scope of the target of a link: its own rules, no class rule."""
     return Scope(deleted="all" if with_deleted else "hidden", classes=False)
+
+
+def scoped_stored_names(model: Any, scope: Scope) -> set[str]:
+    """The names under which the classes that a query of `model` in `scope`
+    reads keep their fields: with the children, theirs too."""
+    names = stored_names(model)
+    if scope.with_children:
+        for child in binding.family_of(model).children.values():
+            names |= stored_names(child)
+    return names
 
 
 def _has_class_rule(model: "type[Document]") -> bool:

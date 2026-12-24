@@ -6324,6 +6324,16 @@
   },
   "signature": "(message: str = '', *, hint: str | None = None, code: str | None = None, status: int | None = None) -> None"
  },
+ "beanie.exceptions.LinkNotLoadedError": {
+  "kind": "class",
+  "members": {
+   "beanie_code": {
+    "kind": "attribute",
+    "type": "str"
+   }
+  },
+  "signature": "(message: str = '', *, hint: str | None = None, code: str | None = None, database: str | None = None, collection: str | None = None, document_id: Any = None, field: str | None = None) -> None"
+ },
  "beanie.exceptions.LinkTargetNotListedError": {
   "kind": "class",
   "members": {

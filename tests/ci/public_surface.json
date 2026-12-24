@@ -370,6 +370,7 @@
   "JWTSetupError",
   "JournalError",
   "LastSignInMethodError",
+  "LinkNotLoadedError",
   "LinkTargetNotListedError",
   "LogoutTokenError",
   "MFANotConfiguredError",

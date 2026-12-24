@@ -249,10 +249,8 @@ NOTHING: dict[str, Any] = {
     "method, key",
     [
         ("find", "price"),
-        ("find", "id"),
         ("find", "zzz"),
         ("find_one", "price"),
-        ("find_one", "id"),
         ("find_one", "zzz"),
         ("distinct", "zzz"),
         ("sum", "zzz"),
