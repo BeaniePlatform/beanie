@@ -3,6 +3,8 @@
 import json
 from typing import Any
 
+from beanie._json import loads_bounded
+
 
 def loads_utf8(raw: bytes) -> Any:
     """
@@ -12,7 +14,7 @@ def loads_utf8(raw: bytes) -> Any:
     """
     text = raw.decode("utf-8")
     try:
-        return json.loads(text)
+        return loads_bounded(text)
     except RecursionError as error:
         raise json.JSONDecodeError(
             "the JSON text is nested too deeply", text, 0

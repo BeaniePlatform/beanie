@@ -14,6 +14,7 @@ import json
 from collections.abc import Callable, Mapping
 from typing import Any, cast
 
+from beanie._json import loads_bounded
 from beanie._optional import pip_command
 from beanie.exceptions import IRError, IRVersionError, SampleOptionsError
 from beanie.platform.introspection._ir import (
@@ -600,7 +601,7 @@ def from_dict(value: object) -> DatabaseSchema:
 def loads(text: str) -> DatabaseSchema:
     """Parse JSON text produced by `dumps`."""
     try:
-        data = json.loads(text)
+        data = loads_bounded(text, max_depth=_MAX_DEPTH)
     except json.JSONDecodeError as error:
         raise IRError(
             f"invalid JSON: {error}",

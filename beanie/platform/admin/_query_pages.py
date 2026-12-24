@@ -31,6 +31,7 @@ from pymongo.errors import PyMongoError
 from beanie import charts
 from beanie._cells import describe
 from beanie._codec.ejson import to_ejson
+from beanie._json import loads_bounded
 from beanie._numbers import number_of
 from beanie._rights import Right
 from beanie.exceptions import (
@@ -194,6 +195,16 @@ UPDATE_OPERATORS: tuple[str, ...] = tuple(
 )
 
 
+def _loads_json(text: str) -> Any:
+    """Parse JSON text with bounded nesting, converting deep nesting to JSONDecodeError."""
+    try:
+        return loads_bounded(text)
+    except RecursionError as error:
+        raise json.JSONDecodeError(
+            "JSON is nested too deeply", text, 0
+        ) from error
+
+
 def describe_query_error(error: Exception) -> str:
     text = describe_error(error)
     path = getattr(error, "path", None)
@@ -211,8 +222,8 @@ def detect_query_mode(
         return "aggregate"
     if q is not None:
         try:
-            raw = json.loads(q)
-        except (json.JSONDecodeError, RecursionError):
+            raw = _loads_json(q)
+        except json.JSONDecodeError:
             return "aggregate" if q.lstrip().startswith("[") else "find"
         if isinstance(raw, list):
             return "aggregate"
@@ -233,7 +244,7 @@ def _parse_sort_json(sort_text: str) -> dict[str, Any] | None:
     if not stripped:
         return None
     try:
-        sort_obj = json.loads(stripped)
+        sort_obj = _loads_json(stripped)
     except json.JSONDecodeError as error:
         raise MalformedQueryError(
             f"Sort is not valid JSON: {error.msg}",
@@ -300,7 +311,7 @@ def build_find_query(
     """Turn Find-mode inputs (filter JSON, optional sort JSON, skip int, limit int)
     into the query dict `parse_query` expects."""
     stripped = filter_text.strip()
-    raw = json.loads(stripped) if stripped else {}
+    raw = _loads_json(stripped) if stripped else {}
     if not isinstance(raw, dict):
         raise MalformedQueryError(
             "a query is a JSON array (pipeline) or object (filter)",
@@ -666,7 +677,7 @@ class QueryPages:
                 skip_text=skip_text,
             )
         else:
-            raw = json.loads(text)
+            raw = _loads_json(text)
             ran.parsed = normalize_query(raw, default_collection)
         ran.checked = parse_query(ran.parsed)
         ran.pipeline = ran.checked.pipeline
@@ -1215,13 +1226,17 @@ class QueryPages:
         result_data: dict[str, Any] | None = None
         status = 200
         try:
-            filter_obj = json.loads(filter_text) if filter_text.strip() else {}
+            filter_obj = (
+                _loads_json(filter_text) if filter_text.strip() else {}
+            )
             if not isinstance(filter_obj, dict):
                 raise MalformedQueryError(
                     "Filter must be a JSON object",
                     hint='For example {"status": "pending"}.',
                 )
-            update_obj = json.loads(update_text) if update_text.strip() else {}
+            update_obj = (
+                _loads_json(update_text) if update_text.strip() else {}
+            )
             if not isinstance(update_obj, dict):
                 raise MalformedQueryError(
                     "Update must be a JSON object of update operators",

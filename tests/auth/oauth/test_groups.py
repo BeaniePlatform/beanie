@@ -439,16 +439,25 @@ async def test_the_last_administrator_keeps_the_role_when_asked(
     assert user.roles == ["admin"]
 
 
+def auth_log_messages(caplog: pytest.LogCaptureFixture) -> list[str]:
+    return [
+        record.getMessage()
+        for record in caplog.records
+        if record.name == "beanie.auth"
+        or record.name.startswith("beanie.auth.")
+    ]
+
+
 async def test_keeping_the_last_administrator_is_logged(
     auth: Auth[GroupMember], idp: LocalOIDC, caplog: pytest.LogCaptureFixture
 ) -> None:
     provider = auth.authenticators[0]
     assert isinstance(provider, OIDC)
     first = await login(auth, idp, provider, ["admins"])
+    caplog.clear()
     with caplog.at_level("WARNING", logger="beanie.auth"):
         await take_admin_away(auth, keep_last_administrator=True)
-    messages = [r.getMessage() for r in caplog.records]
-    assert messages == [
+    assert auth_log_messages(caplog) == [
         f"the groups of user {first.id} no longer give the administrator "
         "role, kept because this is the last administrator"
     ]
@@ -466,11 +475,12 @@ async def test_nothing_is_logged_when_the_role_goes(
     await GroupIdentifier(
         user_id=other.id, kind="email", value="other@example.com"
     ).insert()
+    caplog.clear()
     with caplog.at_level("WARNING", logger="beanie.auth"):
         user = await take_admin_away(auth, keep_last_administrator=True)
     assert user is not None
     assert user.roles == []
-    assert caplog.records == []
+    assert auth_log_messages(caplog) == []
 
 
 async def test_an_administrator_who_cannot_sign_in_does_not_count(
@@ -532,10 +542,11 @@ async def test_oidc_keep_last_administrator_keeps_sole_admin_and_logs(
         first = await login(guarded_auth, idp, provider, ["admins", "eng"])
         assert sorted(first.roles) == ["admin", "dev"]
 
+        caplog.clear()
         with caplog.at_level("WARNING", logger="beanie.auth"):
             after_empty = await login(guarded_auth, idp, provider, [])
         assert after_empty.roles == ["admin"]
-        assert [r.getMessage() for r in caplog.records] == [
+        assert auth_log_messages(caplog) == [
             f"the groups of user {first.id} no longer give the administrator "
             "role, kept because this is the last administrator"
         ]
@@ -544,7 +555,7 @@ async def test_oidc_keep_last_administrator_keeps_sole_admin_and_logs(
         with caplog.at_level("WARNING", logger="beanie.auth"):
             after_missing = await login(guarded_auth, idp, provider, None)
         assert after_missing.roles == ["admin"]
-        assert [r.getMessage() for r in caplog.records] == [
+        assert auth_log_messages(caplog) == [
             f"the groups of user {first.id} no longer give the administrator "
             "role, kept because this is the last administrator"
         ]
@@ -568,10 +579,11 @@ async def test_oidc_keep_last_administrator_drops_when_another_admin_can_sign_in
             user_id=other.id, kind="email", value="other-oidc@example.com"
         ).insert()
 
+        caplog.clear()
         with caplog.at_level("WARNING", logger="beanie.auth"):
             user = await login(guarded_auth, idp, provider, [])
         assert user.roles == []
-        assert caplog.records == []
+        assert auth_log_messages(caplog) == []
 
 
 async def test_a_login_without_a_map_leaves_roles_alone(
