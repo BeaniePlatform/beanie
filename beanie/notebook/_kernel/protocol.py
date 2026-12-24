@@ -20,6 +20,7 @@ from enum import IntEnum, StrEnum
 from typing import Any
 
 import beanie
+from beanie._json import loads_bounded
 from beanie.exceptions import ProtocolError
 from beanie.notebook._limits import CUT_IN_THE_PROCESS, bounds
 
@@ -409,7 +410,7 @@ def decode(raw: bytes, limit: int = MAX_MESSAGE) -> Message:
             "the line is not UTF-8", hint=_PROTOCOL_HINT
         ) from None
     try:
-        body = json.loads(text, parse_constant=_refuse_constant)
+        body = loads_bounded(text, parse_constant=_refuse_constant)
     except ValueError as error:
         if isinstance(error, ProtocolError):
             raise

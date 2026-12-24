@@ -809,6 +809,7 @@ class AdminState:
     async def close(self) -> None:
         if self.client is not None:
             await self.client.close()
+            await asyncio.sleep(0)
             self._closed = True
             self.database = None
             self.privileges = None

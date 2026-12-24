@@ -7,6 +7,7 @@ standard library, `typing_extensions` and pydantic, so a core module may use it.
 """
 
 import dataclasses
+from collections.abc import Mapping
 from typing import Annotated, Any, get_type_hints
 
 import typing_extensions
@@ -61,6 +62,17 @@ def structure_fields(model: type) -> tuple[dict[str, Any], bool]:
     return hints, complete
 
 
+def pydantic_fields(model: type) -> Mapping[str, Any]:
+    """The pydantic field map of `model` (BaseModel or pydantic dataclass),
+    or an empty dict for a plain dataclass. BaseModel exposes `model_fields`
+    on every supported pydantic (2.7+); pydantic dataclasses carry
+    `__pydantic_fields__`."""
+    if isinstance(model, type) and issubclass(model, BaseModel):
+        return model.model_fields
+    fields = getattr(model, "__pydantic_fields__", None)
+    return fields if isinstance(fields, Mapping) else {}
+
+
 def written_fields(model: type) -> list[tuple[str, str | None, bool]]:
     """The fields of a model or a dataclass (pydantic's or the standard one)
     that the encoder and the query paths read, as (name, alias, excluded). The
@@ -68,7 +80,7 @@ def written_fields(model: type) -> list[tuple[str, str | None, bool]]:
     dataclass that inherits from a pydantic one has fields that pydantic does
     not know); the alias and the exclude flag come from pydantic where it
     knows the field."""
-    infos: dict[str, Any] = getattr(model, "__pydantic_fields__", {})
+    infos = pydantic_fields(model)
     names = (
         [field.name for field in dataclasses.fields(model)]
         if dataclasses.is_dataclass(model)

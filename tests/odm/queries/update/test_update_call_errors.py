@@ -10,7 +10,7 @@ from beanie.bulk import BulkWriter
 from beanie.exceptions import BeanieError, UpdateError
 from beanie.operators import Set
 from beanie.queries import UpdateResponse
-from tests.support.database import init
+from tests.support.database import init, require_server_version
 
 pytestmark = pytest.mark.contract
 
@@ -203,6 +203,7 @@ async def test_an_empty_call_after_a_change_is_allowed(pets):
 
 
 async def test_a_queued_update_of_one_applies_its_sort_as_a_driver_name(pets):
+    await require_server_version(pets.client, (8, 0))
     await Pet(name="b", age=5).insert()
     async with BulkWriter() as writer:
         await Pet.find_one().update(
@@ -240,6 +241,7 @@ def test_what_a_queued_update_of_one_cannot_take_is_refused_at_the_call(
 
 
 async def test_a_queued_update_of_one_with_a_sort_mapping_still_runs(pets):
+    await require_server_version(pets.client, (8, 0))
     async with BulkWriter() as writer:
         await Pet.find_one(Pet.name == "a").update(
             Set({Pet.age: 9}), bulk_writer=writer, sort={"age": 1}

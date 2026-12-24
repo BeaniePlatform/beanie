@@ -373,25 +373,19 @@ jobs:
           python-version: "3.12"
           cache: pip
           cache-dependency-path: pyproject.toml
-      # The tests still use the plain server of the other jobs for their
-      # ordinary fixtures.
-      - name: Start MongoDB
-        uses: supercharge/mongodb-github-action@315db7fe45ac2880b7758f1933e6e5d59afd5e94 # 1.12.1
-        with:
-          mongodb-version: "7.0"
       - name: install beanie-core
         run: pip install ./rust
       - name: install dependencies
         run: pip install ".[test,mcp,admin]"
       # A skipped test here means the server was not reached, which must not
-      # look green.
+      # look green. Only the authenticated-server test modules run here; all
+      # other access/admin tests run in run-tests and admin-versions.
       - name: run the tests against the server with authentication
         env:
-          MONGODB_DSN: mongodb://localhost:27017/
           BEANIE_AUTH_MONGODB_URI: mongodb://root:rootpw@localhost:27018/?authSource=admin
         run: |
           set -o pipefail
-          pytest -v -n auto --dist=loadfile -rs --gc-mode=test --cov=beanie --cov-append tests/access tests/admin | tee auth-run.txt
+          pytest -v -n auto --dist=loadfile -rs --gc-mode=test --cov=beanie --cov-append tests/access/test_privileges_auth.py tests/admin/test_edit_auth.py | tee auth-run.txt
           if grep -E "[0-9]+ skipped" auth-run.txt; then
             echo "the tests were skipped, the authenticated server was not used"
             exit 1

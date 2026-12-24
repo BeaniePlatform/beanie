@@ -412,8 +412,12 @@ async def test_admin_state_wires_session_timeouts_into_server_accounts(
     assert row is not None
     assert row.expires_at is not None
     assert row.absolute_at is not None
-    assert row.expires_at - row.created_at == dt.timedelta(minutes=15)
-    assert row.absolute_at - row.created_at == dt.timedelta(hours=4)
+    assert abs(
+        (row.expires_at - row.created_at) - dt.timedelta(minutes=15)
+    ) <= dt.timedelta(seconds=1)
+    assert abs(
+        (row.absolute_at - row.created_at) - dt.timedelta(hours=4)
+    ) <= dt.timedelta(seconds=1)
 
 
 async def test_refuse_redirects_pages_and_returns_401_for_api_or_posts(

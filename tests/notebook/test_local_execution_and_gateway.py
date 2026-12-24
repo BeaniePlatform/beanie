@@ -815,8 +815,11 @@ def test_local_notebook_start_wraps_not_implemented_error_as_notebook_error_with
         proc = NotebookProcess(server_dsn(), None, [], login_check=fine_login)
         await proc.start()
 
-    with pytest.raises(NotebookError) as raised:
-        asyncio.run(start_proc(), loop_factory=NoSubprocessLoop)
+    with (
+        pytest.raises(NotebookError) as raised,
+        asyncio.Runner(loop_factory=NoSubprocessLoop) as runner,
+    ):
+        runner.run(start_proc())
     assert isinstance(raised.value.__cause__, NotImplementedError)
     assert raised.value.beanie_hint
     hint_lower = raised.value.beanie_hint.lower()
@@ -834,8 +837,11 @@ def test_local_notebook_start_wraps_os_error_as_notebook_error_with_hint() -> (
         proc = NotebookProcess(server_dsn(), None, [], login_check=fine_login)
         await proc.start()
 
-    with pytest.raises(NotebookError) as raised:
-        asyncio.run(start_proc(), loop_factory=OsErrorSubprocessLoop)
+    with (
+        pytest.raises(NotebookError) as raised,
+        asyncio.Runner(loop_factory=OsErrorSubprocessLoop) as runner,
+    ):
+        runner.run(start_proc())
     assert isinstance(raised.value.__cause__, OSError)
     assert "cannot spawn child process" in str(raised.value)
     assert raised.value.beanie_hint

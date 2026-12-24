@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import html as html_lib
 import re
 from collections.abc import AsyncIterator, Callable, Mapping
@@ -77,15 +78,17 @@ class SessionClient(AdminClient):
             request.headers.get("x-csrf-token")
             == EMBEDDED_TOKEN["X-CSRF-Token"]
         ):
-            if self._csrf is None:
+            csrf = self._csrf
+            if csrf is None:
                 page = await self.get("/")
                 found = re.search(
                     r'name="csrf-token" content="([^"]*)"', page.text
                 )
                 assert found, page.text[:200]
-                self._csrf = found.group(1)
+                csrf = found.group(1)
+                self._csrf = csrf
                 self.cookies.set_cookie_header(request)
-            request.headers["x-csrf-token"] = self._csrf
+            request.headers["x-csrf-token"] = csrf
         return await super().send(request, **options)
 
 
@@ -209,6 +212,7 @@ async def failpoint_database(
     finally:
         await client.drop_database(name)
         await client.close()
+        await asyncio.sleep(0)
 
 
 async def keep_edit_log_in_database(client: AdminClient) -> None:

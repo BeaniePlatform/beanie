@@ -54,9 +54,11 @@ def _normalize_typing_repr(text: str) -> str:
     signature snapshot is identical on every supported interpreter:
     Python 3.14 formats `Union[A, B]` as `A | B`, `Optional[A]` as `A | None`,
     `typing.Any` as `Any`, and `typing.Annotated[...]` as `Annotated[...]`.
+    Python 3.13 exposes `pathlib.Path` as `pathlib._local.Path`.
     """
     text = (
-        text.replace("typing.Any", "Any")
+        text.replace("pathlib._local.", "pathlib.")
+        .replace("typing.Any", "Any")
         .replace("typing.Annotated[", "Annotated[")
         .replace("typing.Union[", "Union[")
         .replace("typing.Optional[", "Optional[")

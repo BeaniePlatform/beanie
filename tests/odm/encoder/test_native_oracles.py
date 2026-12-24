@@ -25,7 +25,13 @@ from bson import Decimal128, ObjectId
 
 from beanie._odm.utils.encoder import Encoder
 
-pytestmark = pytest.mark.unit
+pytestmark = [
+    pytest.mark.unit,
+    pytest.mark.filterwarnings(
+        "ignore:It looks like `register_random` was passed an object:"
+        "hypothesis.errors.HypothesisWarning"
+    ),
+]
 
 given, example = hypothesis.given, hypothesis.example
 

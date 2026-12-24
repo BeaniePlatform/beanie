@@ -13,6 +13,7 @@ CI job that runs one) it fails instead. `require_server_version(client,
 (mongodb/mongodb-atlas-local), with BEANIE_REQUIRE_ATLAS_SEARCH.
 """
 
+import asyncio
 import os
 from collections.abc import AsyncIterator, Iterable, Mapping
 from contextlib import asynccontextmanager
@@ -142,6 +143,7 @@ async def scratch_database(
     finally:
         await client.drop_database(name)
         await client.close()
+        await asyncio.sleep(0)
 
 
 def init(*models: type[Any], **options: Any) -> ThrowawayDatabase:
@@ -211,6 +213,7 @@ async def has_atlas_search() -> bool:
         return False
     finally:
         await client.close()
+        await asyncio.sleep(0)
     return True
 
 

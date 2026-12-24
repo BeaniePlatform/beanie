@@ -7,6 +7,7 @@ import subprocess
 import sys
 import threading
 import time
+import warnings
 
 import pytest
 
@@ -181,7 +182,13 @@ def test_a_forked_child_starts_its_own_loop():
     run(where())
     parent_loop = id(_bridge.default.loop)
     read_fd, write_fd = os.pipe()
-    pid = os.fork()
+    with warnings.catch_warnings():
+        warnings.filterwarnings(
+            "ignore",
+            message=r".*multi-threaded.*use of fork.*",
+            category=DeprecationWarning,
+        )
+        pid = os.fork()
     if pid == 0:
         try:
             os.close(read_fd)

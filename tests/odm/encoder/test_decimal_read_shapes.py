@@ -12,7 +12,6 @@ from typing import (
     Literal,
     NamedTuple,
     Optional,
-    TypedDict,
 )
 
 import bson
@@ -26,6 +25,7 @@ from pydantic import (
     WrapValidator,
     model_validator,
 )
+from typing_extensions import TypedDict
 
 from beanie._odm.utils.stored_walk import (
     _Builder,

@@ -25,6 +25,7 @@ from collections.abc import Mapping, Sequence
 from typing import Annotated, Any, Literal, Union, cast, get_args, get_origin
 
 import bson
+import pydantic_core
 from pydantic import AnyUrl, BaseModel, RootModel
 
 from beanie._odm import binding, process_state
@@ -60,6 +61,7 @@ _SCALARS: dict[type, dict[str, Any]] = {
     Mapping: {"bsonType": "object"},
     # stored as their text
     pathlib.PurePath: {"bsonType": "string"},
+    pydantic_core.Url: {"bsonType": "string"},
     AnyUrl: {"bsonType": "string"},
     ipaddress.IPv4Address: {"bsonType": "string"},
     ipaddress.IPv6Address: {"bsonType": "string"},

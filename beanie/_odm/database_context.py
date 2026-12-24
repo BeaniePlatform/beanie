@@ -539,7 +539,11 @@ class DatabaseAdopter(Protocol):
 def _database_of(item: Any) -> AsyncDatabase:
     """The database a document or a query belongs to: the one it remembers,
     else the default database of its class."""
-    if not isinstance(item, DatabaseOwner):
+    if not (
+        callable(getattr(type(item), "remembered_database", None))
+        and callable(getattr(type(item), "database_model", None))
+        and isinstance(item, DatabaseOwner)
+    ):
         raise UsageError(
             "is_same_database() compares a document or a query with another "
             f"document or query, got {type(item).__name__}",

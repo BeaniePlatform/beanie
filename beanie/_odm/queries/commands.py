@@ -53,24 +53,26 @@ class AggregateCommand:
 
 @dataclass(frozen=True)
 class SearchStageNeed:
-    """What a server must have to run a search stage, and the answer it gives
-    when it has not: the `code` of its `OperationFailure`. The stage is
+    """What a server must have to run a search stage, and the answers it gives
+    when it has not: the `code` values of its `OperationFailure`. The stage is
     named in the error by the call that builds it."""
 
     stage: str
-    code: int
+    codes: frozenset[int]
     call: str
     needs: str
     hint: str
 
 
-# the server codes: 31082 is "$search and $vectorSearch need Atlas or an Atlas
-# local deployment" and 224 is a stage that the server version does not have
-# (`$rankFusion` before MongoDB 8.1)
+# the server codes: 31082 (MongoDB 8.0+) and 6047401 (MongoDB 6.0/7.0) mean
+# "$search and $vectorSearch need Atlas or an Atlas local deployment"; 224
+# (MongoDB 8.0) and 40324 (MongoDB 6.0/7.0 unrecognized pipeline stage) mean
+# a stage that the server version does not have (`$rankFusion` before 8.1, or
+# `$vectorSearch` on 6.0 servers without it)
 SEARCH_STAGE_NEEDS = (
     SearchStageNeed(
         "$search",
-        31082,
+        frozenset({31082, 6047401}),
         TextSearch.call,
         "Atlas Search",
         "Use a MongoDB Atlas cluster or mongodb-atlas-local; a plain "
@@ -78,7 +80,7 @@ SEARCH_STAGE_NEEDS = (
     ),
     SearchStageNeed(
         "$vectorSearch",
-        31082,
+        frozenset({31082, 6047401, 40324}),
         VectorSearch.call,
         "Atlas Search",
         "Use a MongoDB Atlas cluster or mongodb-atlas-local; a plain "
@@ -86,7 +88,7 @@ SEARCH_STAGE_NEEDS = (
     ),
     SearchStageNeed(
         "$rankFusion",
-        224,
+        frozenset({224, 40324}),
         RankFusion.call,
         "MongoDB 8.1 or newer",
         "Use MongoDB 8.1 or newer (a MongoDB Atlas cluster or "
@@ -94,7 +96,7 @@ SEARCH_STAGE_NEEDS = (
     ),
     SearchStageNeed(
         "$rankFusion",
-        31082,
+        frozenset({31082, 6047401}),
         RankFusion.call,
         "Atlas Search for its searches",
         "Use a MongoDB Atlas cluster or mongodb-atlas-local; the searches "
@@ -115,7 +117,7 @@ def explaining_search_refusal(stages: Sequence[Any]) -> Iterator[None]:
     except OperationFailure as error:
         names = {name for stage in stages for name in stage}
         for need in SEARCH_STAGE_NEEDS:
-            if need.stage in names and need.code == error.code:
+            if need.stage in names and error.code in need.codes:
                 raise SearchNotSupportedError(
                     f"{need.call} needs {need.needs}: this server refused "
                     f"the {need.stage} stage",

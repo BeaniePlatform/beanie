@@ -23,7 +23,11 @@ from beanie.platform.explore._recipes import (
     builtin_recipes,
 )
 from beanie.platform.mcp._toolbox import Toolbox
-from tests.support.database import init_on, scratch_database
+from tests.support.database import (
+    init_on,
+    require_server_version,
+    scratch_database,
+)
 
 pytestmark = pytest.mark.feature
 
@@ -99,6 +103,8 @@ def test_read_code_accepts_the_text_of_a_recipe(name: str) -> None:
 async def test_the_text_gives_the_rows_of_the_recipe(
     shop: AsyncDatabase[Any], name: str
 ) -> None:
+    if name == "percentiles":
+        await require_server_version(shop.client, (7, 0))
     arguments = _arguments(name)
     want = await _rows(shop, BOOK.expand(name, arguments)["pipeline"])
     got = await _rows(shop, read_code(BOOK.python(name, arguments)).pipeline)
