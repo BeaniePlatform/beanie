@@ -202,7 +202,7 @@ All
 ```python
 class TaskWithMultipleDependencies(Task):
     s: str
-    list_of_dependencies: Link[SimpleTask] = Field(
+    list_of_dependencies: list[Link[SimpleTask]] = Field(
         json_schema_extra={"dependency_type": DependencyType.ALL_OF}
     )
 ```
@@ -212,7 +212,7 @@ Any
 ```python
 class TaskWithMultipleDependencies(Task):
     s: str
-    list_of_dependencies: Link[SimpleTask] = Field(
+    list_of_dependencies: list[Link[SimpleTask]] = Field(
         json_schema_extra={"dependency_type": DependencyType.ANY_OF}
     )
 ```
@@ -222,10 +222,10 @@ Tasks can have multiple links with different dependency types.
 ```python
 class TaskWithMultipleDependencies(Task):
     s: str
-    list_of_dependencies_all: Link[SimpleTask] = Field(
+    list_of_dependencies_all: list[Link[SimpleTask]] = Field(
         json_schema_extra={"dependency_type": DependencyType.ALL_OF}
     )
-    list_of_dependencies_any: Link[SimpleTask] = Field(
+    list_of_dependencies_any: list[Link[SimpleTask]] = Field(
         json_schema_extra={"dependency_type": DependencyType.ANY_OF}
     )
     direct_dependency: Link[SimpleTask] = Field(
@@ -237,7 +237,8 @@ class TaskWithMultipleDependencies(Task):
 
 Tasks are not removed automatically: the index on `created_at` that `Task` declares is not a TTL index,
 so MongoDB never expires documents because of it. To remove tasks some time after they were created,
-whatever their state, declare a TTL index on your task class:
+whatever their state, declare a TTL index on your task class. The `indexes` of your `Settings` replace the ones `Task` declares, so
+include `Task.Settings.indexes` to keep the index the queue uses:
 
 ```python
 from pymongo import ASCENDING, IndexModel
@@ -249,6 +250,7 @@ class TaskWithExpireTime(Task):
 
     class Settings:
         indexes = [
+            *Task.Settings.indexes,
             # Expire after 5 minutes
             IndexModel([("created_at", ASCENDING)], expireAfterSeconds=300),
         ]
