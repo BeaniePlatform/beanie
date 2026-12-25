@@ -8,6 +8,8 @@ Beanie project
 - The `queue` extra is kept, so `pip install beanie[queue]` still works.
 - `Runner` takes a new optional argument `init`, a coroutine function each worker process awaits before working, to create its own client and call `init_beanie`. It fixes `Runner` with Beanie 2.x, where workers cannot use the parent's `AsyncMongoClient` (`beanie-batteries-queue` 0.4.0 has this defect). Works with the `fork`, `spawn` and `forkserver` start methods.
 - Tasks are not removed automatically: the index on `created_at` is not a TTL index.
+- The logger names change from `beanie_batteries_queue.runner` and `beanie_batteries_queue.worker` to `beanie.queue.runner` and `beanie.queue.worker`. Update your logging configuration if it names them.
+- Upgrading only `beanie` keeps an installed `beanie-batteries-queue` 0.4.0, with its own queue code. Upgrade it to 0.5.0 too (`pip install -U beanie beanie-batteries-queue`), which re-exports `beanie.queue`.
 
 [2.4.0]: https://pypi.org/project/beanie/2.4.0
 
