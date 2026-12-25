@@ -45,7 +45,7 @@ class Task(Document):
                 ("priority", DESCENDING),
                 ("created_at", ASCENDING),
             ],
-            # expire after 1 day
+            # not a TTL index: tasks are kept forever
             [("created_at", ASCENDING), ("expireAfterSeconds", 86400)],
         ]
 

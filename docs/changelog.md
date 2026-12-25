@@ -4,9 +4,10 @@ Beanie project
 
 ## [2.4.0] - 2026-12-24
 ### The task queue is built into Beanie
-- The `beanie-batteries-queue` package is now part of Beanie as `beanie.queue`: `from beanie.queue import Task, Queue, Worker, Runner, State, Priority, DependencyType`. `ScheduledTask` is in `beanie.queue.scheduled_task`. Behaviour is unchanged.
+- The `beanie-batteries-queue` package is now part of Beanie as `beanie.queue`: `from beanie.queue import Task, Queue, Worker, Runner, State, Priority, DependencyType`. `ScheduledTask` is in `beanie.queue.scheduled_task`.
 - The `queue` extra is kept, so `pip install beanie[queue]` still works.
-- Known issue, also present in `beanie-batteries-queue` 0.4.0 with Beanie 2.x: `Runner` worker processes cannot use the parent's `AsyncMongoClient` and exit with an error. Use `Queue` or `Worker`.
+- `Runner` takes a new optional argument `init`, a coroutine function each worker process awaits before working, to create its own client and call `init_beanie`. It fixes `Runner` with Beanie 2.x, where workers cannot use the parent's `AsyncMongoClient` (`beanie-batteries-queue` 0.4.0 has this defect). Works with the `fork`, `spawn` and `forkserver` start methods.
+- Tasks are not removed automatically: the index on `created_at` is not a TTL index.
 
 [2.4.0]: https://pypi.org/project/beanie/2.4.0
 

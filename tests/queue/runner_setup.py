@@ -5,6 +5,7 @@ it starts a Runner whose setup fails and prints the worker's exit code:
 ``python -m tests.queue.runner_setup <start method>``.
 """
 
+import asyncio
 import multiprocessing
 import sys
 
@@ -34,6 +35,7 @@ async def init_db():
 
 
 async def failing_init():
+    await asyncio.sleep(0)
     raise LookupError("no database for this worker")
 
 

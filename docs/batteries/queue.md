@@ -1,11 +1,15 @@
 # Task Queue
 
-Task Queue is an advanced queue system for Beanie (MongoDB), designed to efficiently manage and process tasks. It features task priorities, states, dependencies, and automatic expiration. Different task queues can be processed together using the Worker class. Multiple workers can be run in separate processes using the Runner class.
+Task Queue is an advanced queue system for Beanie (MongoDB), designed to efficiently manage and process tasks. It features task priorities, states and dependencies. Different task queues can be processed together using the Worker class. Multiple workers can be run in separate processes using the Runner class.
 
 ## Example
 
 ```python
+from pymongo import AsyncMongoClient
+
+from beanie import init_beanie
 from beanie.queue import Task, Runner
+
 
 class ExampleTask(Task):
     data: str
@@ -13,9 +17,15 @@ class ExampleTask(Task):
     async def run(self):
         self.data = self.data.upper()
         await self.save()
-        
-runner = Runner(task_classes=[ExampleTask])
-runner.start()
+
+
+async def init_db():
+    client = AsyncMongoClient("mongodb://localhost:27017")
+    await init_beanie(client.app, document_models=[ExampleTask])
+
+
+if __name__ == "__main__":
+    Runner([ExampleTask], init=init_db).start()
 ```
 
 ## Installation
@@ -26,7 +36,7 @@ The queue is part of Beanie since 2.4.0:
 pip install beanie
 ```
 
-It used to be the separate package `beanie-batteries-queue`. Replace `beanie.queue` with
+It used to be the separate package `beanie-batteries-queue`. Replace `beanie_batteries_queue` with
 `beanie.queue` in your imports. Version 0.5.0 of that package only re-exports `beanie.queue`.
 
 ## Task
@@ -338,13 +348,17 @@ await worker.start()
 
 Runner is a class that allows you to run multiple workers in separate processes. It is useful when your tasks are CPU intensive and you want to use all the cores of your CPU.
 
-> **Known issue:** `Runner` does not work with Beanie 2.x. A worker process inherits the MongoDB client
-> of the parent process, and PyMongo does not allow it to be used from another event loop, so the
-> workers exit with an error. This is also true for `beanie-batteries-queue` 0.4.0. Until it is fixed,
-> start separate Python processes that each call `init_beanie` and run a `Worker`.
+Each worker process has its own event loop, and PyMongo does not allow a client to be used from more than one
+loop. So a worker cannot use the client of the parent process: pass `init`, a coroutine function that every worker
+process awaits before it starts working. It creates a client and calls `init_beanie` with all the task classes of the
+runner and the models they use. With Beanie 2.x the workers do not work without it.
 
 ```python
+from pymongo import AsyncMongoClient
+
+from beanie import init_beanie
 from beanie.queue import Task, Runner
+
 
 class ProcessTask(Task):
     data: str
@@ -353,6 +367,7 @@ class ProcessTask(Task):
         self.data = self.data.upper()
         await self.save()
 
+
 class AnotherTask(Task):
     data: str
 
@@ -360,9 +375,23 @@ class AnotherTask(Task):
         self.data = self.data.upper()
         await self.save()
 
-runner = Runner(task_classes=[ProcessTask, AnotherTask])
-runner.start()
+
+async def init_db():
+    client = AsyncMongoClient("mongodb://localhost:27017")
+    await init_beanie(client.app, document_models=[ProcessTask, AnotherTask])
+
+
+if __name__ == "__main__":
+    runner = Runner(task_classes=[ProcessTask, AnotherTask], init=init_db)
+    runner.start()
 ```
+
+With the `spawn` and `forkserver` start methods (`forkserver` is the default on Linux since Python 3.14, `spawn` on
+macOS and Windows) a worker process imports your code again. Define `init_db` and the task classes at module level,
+and start the runner under `if __name__ == "__main__":`.
+
+If `init` raises, the error is logged and the worker process exits with a non-zero exit code, found in
+`runner.processes[i].exitcode`.
 
 ### Stop the runner
 
@@ -377,20 +406,20 @@ runner.stop()
 You can specify how many workers will be run. The default value is 1.
 
 ```python
-runner = Runner(task_classes=[ProcessTask, AnotherTask], worker_count=4)
+runner = Runner(task_classes=[ProcessTask, AnotherTask], worker_count=4, init=init_db)
 runner.start()
 ```
 
 You can specify how frequently the worker will check for new tasks. The default value is 1 second.
 
 ```python
-runner = Runner(task_classes=[ProcessTask, AnotherTask], sleep_time=60)  # 60 seconds
+runner = Runner(task_classes=[ProcessTask, AnotherTask], sleep_time=60, init=init_db)  # 60 seconds
 runner.start()
 ```
 
 You can specify if the start method should run while the workers are alive or if it should return immediately. The default value is True.
 
 ```python
-runner = Runner(task_classes=[ProcessTask, AnotherTask], run_indefinitely=False)
-runner.start()
+runner = Runner(task_classes=[ProcessTask, AnotherTask], init=init_db)
+runner.start(run_indefinitely=False)
 ```
