@@ -1,4 +1,8 @@
 import asyncio
+import multiprocessing
+import subprocess
+import sys
+from pathlib import Path
 
 import pytest
 
@@ -9,92 +13,102 @@ from tests.queue.models import (
     SimpleTask,
     SimpleTaskWithLongProcessingTime,
 )
+from tests.queue.runner_setup import init_db
 
-# Known defect, the same in beanie-batteries-queue 0.4.0 with Beanie 2.x: the
-# worker process inherits the parent's AsyncMongoClient, which PyMongo does not
-# allow to be used from another event loop, so the workers exit at once.
-pytestmark = [
-    pytest.mark.filterwarnings(
-        "ignore:datetime.datetime.utcnow:DeprecationWarning"
-    ),
-    pytest.mark.xfail(
-        strict=True,
-        reason="Runner workers cannot use the parent's AsyncMongoClient",
-    ),
+pytestmark = pytest.mark.filterwarnings(
+    "ignore:datetime.datetime.utcnow:DeprecationWarning",
+    # Python 3.12+ warns about fork in a process that has threads
+    "ignore:This process .* is multi-threaded:DeprecationWarning",
+)
+
+START_METHODS = [
+    method
+    for method in ("fork", "spawn", "forkserver")
+    if method in multiprocessing.get_all_start_methods()
 ]
+
+
+@pytest.fixture(params=START_METHODS)
+def start_method(request):
+    previous = multiprocessing.get_start_method(allow_none=True)
+    multiprocessing.set_start_method(request.param, force=True)
+    yield request.param
+    multiprocessing.set_start_method(previous, force=True)
+
+
+async def wait_finished(task_class, names, timeout):
+    """Wait until the database holds a finished task for every name."""
+    deadline = asyncio.get_running_loop().time() + timeout
+    while True:
+        found = await task_class.find({"state": State.FINISHED}).to_list()
+        if sorted(task.s for task in found) == sorted(names):
+            return
+        assert asyncio.get_running_loop().time() < deadline, (
+            f"finished in time: {[task.s for task in found]}, wanted {names}"
+        )
+        await asyncio.sleep(0.2)
 
 
 @pytest.mark.asyncio
 class TestRunner:
-    async def test_runner_starts_and_stops_workers(self):
-        # Set up tasks for testing
-        task1 = SimpleTask(s="task1")
-        await task1.push()
-        task2 = AnotherSimpleTask(s="task2")
-        await task2.push()
+    async def test_runner_starts_and_stops_workers(self, start_method):
+        await SimpleTask(s="task1").push()
+        await AnotherSimpleTask(s="task2").push()
 
-        # Initialize the runner with two worker processes
-        runner = Runner([SimpleTask, AnotherSimpleTask], worker_count=2)
-
-        # Start the runner
+        runner = Runner(
+            [SimpleTask, AnotherSimpleTask], worker_count=2, init=init_db
+        )
         runner.start(run_indefinitely=False)
-        await asyncio.sleep(
-            2
-        )  # Allow some time for workers to start and process tasks
+        try:
+            await wait_finished(SimpleTask, ["TASK1"], timeout=30)
+            await wait_finished(AnotherSimpleTask, ["TASK2"], timeout=30)
+        finally:
+            runner.stop()
 
-        # Stop the runner
-        runner.stop()
+        assert [process.exitcode for process in runner.processes] == [0, 0]
 
-        # Verify that tasks have been processed
-        assert (
-            await SimpleTask.find_one({"s": "task1".upper()})
-        ).state == State.FINISHED
-        assert (
-            await AnotherSimpleTask.find_one({"s": "task2".upper()})
-        ).state == State.FINISHED
-
-    async def test_runner_processes_tasks_in_parallel(self):
-        # Set up multiple tasks
-        tasks = [
-            SimpleTaskWithLongProcessingTime(s=f"task{i}") for i in range(5)
-        ]
-        for task in tasks:
-            await task.push()
-
-        # Initialize and start the runner with multiple workers
-        runner = Runner([SimpleTaskWithLongProcessingTime], worker_count=5)
-        runner.start(run_indefinitely=False)
-        await asyncio.sleep(6)  # Allow time for parallel processing
-
-        # Stop the runner
-        runner.stop()
-
-        # Verify that all tasks have been processed
+    async def test_runner_processes_tasks_in_parallel(self, start_method):
         for i in range(5):
-            assert (
-                await SimpleTaskWithLongProcessingTime.find_one(
-                    {"s": f"task{i}".upper()}
-                )
-            ).state == State.FINISHED
+            await SimpleTaskWithLongProcessingTime(s=f"task{i}").push()
 
-    async def test_status_check(self):
-        # Set up tasks for testing
-        task1 = SimpleTask(s="task1")
-        await task1.push()
-        task2 = AnotherSimpleTask(s="task2")
-        await task2.push()
-
-        # Initialize the runner with two worker processes
-        runner = Runner([SimpleTask, AnotherSimpleTask], worker_count=2)
-
-        # Start the runner
+        runner = Runner(
+            [SimpleTaskWithLongProcessingTime], worker_count=5, init=init_db
+        )
         runner.start(run_indefinitely=False)
-        await asyncio.sleep(2)
-        status = runner.check_status()
-        assert status is True
+        try:
+            # one after another the five tasks would take 25 seconds
+            await wait_finished(
+                SimpleTaskWithLongProcessingTime,
+                [f"TASK{i}" for i in range(5)],
+                timeout=20,
+            )
+        finally:
+            runner.stop()
 
-        # Stop the runner
-        runner.stop()
+    async def test_status_check(self, start_method):
+        await SimpleTask(s="task1").push()
 
-        status = runner.check_status()
-        assert status is False
+        runner = Runner([SimpleTask], worker_count=2, init=init_db)
+        runner.start(run_indefinitely=False)
+        try:
+            await wait_finished(SimpleTask, ["TASK1"], timeout=30)
+            assert runner.check_status() is True
+        finally:
+            runner.stop()
+
+        assert runner.check_status() is False
+
+
+@pytest.mark.parametrize("method", START_METHODS)
+def test_failing_init_is_visible(method):
+    result = subprocess.run(
+        [sys.executable, "-m", "tests.queue.runner_setup", method],
+        cwd=Path(__file__).parents[2],
+        capture_output=True,
+        text=True,
+        timeout=60,
+    )
+
+    assert "Worker setup failed" in result.stderr
+    assert "LookupError: no database for this worker" in result.stderr
+    assert "exit codes: [1]" in result.stdout
