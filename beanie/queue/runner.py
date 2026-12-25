@@ -1,6 +1,7 @@
 import asyncio
 import logging
 import multiprocessing
+from collections.abc import Callable, Coroutine
 from multiprocessing import Process
 from multiprocessing.synchronize import Event
 from time import sleep
@@ -18,6 +19,7 @@ class Runner:
         task_classes: list[type[Task]],
         worker_count: int = 1,
         sleep_time: int = 1,
+        init: Callable[[], Coroutine[Any, Any, None]] | None = None,
     ):
         """
         Initialize the Runner.
@@ -25,12 +27,23 @@ class Runner:
         :param task_classes: List of Task classes to run tasks from.
         :param worker_count: Number of concurrent workers.
         :param sleep_time: Time to sleep between iterations.
+        :param init: Coroutine function each worker process awaits before
+            working, to create its own MongoDB client and call init_beanie.
+            With Beanie 2.x workers cannot work without it.
         """
         self.task_classes = task_classes
         self.worker_count = worker_count
         self.sleep_time = sleep_time
+        self.init = init
         self.processes: list[Process] = []
         self.stop_events: list[Event] = []
+
+    def __getstate__(self) -> dict[str, Any]:
+        """
+        State sent to a worker process by the spawn and forkserver start
+        methods: the handles of the other workers cannot be pickled.
+        """
+        return {**self.__dict__, "processes": [], "stop_events": []}
 
     def start(self, run_indefinitely: bool = True):
         """
@@ -78,6 +91,13 @@ class Runner:
         loop = asyncio.new_event_loop()
         cast(Any, loop).custom_id = multiprocessing.current_process().pid
         asyncio.set_event_loop(loop)
+
+        if self.init is not None:
+            try:
+                loop.run_until_complete(self.init())
+            except Exception:
+                logger.exception("Worker setup failed")
+                raise
 
         worker = Worker(
             self.task_classes,
