@@ -78,6 +78,9 @@ target/
 # Jupyter Notebook
 .ipynb_checkpoints
 
+# PyPI credentials
+.pypirc
+
 # pyenv
 .python-version
 
